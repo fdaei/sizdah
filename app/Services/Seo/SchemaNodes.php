@@ -27,11 +27,19 @@ final class SchemaNodes
      */
     public static function faqPage(Collection $faqs, string $canonical): array
     {
-        $questions = $faqs
-            ->map(fn (Faq $f): ?array => filled($f->getTranslation('question')) && filled($f->getTranslation('answer')) ? [
+        return self::faqPageFromItems($faqs->map(fn (Faq $f): array => [
+            'question' => $f->getTranslation('question'),
+            'answer' => $f->getTranslation('answer'),
+        ])->all(), $canonical);
+    }
+
+    public static function faqPageFromItems(array $items, string $canonical): array
+    {
+        $questions = collect($items)
+            ->map(fn (array $item): ?array => filled($item['question'] ?? null) && filled($item['answer'] ?? null) ? [
                 '@type' => 'Question',
-                'name' => trim(strip_tags((string) $f->getTranslation('question'))),
-                'acceptedAnswer' => ['@type' => 'Answer', 'text' => trim((string) $f->getTranslation('answer'))],
+                'name' => trim(strip_tags((string) $item['question'])),
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => trim((string) $item['answer'])],
             ] : null)
             ->filter()
             ->values()

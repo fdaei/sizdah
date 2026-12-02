@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -36,6 +37,12 @@ final class Service extends Model
     use SoftDeletes;
     use OptimizesImages;
 
+    public const WEB_DESIGN_SLUG = 'طراحی-و-توسعه-وب-سایت';
+
+    public const WEB_DESIGN_LAYOUT = 'web-design';
+
+    public const WEB_DESIGN_HERO = '/site/images/sizdah/services/web-design/hero.webp';
+
     /** @var list<string> Image columns that get responsive variants. */
     protected array $optimizedImages = ['image_path'];
 
@@ -46,6 +53,7 @@ final class Service extends Model
         'show_on_home',
         'icon',
         'image_path',
+        'detail_layout',
     ];
 
     /** @var array<int, string> */
@@ -55,6 +63,7 @@ final class Service extends Model
         'description',
         'features',
         'image_alt',
+        'detail_content',
     ];
 
     protected function casts(): array
@@ -75,6 +84,16 @@ final class Service extends Model
     public function projects(): BelongsToMany
     {
         return $this->belongsToMany(Project::class);
+    }
+
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(ServiceRating::class);
+    }
+
+    public function usesWebDesignLayout(): bool
+    {
+        return $this->detail_layout === self::WEB_DESIGN_LAYOUT;
     }
 
     /**

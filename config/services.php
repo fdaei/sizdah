@@ -39,4 +39,8 @@ return [
         'search_console_verification' => env('GOOGLE_SEARCH_CONSOLE_VERIFICATION'),
     ],
 
+    'web_design' => [
+        'audio_url' => env('WEB_DESIGN_AUDIO_URL'),
+    ],
+
 ];

@@ -86,9 +86,17 @@ final class MenuItem extends Model
      * Resolve to a concrete URL for the given locale.
      * Returns '' for heading-only items so the frontend renders plain text.
      */
-    public function resolveUrl(?string $locale = null): string
+    public function resolveUrl(?string $locale = null): ?string
     {
         $locale ??= app()->getLocale();
+
+        if ($this->route_name === 'services.show' && isset($this->route_params['service_id'])) {
+            $service = Service::query()->withTranslations()->find($this->route_params['service_id']);
+
+            return $service?->isPublished() && filled($service->getTranslation('slug', $locale, false))
+                ? $service->url($locale, absolute: false)
+                : null;
+        }
 
         if ($this->route_name !== null && Route::has($this->route_name)) {
             return route(

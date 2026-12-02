@@ -51,6 +51,9 @@ final class ServiceRatingResource extends Resource
                     ->state(fn (ServiceRating $r): string => (string) $r->service?->getTranslation('title')),
                 Tables\Columns\TextColumn::make('rating')->label('امتیاز')->sortable()
                     ->formatStateUsing(fn (int $state): string => str_repeat('★', $state).str_repeat('☆', 5 - $state)),
+                Tables\Columns\TextColumn::make('name')->label('نام'),
+                Tables\Columns\TextColumn::make('brand_name')->label('نام برند'),
+                Tables\Columns\TextColumn::make('message')->label('متن نظر')->wrap(),
                 Tables\Columns\IconColumn::make('approved_at')->label('تأییدشده')->boolean()
                     ->state(fn (ServiceRating $r): bool => $r->approved_at !== null),
                 Tables\Columns\TextColumn::make('created_at')->label('تاریخ')->since()->sortable(),

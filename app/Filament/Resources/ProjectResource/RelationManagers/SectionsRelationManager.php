@@ -9,6 +9,7 @@ use App\Support\RichContent;
 use App\Filament\Support\Editor\ContentEditor;
 use App\Filament\Support\TranslatableForm;
 use App\Models\PageSection;
+use App\Services\Seo\SectionSeoAnalyzer;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
@@ -164,6 +165,25 @@ final class SectionsRelationManager extends RelationManager
                 TextInput::make("translations.{$locale}.image_alt")
                     ->label('Image alt text')
                     ->maxLength(300),
+
+                TextInput::make("translations.{$locale}.focus_keyword")
+                    ->label('عبارت کلیدی بخش')
+                    ->maxLength(160)
+                    ->live(onBlur: true),
+
+                Placeholder::make("section_seo_{$locale}")
+                    ->label('بررسی سئوی بخش')
+                    ->content(function (Get $get) use ($locale): string {
+                        $analysis = SectionSeoAnalyzer::analyze(
+                            $get("translations.{$locale}") ?? [],
+                            $get('items') ?? [],
+                            $locale,
+                            SectionSeoAnalyzer::imagePathFromForm($get('image_path')),
+                            $this->getOwnerRecord()->seoFor($locale)?->focus_keyword,
+                        );
+
+                        return $analysis['score'].' از ۱۰۰ · '.implode(' ', array_column(array_slice($analysis['checks'], 0, 3), 'text'));
+                    }),
             ]),
 
             Section::make('Text colours')

@@ -25,12 +25,14 @@ final class ServiceTranslation extends Model
         'description',
         'features',
         'image_alt',
+        'detail_content',
     ];
 
     protected function casts(): array
     {
         return [
             'features' => 'array',
+            'detail_content' => 'array',
         ];
     }
 }

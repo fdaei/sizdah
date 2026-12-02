@@ -312,9 +312,14 @@ final class ProjectSeeder extends Seeder
                     ['en' => ['title' => 'Publishing Flow', 'description' => 'A structured publishing rhythm was created to help the brand stay active, consistent, and aligned across posts, stories, and campaign content.'], 'fa' => ['title' => 'جریان انتشار', 'description' => 'ریتم انتشار ساختارمندی ایجاد شد تا برند در پست‌ها، استوری‌ها و محتوای کمپین فعال و یکدست بماند.'], 'ar' => ['title' => 'تدفق النشر', 'description' => 'أُنشئ إيقاع نشر منظم ليبقى العلامة نشطة ومتسقة عبر المنشورات والقصص ومحتوى الحملات.']],
                     ['en' => ['title' => 'Audience Focus', 'description' => 'The messaging was shaped around people looking for quality, trust, simplicity, and a brand they could connect with beyond the product itself.'], 'fa' => ['title' => 'تمرکز بر مخاطب', 'description' => 'پیام‌رسانی حول افرادی شکل گرفت که به دنبال کیفیت، اعتماد، سادگی و ارتباطی فراتر از محصول بودند.'], 'ar' => ['title' => 'التركيز على الجمهور', 'description' => 'صيغت الرسائل حول أشخاص يبحثون عن الجودة والثقة والبساطة وعلامة يتواصلون معها بما يتجاوز المنتج.']],
                 ],
-                // The case-study frame replaces deliverables with the
-                // strategy quadrant headed «چرا سیزده» below.
-                'deliverables' => [],
+                'deliverables' => [
+                    ['fa' => ['title' => 'مسیر برند', 'description' => 'تعریف یک مسیر روشن‌تر برای لحن، تصویر و نحوه حضور چشمه در ارتباط با مخاطب']],
+                    ['fa' => ['title' => 'استراتژی محتوا', 'description' => 'تعیین موضوعات و پیام‌های اصلی محتوا متناسب با مخاطب و اهداف برند']],
+                    ['fa' => ['title' => 'سیستم بصری', 'description' => 'طراحی قالب‌ها، قواعد بصری و الگوهای قابل استفاده برای شبکه‌های اجتماعی']],
+                    ['fa' => ['title' => 'تقویم محتوا', 'description' => 'برنامه‌ریزی منظم ماهانه برای پست‌ها، استوری‌ها و کمپین‌ها']],
+                    ['fa' => ['title' => 'قالب‌های استوری', 'description' => 'طراحی قالب‌های منعطف برای معرفی خدمات، محتوای برند، سؤالات متداول و تعامل با مخاطب']],
+                    ['fa' => ['title' => 'ایده‌های کمپین', 'description' => 'طراحی ایده‌های خلاقانه برای مناسبت‌ها، افزایش آگاهی از برند و تعامل بیشتر با مخاطب']],
+                ],
                 'results' => [
                     ['en' => ['value' => '+189%', 'title' => 'ROI'], 'fa' => ['value' => '+۱۸۹٪', 'title' => 'بازگشت سرمایه'], 'ar' => ['value' => '+١٨٩٪', 'title' => 'عائد الاستثمار']],
                     ['en' => ['value' => '+154%', 'title' => 'Reach'], 'fa' => ['value' => '+۱۵۴٪', 'title' => 'دسترسی'], 'ar' => ['value' => '+١٥٤٪', 'title' => 'الوصول']],

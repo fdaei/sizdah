@@ -9,6 +9,7 @@ use App\Models\SeoMeta;
 use App\Services\Seo\SeoAnalyzer;
 use App\Services\Seo\SeoTitle;
 use App\Support\SiteSettings;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -38,6 +39,7 @@ final class SeoContext
         public readonly string $defaultPageType = 'WebPage',
         public readonly int $slugMaxLength = 250,
         public readonly ?string $imageField = null,
+        public readonly ?Closure $extraContent = null,
     ) {}
 
     /**
@@ -56,7 +58,7 @@ final class SeoContext
             'title' => $this->title($translation, $seo, $locale, $record),
             'description' => $this->description($translation, $seo, $locale, $record),
             'slug' => $this->slugField ? (string) ($translation[$this->slugField] ?? '') : '',
-            'content' => $this->content($translation),
+            'content' => $this->content($translation).($this->extraContent ? "\n".($this->extraContent)($translation, $locale) : ''),
             'cornerstone' => (bool) ($seo['cornerstone'] ?? false),
             'usedElsewhere' => $keyword !== '' && SeoMeta::query()
                 ->where('locale', $locale)

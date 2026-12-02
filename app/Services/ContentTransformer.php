@@ -74,6 +74,8 @@ final class ContentTransformer
     public static function projectDetail(Project $project): array
     {
         $next = $project->nextProject();
+        $challenge = $project->section(SectionType::Challenge);
+        $results = $project->section(SectionType::Results);
 
         return array_merge(self::projectSummary($project), [
             // Rendered as a label on the case-study meta row, so it follows the
@@ -84,7 +86,16 @@ final class ContentTransformer
                 ->map(fn (Service $s): string => (string) $s->getTranslation('title'))
                 ->all(),
 
-            'challenge' => (string) $project->getTranslation('challenge'),
+            'sectionHeadings' => $project->sections->mapWithKeys(fn (PageSection $section): array => [
+                $section->type->value => [
+                    'title' => $section->getTranslation('title'),
+                    'eyebrow' => $section->getTranslation('eyebrow'),
+                    'subtitle' => $section->getTranslation('subtitle'),
+                    'description' => $section->getTranslation('description'),
+                ],
+            ])->all(),
+            'challenge' => (string) ($challenge?->getTranslation('description') ?: $project->getTranslation('challenge')),
+            'challengeImage' => MediaTransformer::make($challenge?->image_path, $challenge?->getTranslation('image_alt')),
             'challengePoints' => (array) ($project->getTranslation('challenge_points') ?? []),
 
             'goals' => self::cardsFor($project, SectionType::Goals),
@@ -112,7 +123,7 @@ final class ContentTransformer
                 ->all(),
 
             'results' => self::resultsFor($project),
-            'resultsSummary' => (string) $project->getTranslation('results_summary'),
+            'resultsSummary' => (string) ($results?->getTranslation('description') ?: $project->getTranslation('results_summary')),
 
             'beforeAfter' => [
                 'before' => MediaTransformer::make(
@@ -148,6 +159,12 @@ final class ContentTransformer
      */
     public static function service(Service $service): array
     {
+        $alt = (string) $service->getTranslation('image_alt');
+        $image = MediaTransformer::make($service->image_path, $alt, 'service');
+        if ($image === null && $service->usesWebDesignLayout()) {
+            $image = ['src' => Service::WEB_DESIGN_HERO, 'alt' => $alt, 'width' => 679, 'height' => 509];
+        }
+
         return [
             'slug' => (string) $service->getTranslation('slug'),
             'title' => (string) $service->getTranslation('title'),
@@ -159,11 +176,7 @@ final class ContentTransformer
              | band (268:3032) picks each orbit illustration this way.
              */
             'icon' => $service->icon,
-            'image' => MediaTransformer::make(
-                $service->image_path,
-                $service->getTranslation('image_alt'),
-                'service',
-            ),
+            'image' => $image,
         ];
     }
 
@@ -329,17 +342,17 @@ final class ContentTransformer
      *
      * @return array<string, mixed>
      */
-    public static function section(PageSection $section): array
+    public static function section(PageSection $section, ?string $locale = null): array
     {
         return [
             'type' => $section->type->value,
-            'eyebrow' => (string) $section->getTranslation('eyebrow'),
-            'title' => (string) $section->getTranslation('title'),
-            'subtitle' => (string) $section->getTranslation('subtitle'),
-            'description' => (string) $section->getTranslation('description'),
+            'eyebrow' => (string) $section->getTranslation('eyebrow', $locale),
+            'title' => (string) $section->getTranslation('title', $locale),
+            'subtitle' => (string) $section->getTranslation('subtitle', $locale),
+            'description' => (string) $section->getTranslation('description', $locale),
             'content' => in_array($section->type, [SectionType::RichText, SectionType::Story], true)
-                ? RichContent::render($section->getTranslation('content'))
-                : RichContent::plain($section->getTranslation('content')),
+                ? RichContent::render($section->getTranslation('content', $locale))
+                : RichContent::plain($section->getTranslation('content', $locale)),
             'colors' => [
                 'eyebrow' => $section->eyebrow_color,
                 'title' => $section->title_color,
@@ -348,24 +361,24 @@ final class ContentTransformer
                 'content' => $section->content_color,
             ],
             'primaryCta' => self::cta(
-                $section->getTranslation('primary_cta_label'),
-                $section->getTranslation('primary_cta_url'),
+                $section->getTranslation('primary_cta_label', $locale),
+                $section->getTranslation('primary_cta_url', $locale),
                 $section->primary_cta_variant,
                 $section->primary_cta_icon,
                 $section->primary_cta_icon_position,
             ),
             'secondaryCta' => self::cta(
-                $section->getTranslation('secondary_cta_label'),
-                $section->getTranslation('secondary_cta_url'),
+                $section->getTranslation('secondary_cta_label', $locale),
+                $section->getTranslation('secondary_cta_url', $locale),
                 $section->secondary_cta_variant,
                 $section->secondary_cta_icon,
                 $section->secondary_cta_icon_position,
             ),
             'ctaOrder' => $section->cta_order,
-            'note' => (string) $section->getTranslation('note'),
+            'note' => (string) $section->getTranslation('note', $locale),
             'image' => MediaTransformer::make(
                 $section->image_path,
-                $section->getTranslation('image_alt'),
+                $section->getTranslation('image_alt', $locale),
                 self::imageContextFor($section->type),
             ),
             'items' => $section->items

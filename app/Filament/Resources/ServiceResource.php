@@ -12,7 +12,9 @@ use App\Filament\Support\Seo\SeoContext;
 use App\Filament\Support\Seo\SeoSection;
 use App\Filament\Support\Seo\SeoTable;
 use App\Filament\Support\TranslatableForm;
+use App\Filament\Support\WebDesignForm;
 use App\Models\Service;
+use App\Support\WebDesignContent;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Section;
@@ -23,7 +25,9 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Forms\Set;
+use Filament\Navigation\NavigationItem;
 use Filament\Resources\Pages\PageRegistration;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -46,10 +50,45 @@ final class ServiceResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    private const EDITOR_TABS_ID = 'service-editor';
+
+    private const SECTIONS_TAB_ID = 'page-sections';
+
+    public static function getNavigationItems(): array
+    {
+        $items = parent::getNavigationItems();
+        $page = Service::query()
+            ->where('detail_layout', Service::WEB_DESIGN_LAYOUT)
+            ->withTranslations()
+            ->oldest('id')
+            ->first();
+
+        if ($page === null || ! static::canEdit($page)) {
+            return $items;
+        }
+
+        $route = static::getRouteBaseName();
+        $isPageEditor = fn (): bool => request()->routeIs($route.'.edit')
+            && (string) request()->route('record') === (string) $page->getRouteKey();
+
+        $items[0]->isActiveWhen(fn (): bool => request()->routeIs($route.'.*') && ! $isPageEditor());
+        $items[] = NavigationItem::make((string) $page->getTranslation('title'))
+            ->group(static::getNavigationGroup())
+            ->icon('heroicon-o-globe-alt')
+            ->sort(3)
+            ->isActiveWhen($isPageEditor)
+            ->url(static::getUrl('edit', [
+                'record' => $page,
+                'tab' => self::EDITOR_TABS_ID.'-'.self::SECTIONS_TAB_ID.'-tab',
+            ]));
+
+        return $items;
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Tabs::make('editor')->columnSpanFull()->tabs([
+            Tabs::make('editor')->id(self::EDITOR_TABS_ID)->persistTabInQueryString()->columnSpanFull()->tabs([
             Tabs\Tab::make('محتوا (Content)')->schema([
             TranslatableForm::tabs(fn (string $locale): array => [
                 TextInput::make("translations.{$locale}.title")
@@ -96,6 +135,20 @@ final class ServiceResource extends Resource
                             ->helperText('Turn this off to keep it only on the Services page.')
                             ->default(true),
 
+                        Select::make('detail_layout')
+                            ->label('قالب صفحهٔ خدمت')
+                            ->placeholder('صفحهٔ سادهٔ خدمت')
+                            ->options([Service::WEB_DESIGN_LAYOUT => 'صفحهٔ چندبخشی طراحی وب'])
+                            ->native(false)
+                            ->live()
+                            ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
+                                $locale = config('locales.default');
+                                $path = "translations.{$locale}.detail_content";
+                                if ($state === Service::WEB_DESIGN_LAYOUT && blank($get("{$path}.packages.columns"))) {
+                                    $set($path, WebDesignForm::initialFormState($locale));
+                                }
+                            }),
+
                         Section::make('Advanced display settings')
                             ->description('Only change these when adjusting the site layout.')
                             ->collapsed()
@@ -132,6 +185,10 @@ final class ServiceResource extends Resource
             ]),
 
             ]),
+            Tabs\Tab::make('بخش‌های صفحه')
+                ->id(self::SECTIONS_TAB_ID)
+                ->visible(fn (Get $get): bool => $get('detail_layout') === Service::WEB_DESIGN_LAYOUT)
+                ->schema([TranslatableForm::tabs(WebDesignForm::fields(...), 'ترجمهٔ بخش‌های صفحه')]),
             Tabs\Tab::make('سئو (SEO)')->schema([
             SeoSection::make(self::seoContext()),
             ]),
@@ -141,7 +198,8 @@ final class ServiceResource extends Resource
 
     public static function seoContext(): SeoContext
     {
-        return new SeoContext(titleField: 'title', slugField: 'slug', contentFields: ['description', 'features'], pathPrefix: 'services', descriptionFallback: 'description', slugTable: 'service_translations', slugForeignKey: 'service_id', defaultPageType: 'Service', slugMaxLength: 200);
+        return new SeoContext(titleField: 'title', slugField: 'slug', contentFields: ['description', 'features'], pathPrefix: 'services', descriptionFallback: 'description', slugTable: 'service_translations', slugForeignKey: 'service_id', defaultPageType: 'Service', slugMaxLength: 200,
+            extraContent: fn (array $translation, string $locale): string => WebDesignContent::seoHtml($translation['detail_content'] ?? [], $locale));
     }
 
     public static function table(Table $table): Table

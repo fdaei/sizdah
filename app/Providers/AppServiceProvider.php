@@ -19,6 +19,7 @@ use App\Services\Seo\IndexNow;
 use App\Services\Seo\IndexNowBuffer;
 use App\Services\Sitemap\SitemapBuilder;
 use App\Services\Sitemap\TouchContentTimestamp;
+use App\Support\NavigationBuilder;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Section;
 use Filament\Tables\Columns\Column;
@@ -134,6 +135,11 @@ final class AppServiceProvider extends ServiceProvider
             };
             $model::saved($flush);
             $model::deleted($flush);
+        }
+
+        foreach ([Service::class, ServiceTranslation::class] as $model) {
+            $model::saved(fn ($record) => TransactionalCache::invalidate($record, NavigationBuilder::flush(...)));
+            $model::deleted(fn ($record) => TransactionalCache::invalidate($record, NavigationBuilder::flush(...)));
         }
 
         \App\Filament\Support\WebpUploads::register();

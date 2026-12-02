@@ -6,6 +6,7 @@ namespace App\Filament\Resources\MenuResource\RelationManagers;
 
 use App\Filament\Support\TranslatableForm;
 use App\Models\MenuItem;
+use App\Models\Service;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -53,6 +54,16 @@ final class ItemsRelationManager extends RelationManager
                         ->native(false)
                         ->live()
                         ->helperText('Preferred — automatically carries the active locale.'),
+
+                    Select::make('route_params.service_id')
+                        ->label('خدمت')
+                        ->options(fn (): array => Service::query()->withTranslations()->orderBy('sort_order')->get()
+                            ->mapWithKeys(fn (Service $service): array => [$service->id => $service->getTranslation('title')])
+                            ->all())
+                        ->visible(fn (Get $get): bool => $get('route_name') === 'services.show')
+                        ->required(fn (Get $get): bool => $get('route_name') === 'services.show')
+                        ->searchable()
+                        ->native(false),
 
                     TextInput::make('url')
                         ->label('Or external URL')
@@ -249,6 +260,13 @@ final class ItemsRelationManager extends RelationManager
         return DB::transaction(function () use ($data, $record): Model {
             [$attributes, $translations] = TranslatableForm::split($data);
 
+            if (($attributes['route_name'] ?? null) === 'services.show') {
+                $attributes['route_params'] = array_replace($record?->route_params ?? [], $attributes['route_params'] ?? []);
+                $attributes['route_params']['service_id'] = (int) $attributes['route_params']['service_id'];
+            } elseif ($record?->route_name === 'services.show') {
+                $attributes['route_params'] = null;
+            }
+
             if ($record === null) {
                 $record = $this->getRelationship()->create($attributes);
             } else {
@@ -272,6 +290,7 @@ final class ItemsRelationManager extends RelationManager
             'home' => 'Home',
             'work.index' => 'Work',
             'services' => 'Services',
+            'services.show' => 'صفحهٔ یک خدمت',
             'about' => 'About',
             'insights.index' => 'Insights',
             'contact' => 'Contact',

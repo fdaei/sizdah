@@ -8,8 +8,11 @@ use App\Actions\RecordServiceRating;
 use App\Models\Page;
 use App\Models\Service;
 use App\Models\ServiceRating;
+use App\Models\Testimonial;
 use App\Services\ContentTransformer;
+use App\Services\MediaTransformer;
 use App\Services\SeoBuilder;
+use App\Support\WebDesignContent;
 use App\View\PublicPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,26 +34,61 @@ final class ServiceController extends Controller
     {
         $record = Service::query()->forDisplay()->whereHas('translations', fn ($query) => $query->where('locale', app()->getLocale())->where('slug', $service)
         )->firstOrFail();
-        $title = (string) $record->getTranslation('title');
-        $description = (string) $record->getTranslation('description');
-
-        return PublicPage::render('Services/Show', [
+        $props = [
             'service' => [
                 ...ContentTransformer::service($record),
                 'rating' => ServiceRating::summary($record),
             ],
-            'seo' => SeoBuilder::forService($record, $request->url()),
+        ];
+
+        if (! $record->usesWebDesignLayout()) {
+            return PublicPage::render('Services/Show', $props + ['seo' => SeoBuilder::forService($record, $request->url())]);
+        }
+
+        $sharedCta = WebDesignContent::sharedCta($locale);
+        $content = WebDesignContent::resolve($record->getTranslation('detail_content'), $locale, $sharedCta);
+        $audio = $content['audio'];
+        $showReviews = $content['reviews']['enabled'];
+        $reviews = $showReviews
+            ? $record->ratings()->approved()->whereNotNull('message')->latest()->orderByDesc('id')->get()
+            : collect();
+
+        return PublicPage::render('Services/WebDesign', [
+            ...$props,
+            'content' => $content,
+            'audioUrl' => filled($audio['file_path']) ? MediaTransformer::url($audio['file_path']) : $audio['url'],
+            'reviews' => $reviews,
+            'testimonials' => $showReviews && $reviews->isEmpty()
+                ? Testimonial::query()->forDisplay()->limit(2)->get()->map(ContentTransformer::testimonial(...))->all()
+                : [],
+            'finalCta' => WebDesignContent::finalCta($content['final_cta'], $sharedCta),
+            'seo' => SeoBuilder::forService($record, $request->url(), $content),
         ]);
     }
 
     public function rate(Request $request, string $locale, string $service, RecordServiceRating $record): RedirectResponse
     {
         $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5']]);
-
         $model = Service::query()->forDisplay()->whereHas('translations', fn ($query) => $query->where('locale', app()->getLocale())->where('slug', $service)
         )->firstOrFail();
 
-        $stored = $record($model, (int) $data['rating'], $request->ip(), $request->userAgent());
+        $review = [];
+        if ($model->usesWebDesignLayout()) {
+            abort_unless(data_get($model->getTranslation('detail_content'), 'reviews.enabled', true), 404);
+            $review = $request->validate([
+                'name' => ['required', 'string', 'max:120'],
+                'brand_name' => ['nullable', 'string', 'max:120'],
+                'message' => ['required', 'string', 'max:2000'],
+            ]);
+        }
+
+        $stored = $record(
+            $model,
+            (int) $data['rating'],
+            $request->ip(),
+            $request->userAgent(),
+            $review,
+        );
 
         return back()->with('success', __($stored ? 'forms.rating_thanks' : 'forms.rating_duplicate'));
     }
@@ -73,7 +111,10 @@ final class ServiceController extends Controller
             'services' => Service::query()
                 ->forDisplay()
                 ->get()
-                ->map(fn (Service $s): array => ContentTransformer::service($s))
+                ->map(fn (Service $s): array => [
+                    ...ContentTransformer::service($s),
+                    'hasWebDesignLayout' => $s->usesWebDesignLayout(),
+                ])
                 ->all(),
 
             'sections' => $page === null

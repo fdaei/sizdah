@@ -15,6 +15,7 @@ import logical from 'tailwindcss-logical'
 export default {
   content: [
     './resources/views/**/*.blade.php',
+    './resources/views/site/models/**/*.php',
     './resources/js/**/*.{js,ts,vue}',
     './app/Filament/**/*.php',
     './vendor/filament/**/*.blade.php',

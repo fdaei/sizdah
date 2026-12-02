@@ -8,6 +8,7 @@ $v['locationIconUrl'] = '/site/images/sizdah/shared/footer-location-450c832910.s
 $v['phoneIconUrl'] = '/site/images/sizdah/shared/footer-phone-93ea5fe7c3.svg';
 $v['emailIconUrl'] = '/site/images/sizdah/shared/footer-email-42868227cc.svg';
 $v['page'] = $page;
+$v['logoVariant'] = in_array($page['component'], ['Work/Show', 'Services/WebDesign'], true) ? 'default' : 'footer';
 $v['settings'] = (function() use (&$v) { return \App\View\Site::get(\App\View\Site::get(($v['page'] ?? null), 'props'), 'settings'); })();
 $v['columns'] = (function() use (&$v) { return \App\View\Site::get(\App\View\Site::get(\App\View\Site::get(($v['page'] ?? null), 'props'), 'navigation'), 'footer'); })();
 $v['year'] = \App\View\Site::year();

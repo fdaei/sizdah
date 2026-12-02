@@ -141,5 +141,7 @@ final class ServiceSeeder extends Seeder
                 'ar' => $data['ar'],
             ]);
         }
+
+        $this->call(WebDesignServiceSeeder::class);
     }
 }

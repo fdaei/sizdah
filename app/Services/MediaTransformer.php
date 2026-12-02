@@ -27,6 +27,15 @@ final class MediaTransformer
 
     private const HOME_PROJECT_WIDTHS = [320, 400, 530, 800, 1060];
 
+    private const CHESHMEH_CASE_ART = [
+        'projects/cheshmeh-banner.webp' => ['banner', 1248, 624],
+        'projects/cheshmeh-before.webp' => ['before', 624, 318],
+        'projects/cheshmeh-after.webp' => ['after', 624, 318],
+        'projects/cheshmeh-showcase-1.webp' => ['showcase-1', 400, 500],
+        'projects/cheshmeh-showcase-2.webp' => ['showcase-2', 400, 500],
+        'projects/cheshmeh-showcase-3.webp' => ['showcase-3', 400, 500],
+    ];
+
     /**
      * Intrinsic dimensions per usage context, taken from the design.
      *
@@ -64,6 +73,12 @@ final class MediaTransformer
         // No alt on the field → the alt written for this file in the Media library.
         if ($alt === null || trim($alt) === '') {
             $alt = Media::altFor($path);
+        }
+
+        if (isset(self::CHESHMEH_CASE_ART[$path])) {
+            [$file, $width, $height] = self::CHESHMEH_CASE_ART[$path];
+
+            return ['src' => "/site/images/sizdah/work/cheshmeh/{$file}.webp", 'alt' => $alt ?? '', 'width' => $width, 'height' => $height];
         }
 
         [$width, $height] = self::DIMENSIONS[$context] ?? self::DIMENSIONS['section'];

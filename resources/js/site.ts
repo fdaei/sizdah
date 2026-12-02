@@ -1,6 +1,7 @@
 import '../css/app.css'
 import '../css/site-components.css'
 import '../css/site-native.css'
+import '../css/web-design.css'
 import { visibleAnimation } from './lib/visibleAnimation'
 import { afterPageLoad } from './lib/afterPageLoad'
 
@@ -623,4 +624,36 @@ for (const root of all<HTMLElement>('[data-site="Components/StarRating"]')) {
   root.addEventListener('mouseleave', () =>
     render(Number(root.querySelector<HTMLInputElement>('input:checked')?.value ?? 0)),
   )
+}
+
+for (const player of all<HTMLElement>('[data-web-audio]')) {
+  const audio = player.querySelector('audio')
+  const button = player.querySelector<HTMLButtonElement>('[data-web-audio-toggle]')
+  const time = player.querySelector('output')
+  if (!audio || !button || !time) continue
+
+  const formatter = new Intl.NumberFormat('fa-IR', { minimumIntegerDigits: 2 })
+  const update = () => {
+    const paused = audio.paused
+    button.setAttribute('aria-label', (paused ? button.dataset.playLabel : button.dataset.pauseLabel) ?? '')
+    player.querySelector('[data-audio-play]')?.toggleAttribute('hidden', !paused)
+    player.querySelector('[data-audio-pause]')?.toggleAttribute('hidden', paused)
+
+    const seconds = Math.floor(audio.currentTime || audio.duration)
+    if (Number.isFinite(seconds)) {
+      time.value = `${formatter.format(Math.floor(seconds / 60))}:${formatter.format(seconds % 60)}`
+    }
+  }
+
+  for (const event of ['play', 'pause', 'timeupdate', 'loadedmetadata']) audio.addEventListener(event, update)
+  button.addEventListener('click', () => {
+    if (audio.paused) void audio.play().catch(() => {
+      button.hidden = true
+      audio.hidden = false
+    })
+    else audio.pause()
+  })
+  audio.hidden = true
+  button.hidden = false
+  update()
 }

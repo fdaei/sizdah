@@ -78,8 +78,7 @@ Route::prefix('{locale}')
         // 3 — Single project             Figma 336:5374 ("case study")
         Route::get('work/{project}', [ProjectController::class, 'show'])->name('work.show');
 
-        // 4 — Services                   Figma 308:4492
-        // Single page, four sections. No detail routes — see FIGMA-AUDIT §4.
+        // 4 — Services                   Figma 308:4492 (index), 1307:4540 (web design)
         Route::get('services', ServiceController::class)->name('services');
         Route::get('services/{service}', [ServiceController::class, 'show'])->name('services.show');
         Route::post('services/{service}/rate', [ServiceController::class, 'rate'])

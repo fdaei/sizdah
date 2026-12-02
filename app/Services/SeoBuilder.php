@@ -119,22 +119,29 @@ final class SeoBuilder
     /**
      * @return array<string, mixed>
      */
-    public static function forService(Service $service, string $canonical): array
+    public static function forService(Service $service, string $canonical, array $detailContent = []): array
     {
+        $meta = $service->seoFor();
+
         return self::assemble(
             title: (string) $service->getTranslation('title'),
             description: (string) $service->getTranslation('description'),
-            image: $service->image_path ? MediaTransformer::url($service->image_path) : null,
+            image: $service->image_path
+                ? MediaTransformer::url($service->image_path)
+                : ($service->usesWebDesignLayout() ? Service::WEB_DESIGN_HERO : null),
             canonical: $canonical,
             type: 'website',
             schemaType: 'Service',
-            meta: $service->seoFor(),
+            meta: $meta,
             extra: array_filter(['aggregateRating' => ServiceRating::aggregateNode($service)]),
+            extraNodes: ($detailContent['faq']['enabled'] ?? false)
+                ? SchemaNodes::faqPageFromItems($detailContent['faq']['items'], $meta?->canonical_url ?: $canonical)
+                : [],
             modifiedAt: $service->updated_at?->toIso8601String(),
             bodyHtml: SchemaNodes::bodyHtml([], [
                 $service->getTranslation('description'),
                 $service->getTranslation('features'),
-            ]),
+            ]).\App\Support\WebDesignContent::seoHtml($detailContent, app()->getLocale()),
         );
     }
 

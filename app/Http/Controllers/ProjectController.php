@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\SectionType;
 use App\Models\Industry;
 use App\Models\Page;
 use App\Models\Project;
@@ -101,17 +102,16 @@ final class ProjectController extends Controller
             'sections.items.translations',
         ]);
 
-        // The case study closes on the shared final CTA card (Figma 1419:9333,
-        // present in 639:1617). It has no page of its own, so it reuses the
-        // one authored on the Work page.
-        $workPage = Page::query()->key('work')->published()->withContent()->first();
+        $finalCta = $project->section(SectionType::FinalCta);
+        if ($finalCta === null) {
+            $workPage = Page::query()->key('work')->published()->withContent()->first();
+            $finalCta = $workPage?->sections->firstWhere('type', SectionType::FinalCta);
+        }
 
         return PublicPage::render('Work/Show', [
             'project' => ContentTransformer::projectDetail($project),
 
-            'finalCta' => $workPage === null
-                ? null
-                : (ContentTransformer::sectionMap($workPage->sections)['final_cta'] ?? null),
+            'finalCta' => $finalCta ? ContentTransformer::section($finalCta) : null,
 
             'seo' => SeoBuilder::forProject($project),
         ]);

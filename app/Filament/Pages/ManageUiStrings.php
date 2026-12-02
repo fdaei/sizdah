@@ -45,6 +45,7 @@ final class ManageUiStrings extends Page implements HasForms
         'forms' => 'فرم‌ها',
         'home' => 'صفحه اصلی',
         'seo' => 'سئو',
+        'web_design' => 'طراحی و توسعه وب‌سایت',
         'work' => 'نمونه‌کارها',
     ];
 

@@ -18,6 +18,16 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class SectionSeoAnalyzer
 {
+    public static function imagePathFromForm(mixed $state): ?string
+    {
+        if (is_array($state)) {
+            $paths = array_filter($state, 'is_string');
+            $state = reset($paths);
+        }
+
+        return is_string($state) && $state !== '' ? $state : null;
+    }
+
     /**
      * Section form state (translations.{locale} + items) → HTML, mirroring the
      * public markup: title as <h2>, cards as <h3>, image with its alt.

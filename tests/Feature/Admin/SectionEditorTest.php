@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 use App\Enums\SectionType;
+use App\Enums\PublicationStatus;
 use App\Filament\Resources\PageResource\Pages\EditPage;
+use App\Filament\Resources\ProjectResource\Pages\EditProject;
 use App\Filament\Resources\ProjectResource\RelationManagers\SectionsRelationManager;
 use App\Models\Page;
+use App\Models\Project;
 use App\Models\User;
 use Database\Seeders\PageSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -106,4 +109,32 @@ it('delivers hero button presentation, icon placement, order and note saved in t
 it('offers only the artwork keys the frontend can draw for card icons', function (): void {
     expect(array_keys(SectionType::Kpi->iconOptions()))->toBe(['engagement', 'audience', 'retention'])
         ->and(SectionType::WhyUs->iconOptions())->toBe([]);
+});
+
+it('saves section keyphrases and renders edited headings on the home and project pages', function (): void {
+    $why = homeSection($this->home, SectionType::WhyUs);
+    $project = Project::factory()->create([
+        'status' => PublicationStatus::Published,
+        'published_at' => now()->subDay(),
+    ]);
+    $project->setTranslations(['fa' => ['title' => 'پروژه آزمایشی', 'slug' => 'section-edit-test', 'excerpt' => 'معرفی پروژه']]);
+    $goals = $project->sections()->create(['type' => SectionType::Goals, 'is_visible' => true]);
+    $goals->items()->create(['is_visible' => true])->setTranslations(['fa' => ['title' => 'هدف نمونه']]);
+
+    foreach ([
+        [$this->home, EditPage::class, $why, '/fa'],
+        [$project, EditProject::class, $goals, '/fa/work/section-edit-test'],
+    ] as [$owner, $editPage, $section, $path]) {
+        Livewire::test(SectionsRelationManager::class, ['ownerRecord' => $owner, 'pageClass' => $editPage])
+            ->mountTableAction(EditAction::class, $section)
+            ->setTableActionData(['translations' => ['fa' => [
+                'title' => 'عنوان بخش از پنل',
+                'focus_keyword' => 'عبارت بررسی بخش',
+            ]]])
+            ->callMountedTableAction()
+            ->assertHasNoTableActionErrors();
+
+        expect($section->fresh()->getTranslation('focus_keyword', 'fa'))->toBe('عبارت بررسی بخش');
+        $this->get($path)->assertOk()->assertSee('عنوان بخش از پنل');
+    }
 });

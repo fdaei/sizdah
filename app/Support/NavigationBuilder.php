@@ -67,7 +67,8 @@ final class NavigationBuilder
 
                 return $menu->items
                     ->whereNull('parent_id')
-                    ->map(fn (MenuItem $item): array => self::transform($item, $menu->items, $locale))
+                    ->map(fn (MenuItem $item): ?array => self::transform($item, $menu->items, $locale))
+                    ->filter()
                     ->values()
                     ->all();
             },
@@ -78,11 +79,18 @@ final class NavigationBuilder
      * @param  Collection<int, MenuItem>  $all
      * @return array<string, mixed>
      */
-    private static function transform(MenuItem $item, $all, string $locale): array
+    private static function transform(MenuItem $item, $all, string $locale): ?array
     {
+        $url = $item->resolveUrl($locale);
+
+        if ($url === null) {
+            return null;
+        }
+
         $children = $all
             ->where('parent_id', $item->id)
-            ->map(fn (MenuItem $child): array => self::transform($child, $all, $locale))
+            ->map(fn (MenuItem $child): ?array => self::transform($child, $all, $locale))
+            ->filter()
             ->values()
             ->all();
 
@@ -93,7 +101,7 @@ final class NavigationBuilder
         return [
             'id' => $item->id,
             'label' => $item->getTranslation('label', $locale),
-            'url' => $item->resolveUrl($locale),
+            'url' => $url,
             'target' => $item->target,
             'isCta' => $item->is_cta,
             'children' => $children,

@@ -11,5 +11,4 @@ $v['ruleTopUrl'] = '/site/images/sizdah/home/why-rule-a-4eae720d48.svg';
 $v['ruleBottomUrl'] = '/site/images/sizdah/home/why-rule-b-4eae720d48.svg';
 $v['GLYPHS'] = [($v['outcomesUrl'] ?? null), ($v['brandUrl'] ?? null), ($v['endToEndUrl'] ?? null), ($v['qualityUrl'] ?? null)];
 $v['DESKTOP_POSITIONS'] = ['xl:left-[360px] xl:top-[71px] xl:w-[283px] xl:justify-between', 'xl:left-[46px] xl:top-[81px] xl:w-[266px] xl:justify-between', 'xl:left-[362px] xl:top-[244px] xl:w-[275px] xl:justify-between', 'xl:left-[46px] xl:top-[282px] xl:w-[264px] xl:justify-between'];
-$v['claims'] = (function() use (&$v) { return \App\View\Site::method(\App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'section'), 'items'), 'map', [function($l_item = null, $l_index = null) use (&$v) { return ['item' => $l_item, 'glyph' => \App\View\Site::get(($v['GLYPHS'] ?? null), ($l_index % \App\View\Site::length(($v['GLYPHS'] ?? null))))]; }]); })();
-\App\View\Site::prepare('Components/WhyUsGrid', $v);
+$v['claims'] = $input['section']['items'] ?? [];

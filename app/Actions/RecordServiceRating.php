@@ -7,6 +7,7 @@ namespace App\Actions;
 use App\Models\Service;
 use App\Models\ServiceRating;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Arr;
 
 /**
  * Stores one pending rating per visitor per service. A repeat vote from the
@@ -15,10 +16,12 @@ use Illuminate\Database\UniqueConstraintViolationException;
  */
 final class RecordServiceRating
 {
-    public function __invoke(Service $service, int $rating, ?string $ip, ?string $userAgent): bool
+    /** @param array{name?: string, brand_name?: string|null, message?: string} $review */
+    public function __invoke(Service $service, int $rating, ?string $ip, ?string $userAgent, array $review = []): bool
     {
         try {
             ServiceRating::query()->create([
+                ...Arr::only($review, ['name', 'brand_name', 'message']),
                 'service_id' => $service->getKey(),
                 'rating' => max(1, min(5, $rating)),
                 'voter_hash' => ServiceRating::voterHash($ip, $userAgent),

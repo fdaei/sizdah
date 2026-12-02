@@ -1,3 +1,56 @@
-{{-- Native PHP template preserving resources/js/Components/WhyUsGrid.vue's markup and responsive classes. --}}
-@php(require resource_path('views/site/models/Components/WhyUsGrid.php'))
-<section<?php echo  \App\View\Site::attributes(['class' => 'section max-md:-mt-[47px]'], $attributes, 'data-v-1693f135', 'Components/WhyUsGrid') ; ?>><div<?php echo  \App\View\Site::attributes(['class' => 'container-sizdah'], [], 'data-v-1693f135', null) ; ?>><div<?php echo  \App\View\Site::attributes(['class' => 'grid gap-12 max-md:gap-[58px] xl:grid-cols-[401px_680px] xl:justify-between xl:gap-0'], [], 'data-v-1693f135', null) ; ?>><?php echo  \App\View\Site::render('Components/SectionHeading', ['data-reveal' => '', 'eyebrow' => \App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'section'), 'eyebrow'), 'title' => \App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'section'), 'title'), 'subtitle' => (\App\View\Site::truth(\App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'section'), 'subtitle')) ? \App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'section'), 'subtitle') : \App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'section'), 'description')), 'colors' => (($v['headingColors'] ?? null))(\App\View\Site::get(($v['props'] ?? null), 'section')), 'layout' => 'stacked'], $page, null, ['data-v-1693f135' => '']) ; ?><div<?php echo  \App\View\Site::attributes(['class' => 'relative grid gap-x-10 gap-y-12 max-md:gap-y-4 sm:grid-cols-2 xl:mt-[51px] xl:h-[400px] xl:w-[680px] xl:block', 'data-reveal-group' => ''], [], 'data-v-1693f135', null) ; ?>><img<?php echo  \App\View\Site::attributes(['src' => ($v['ruleVerticalUrl'] ?? null), 'alt' => '', 'aria-hidden' => 'true', 'width' => '4', 'height' => '400', 'class' => 'why-rule pointer-events-none absolute top-0 hidden h-[400px] w-1 xl:left-[330px] xl:block'], [], 'data-v-1693f135', null) ; ?>><img<?php echo  \App\View\Site::attributes(['src' => ($v['ruleTopUrl'] ?? null), 'alt' => '', 'aria-hidden' => 'true', 'width' => '320', 'height' => '4', 'class' => 'why-rule pointer-events-none absolute hidden h-1 w-[320px] xl:left-[344px] xl:top-[190px] xl:block'], [], 'data-v-1693f135', null) ; ?>><img<?php echo  \App\View\Site::attributes(['src' => ($v['ruleBottomUrl'] ?? null), 'alt' => '', 'aria-hidden' => 'true', 'width' => '320', 'height' => '4', 'class' => 'why-rule pointer-events-none absolute hidden h-1 w-[320px] xl:left-[-26px] xl:top-[246px] xl:block'], [], 'data-v-1693f135', null) ; ?>><?php $loop_0_2 = -1; foreach (\App\View\Site::iter(($v['claims'] ?? null)) as $loop_0_1 => $loop_0_0): $loop_0_2++; $loop_0_item = \App\View\Site::get($loop_0_0, 'item');$loop_0_glyph = \App\View\Site::get($loop_0_0, 'glyph'); ?><div<?php echo  \App\View\Site::attributes(['class' => ['relative flex items-start gap-4 max-md:min-h-[64px] xl:absolute xl:gap-0', [(\App\View\Site::truth((($loop_0_1 % 2) === 0)) ? 'sm:pe-10 xl:pe-0' : 'sm:ps-0'), \App\View\Site::get(($v['DESKTOP_POSITIONS'] ?? null), $loop_0_1)]]], [], 'data-v-1693f135', null) ; ?>><img<?php echo  \App\View\Site::attributes(['src' => $loop_0_glyph, 'alt' => '', 'aria-hidden' => 'true', 'width' => '40', 'height' => '40', 'class' => 'size-10 shrink-0 max-md:size-8'], [], 'data-v-1693f135', null) ; ?>><div<?php echo  \App\View\Site::attributes(['class' => 'flex w-[212px] flex-col gap-2 text-right max-md:flex-1 max-md:gap-1 max-md:w-auto'], [], 'data-v-1693f135', null) ; ?>><h3<?php echo  \App\View\Site::attributes(['class' => 'text-heading-sm text-ink-50 max-md:text-[18px] max-md:leading-[25px]'], [], 'data-v-1693f135', null) ; ?>><?php echo e(\App\View\Site::get($loop_0_item, 'title')); ?></h3><?php if (\App\View\Site::get($loop_0_item, 'description')): ?><p<?php echo  \App\View\Site::attributes(['class' => 'text-title-sm text-ink-300 max-md:text-[12px] max-md:leading-[17px]'], [], 'data-v-1693f135', null) ; ?>><?php echo e(\App\View\Site::get($loop_0_item, 'description')); ?></p><?php endif; ?></div></div><?php if (($loop_0_1 < (\App\View\Site::length(($v['claims'] ?? null)) - 1))): ?><img<?php echo  \App\View\Site::attributes(['src' => ($v['ruleTopUrl'] ?? null), 'alt' => '', 'aria-hidden' => 'true', 'width' => '320', 'height' => '4', 'class' => 'why-rule col-span-full h-1 w-full sm:hidden'], [], 'data-v-1693f135', null) ; ?>><?php endif; ?><?php endforeach; ?></div></div></div></section>
+@php
+    require resource_path('views/site/models/Components/WhyUsGrid.php');
+    $section = $input['section'];
+    $claims = $v['claims'];
+    $hasQuadrants = count($claims) === count($v['DESKTOP_POSITIONS']);
+@endphp
+
+<section {!! \App\View\Site::attributes(['class' => 'section max-md:-mt-[47px]'], $attributes, component: 'Components/WhyUsGrid') !!}>
+    <div class="container-sizdah">
+        <div class="grid gap-12 max-md:gap-[58px] xl:grid-cols-[401px_680px] xl:justify-between xl:gap-0">
+            {!! \App\View\Site::render('Components/SectionHeading', [
+                'data-reveal' => '',
+                'eyebrow' => $section['eyebrow'],
+                'title' => $section['title'],
+                'subtitle' => ($section['subtitle'] ?? '') ?: ($section['description'] ?? ''),
+                'colors' => $v['headingColors']($section),
+                'layout' => 'stacked',
+            ], $page) !!}
+
+            <div @class([
+                'relative grid gap-x-10 gap-y-12 max-md:gap-y-4 sm:grid-cols-2',
+                'xl:mt-[51px] xl:h-[400px] xl:w-[680px] xl:block' => $hasQuadrants,
+            ]) data-reveal-group>
+                @if ($hasQuadrants)
+                    <img src="{{ $v['ruleVerticalUrl'] }}" alt="" width="4" height="400"
+                         class="pointer-events-none absolute top-0 hidden h-[400px] w-1 xl:left-[330px] xl:block">
+                    <img src="{{ $v['ruleTopUrl'] }}" alt="" width="320" height="4"
+                         class="pointer-events-none absolute hidden h-1 w-[320px] xl:left-[344px] xl:top-[190px] xl:block">
+                    <img src="{{ $v['ruleBottomUrl'] }}" alt="" width="320" height="4"
+                         class="pointer-events-none absolute hidden h-1 w-[320px] xl:left-[-26px] xl:top-[246px] xl:block">
+                @endif
+                @foreach ($claims as $claim)
+                    <div @class([
+                        'relative flex items-start gap-4 max-md:min-h-[64px]',
+                        'sm:pe-10' => $loop->odd,
+                        'xl:absolute xl:gap-0 xl:pe-0' => $hasQuadrants,
+                        $hasQuadrants ? $v['DESKTOP_POSITIONS'][$loop->index] : '',
+                    ])>
+                        <img src="{{ $v['GLYPHS'][$loop->index % count($v['GLYPHS'])] }}" alt=""
+                             width="40" height="40" class="size-10 shrink-0 max-md:size-8">
+                        <div class="flex w-[212px] max-w-full flex-col gap-2 text-start max-md:w-auto max-md:flex-1 max-md:gap-1">
+                            <h3 class="text-heading-sm text-ink-50 max-md:text-[18px] max-md:leading-[25px]">{{ $claim['title'] }}</h3>
+                            @if ($claim['description'])
+                                <p class="text-title-sm text-ink-300 max-md:text-[12px] max-md:leading-[17px]">{{ $claim['description'] }}</p>
+                            @endif
+                        </div>
+                    </div>
+                    @unless ($loop->last)
+                        <img src="{{ $v['ruleTopUrl'] }}" alt="" width="320" height="4"
+                             class="col-span-full h-1 w-full sm:hidden">
+                    @endunless
+                @endforeach
+            </div>
+        </div>
+    </div>
+</section>

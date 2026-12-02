@@ -335,3 +335,40 @@ to {
     line-height: 72px;
 }
 }
+
+@media (min-width: 768px) {
+  .site-shell:has(.work-case-study).grid-background[data-v-1e3972c0] {
+    background-image: none;
+  }
+
+  .site-shell:has(.work-case-study) [data-site="Components/Breadcrumbs"] {
+    display: none;
+  }
+
+  .work-case-study {
+    padding-block-start: 189px;
+  }
+
+  .case-study-desktop::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 19px;
+    inset-inline: max(42px, 8.3%);
+    height: 440px;
+    background-image: linear-gradient(to right, rgb(255 255 255 / 13%) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 13%) 1px, transparent 1px);
+    background-size: 109px 109px;
+    background-position: center 101px;
+    mask-image: radial-gradient(ellipse at 50% 70%, #000 32%, transparent 76%);
+    pointer-events: none;
+  }
+
+  .case-study-card-order {
+    font-family: Poppins, sans-serif;
+  }
+
+  .case-study-card-block > ul {
+    margin-inline: 10px;
+  }
+}

@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
  */
 final class ServiceRating extends Model
 {
-    protected $fillable = ['service_id', 'rating', 'voter_hash', 'approved_at'];
+    protected $fillable = ['service_id', 'rating', 'voter_hash', 'approved_at', 'name', 'brand_name', 'message'];
 
     protected function casts(): array
     {
