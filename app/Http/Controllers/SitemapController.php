@@ -33,6 +33,7 @@ final class SitemapController extends Controller
         User-agent: Claude-SearchBot
         User-agent: Google-Extended
         User-agent: Applebot-Extended
+        User-agent: SiteAuditBot
         Allow: /
         Disallow: /admin
         ROBOTS;

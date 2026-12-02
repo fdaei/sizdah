@@ -120,6 +120,7 @@ it('serves the default robots.txt rules and absolute sitemap URL', function (): 
         User-agent: Claude-SearchBot
         User-agent: Google-Extended
         User-agent: Applebot-Extended
+        User-agent: SiteAuditBot
         Allow: /
         Disallow: /admin
         ROBOTS;
