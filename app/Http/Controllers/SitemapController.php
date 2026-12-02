@@ -20,6 +20,23 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class SitemapController extends Controller
 {
+    public const DEFAULT_ROBOTS_RULES = <<<'ROBOTS'
+        User-agent: *
+        Allow: /
+        Disallow: /admin
+
+        User-agent: OAI-SearchBot
+        User-agent: ChatGPT-User
+        User-agent: GPTBot
+        User-agent: PerplexityBot
+        User-agent: ClaudeBot
+        User-agent: Claude-SearchBot
+        User-agent: Google-Extended
+        User-agent: Applebot-Extended
+        Allow: /
+        Disallow: /admin
+        ROBOTS;
+
     /**
      * robots.txt (SEO-CHK-04). Served by the app rather than public/ so the
      * Sitemap line is an absolute URL on the canonical origin — the protocol
@@ -32,7 +49,7 @@ final class SitemapController extends Controller
         $custom = trim((string) SiteSettings::get('seo_robots_txt', null, ''));
         $rules = $custom !== ''
             ? preg_replace('/^\s*sitemap\s*:.*$\R?/im', '', str_replace("\r\n", "\n", $custom))
-            : implode("\n", ['User-agent: *', 'Allow: /', '', 'Disallow: /admin', 'Disallow: /admin/*']);
+            : self::DEFAULT_ROBOTS_RULES;
 
         $body = rtrim((string) $rules)."\n\nSitemap: ".route('sitemap')."\n";
 

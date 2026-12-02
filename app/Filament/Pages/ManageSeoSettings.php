@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Http\Controllers\SitemapController;
 use App\Models\Setting;
 use App\Services\Seo\IndexNow;
 use App\Services\Seo\SeoTitle;
@@ -399,7 +400,7 @@ final class ManageSeoSettings extends Page implements HasForms
                 Textarea::make('seo_robots_txt')
                     ->label('محتوای robots.txt')
                     ->rows(12)
-                    ->placeholder("User-agent: *\nAllow: /\n\nDisallow: /admin\nDisallow: /admin/*")
+                    ->placeholder(SitemapController::DEFAULT_ROBOTS_RULES)
                     ->extraInputAttributes(['dir' => 'ltr', 'style' => 'font-family: ui-monospace, monospace'])
                     ->helperText(new HtmlString('خالی = پیش‌فرض بالا. خط <code>Sitemap:</code> را ننویسید؛ آدرس کامل نقشه سایت همیشه خودکار اضافه می‌شود. <a href="/robots.txt" target="_blank" style="text-decoration:underline">مشاهده robots.txt فعلی</a>')),
             ]);

@@ -106,12 +106,28 @@ it('serves service detail pages', function (): void {
     expect(array_column(jsonLd($html)['@graph'], '@type'))->toContain('Service', 'BreadcrumbList');
 });
 
-it('serves robots.txt with an absolute sitemap URL', function (): void {
+it('serves the default robots.txt rules and absolute sitemap URL', function (): void {
+    $rules = <<<'ROBOTS'
+        User-agent: *
+        Allow: /
+        Disallow: /admin
+
+        User-agent: OAI-SearchBot
+        User-agent: ChatGPT-User
+        User-agent: GPTBot
+        User-agent: PerplexityBot
+        User-agent: ClaudeBot
+        User-agent: Claude-SearchBot
+        User-agent: Google-Extended
+        User-agent: Applebot-Extended
+        Allow: /
+        Disallow: /admin
+        ROBOTS;
+
     $this->get('/robots.txt')
         ->assertOk()
         ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-        ->assertSee('Disallow: /admin', false)
-        ->assertSee('Sitemap: '.url('/sitemap.xml'), false);
+        ->assertContent($rules."\n\nSitemap: ".url('/sitemap.xml')."\n");
 });
 
 it('lists only canonical locale URLs in the sitemap, with x-default', function (): void {
