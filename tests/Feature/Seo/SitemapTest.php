@@ -277,5 +277,5 @@ it('lets admins open the Sitemap page', function (): void {
     $admin = User::factory()->create();
     $admin->assignRole('admin');
 
-    $this->actingAs($admin)->get('/admin/sitemap')->assertOk()->assertSee('نقشه سایت')->assertSee(url('/sitemap.xml'));
+    $this->actingAs($admin)->get('/admin/sitemap')->assertOk()->assertSee('XML Sitemap')->assertSee(url('/sitemap.xml'));
 });

@@ -29,7 +29,7 @@ function deletionMedia(string $path): Media
 it('blocks deletion and identifies the setting that uses an image', function (): void {
     $media = deletionMedia('library/photo.jpg');
     Setting::updateOrCreate(['key' => 'image_top_home_mobile'], ['group' => 'general', 'value' => ['value' => $media->path], 'is_translatable' => false]);
-    expect(MediaUsage::find($media))->toContain('تنظیمات سایت پس‌زمینه صفحه اصلی، موبایل (/admin/manage-settings) — مقدار تنظیم');
+    expect(MediaUsage::find($media))->toContain('Site settings Home background, mobile (/admin/manage-settings) — Setting value');
     Livewire::test(ListMedia::class)->callTableAction(DeleteAction::class, $media);
     expect(Media::find($media->id))->not->toBeNull();
     Storage::disk('public')->assertExists($media->path);
@@ -48,7 +48,7 @@ it('detects references inside article content and keeps them in bulk deletion', 
     $post = \App\Models\Post::factory()->create();
     $post->setTranslations(['fa' => ['title' => 'نمونه', 'slug' => 'example', 'content' => '<p><img src="/storage/library/in-content.jpg"></p>']]);
 
-    expect(implode(' ', MediaUsage::find($used)))->toContain('مقاله')->toContain('/admin/posts/'.$post->id.'/edit');
+    expect(implode(' ', MediaUsage::find($used)))->toContain('Article body')->toContain('/admin/posts/'.$post->id.'/edit');
     Livewire::test(ListMedia::class)->callTableBulkAction('deleteUnused', [$used, $unused]);
     expect(Media::find($used->id))->not->toBeNull()
         ->and(Media::find($unused->id))->toBeNull();

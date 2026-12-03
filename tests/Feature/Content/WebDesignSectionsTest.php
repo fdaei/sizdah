@@ -29,7 +29,7 @@ it('saves service sections, audio and SEO in the editor and serves the saved con
     $this->get('/services/web-design-test')->assertOk()->assertSee('مقایسه پکیج ها');
 
     Livewire::test(EditService::class, ['record' => $service->id])
-        ->assertSee('بخش‌های صفحه')
+        ->assertSee('Page sections')
         ->assertFormSet(['translations.fa.detail_content.packages.title' => 'مقایسه پکیج ها'])
         ->set('data.translations.fa.detail_content.packages.title', 'تعرفه طراحی فروشگاه')
         ->set('data.translations.fa.detail_content.packages.focus_keyword', 'طراحی فروشگاه')

@@ -66,5 +66,5 @@ it('explains team seo without offering page fields that cannot affect a team mem
     $member->setTranslations(['fa' => ['name' => 'عضو', 'role' => 'مدیر']]);
 
     Livewire::test(EditTeamMember::class, ['record' => $member->id])
-        ->assertSee('اسکیمای Person')->assertDontSee('عنوان سئو (SEO title)');
+        ->assertSee('Person schema')->assertDontSee('SEO title');
 });
