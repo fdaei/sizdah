@@ -27,22 +27,24 @@ it('applies an exact 301 before routing, keeping the query string, and counts th
 
     $this->get('/fa/old-page?utm_source=x')
         ->assertStatus(301)
-        ->assertRedirect(url('/fa/about').'?utm_source=x');
+        ->assertRedirect(url('/about').'?utm_source=x');
 
-    expect($r->fresh()->hits)->toBe(1)->and($r->fresh()->last_hit_at)->not->toBeNull();
+    $this->get('/old-page')->assertStatus(301)->assertRedirect(url('/about'));
+
+    expect($r->fresh()->hits)->toBe(2)->and($r->fresh()->last_hit_at)->not->toBeNull();
 });
 
 it('matches Persian paths whether stored raw or percent-encoded', function (): void {
     redirectRule(['source_path' => '/fa/insights/%D9%85%D9%82%D8%A7%D9%84%D9%87', 'destination_path' => 'fa/insights']);
 
-    $this->get('/fa/insights/مقاله')->assertStatus(301)->assertRedirect(url('/fa/insights'));
+    $this->get('/fa/insights/مقاله')->assertStatus(301)->assertRedirect(url('/insights'));
 });
 
 it('supports regex rules with $1 captures, 302/307 and external targets', function (): void {
     redirectRule(['source_path' => '^blog/(\d+)$', 'match_type' => 'regex', 'destination_path' => 'fa/insights?id=$1', 'status_code' => 302]);
     redirectRule(['source_path' => 'go/docs', 'destination_path' => 'https://example.com/docs', 'status_code' => 307]);
 
-    $this->get('/blog/42')->assertStatus(302)->assertRedirect(url('/fa/insights').'?id=42');
+    $this->get('/blog/42')->assertStatus(302)->assertRedirect(url('/insights').'?id=42');
     $this->get('/go/docs')->assertStatus(307)->assertRedirect('https://example.com/docs');
 });
 
@@ -57,8 +59,8 @@ it('ignores inactive rules and never touches the admin panel or POSTs', function
     redirectRule(['source_path' => 'fa/off', 'destination_path' => 'fa/about', 'is_active' => false]);
     redirectRule(['source_path' => 'fa/contact', 'destination_path' => 'fa/about']);
 
-    $this->get('/fa/off')->assertNotFound();
-    $this->post('/fa/contact', [])->assertStatus(302)->assertHeaderMissing('X-Redirect-Rule');
+    $this->get('/off')->assertNotFound();
+    $this->post('/contact', [])->assertStatus(302)->assertHeaderMissing('X-Redirect-Rule');
     expect(Redirect::query()->where('source_path', 'fa/contact')->value('hits'))->toBe(0);
 });
 
@@ -67,7 +69,7 @@ it('collapses chains: A->B then B->C makes A->C', function (): void {
     redirectRule(['source_path' => 'fa/b', 'destination_path' => 'fa/c']);
 
     expect($a->fresh()->destination_path)->toBe('fa/c');
-    $this->get('/fa/a')->assertRedirect(url('/fa/c'));
+    $this->get('/fa/a')->assertRedirect(url('/c'));
 });
 
 it('shortens a new rule that points at an existing source', function (): void {
@@ -82,7 +84,7 @@ it('preserves destination query strings through exact redirect chains', function
     $a = redirectRule(['source_path' => 'fa/a', 'destination_path' => 'fa/b?source=campaign']);
 
     expect($a->destination_path)->toBe('fa/c?source=campaign');
-    $this->get('/fa/a?incoming=ignored')->assertRedirect(url('/fa/c').'?source=campaign');
+    $this->get('/fa/a?incoming=ignored')->assertRedirect(url('/c').'?source=campaign');
 });
 
 it('lets the final destination query override an earlier query in a chain', function (): void {
@@ -90,7 +92,7 @@ it('lets the final destination query override an earlier query in a chain', func
     $a = redirectRule(['source_path' => 'fa/a', 'destination_path' => 'fa/b?chosen=first']);
 
     expect($a->destination_path)->toBe('fa/c?chosen=final');
-    $this->get('/fa/a')->assertRedirect(url('/fa/c').'?chosen=final');
+    $this->get('/fa/a')->assertRedirect(url('/c').'?chosen=final');
 });
 
 it('does not treat a host that merely starts with the site host as internal', function (): void {
@@ -111,7 +113,8 @@ it('places a forwarded query before an external fragment', function (): void {
 it('detects loops', function (): void {
     redirectRule(['source_path' => 'fa/b', 'destination_path' => 'fa/a']);
 
-    expect(app(RedirectResolver::class)->finalDestination('fa/a', 'fa/b'))->toBeNull();
+    expect(app(RedirectResolver::class)->finalDestination('fa/a', 'fa/b'))->toBeNull()
+        ->and(app(RedirectResolver::class)->finalDestination('a', 'b'))->toBeNull();
 });
 
 it('does not retain redirects created in a rolled back transaction', function (): void {
@@ -144,14 +147,16 @@ it('creates a 301 automatically when a published post slug changes', function ()
 
     $rule = Redirect::query()->where('origin', 'auto')->first();
     expect($rule)->not->toBeNull()
-        ->and($rule->source_path)->toBe('fa/insights/نامک-قدیمی')
-        ->and($rule->destination_path)->toBe('fa/insights/نامک-جدید');
+        ->and($rule->source_path)->toBe('insights/نامک-قدیمی')
+        ->and($rule->destination_path)->toBe('insights/نامک-جدید');
 
-    $this->get('/fa/insights/نامک-قدیمی')->assertStatus(301);
+    foreach (['/insights/نامک-قدیمی', '/fa/insights/نامک-قدیمی'] as $old) {
+        $this->get($old)->assertStatus(301)->assertRedirect(route('insights.show', ['post' => 'نامک-جدید']));
+    }
 
     // Renaming back removes the rule that would now capture the live URL.
     $post->translations()->where('locale', 'fa')->first()->update(['slug' => 'نامک-قدیمی']);
-    expect(Redirect::query()->where('source_path', 'fa/insights/نامک-قدیمی')->exists())->toBeFalse();
+    expect(Redirect::query()->where('source_path', 'insights/نامک-قدیمی')->exists())->toBeFalse();
 });
 
 it('does not create slug redirects for drafts', function (): void {
@@ -163,15 +168,15 @@ it('does not create slug redirects for drafts', function (): void {
 });
 
 it('logs 404s once per path with hits, and skips asset/scanner noise', function (): void {
-    $this->get('/fa/no-such-page', ['Referer' => 'https://ref.example/x'])->assertNotFound();
-    $this->get('/fa/no-such-page')->assertNotFound();
-    $this->get('/fa/wp-login.php')->assertNotFound();
-    $this->get('/fa/.env')->assertNotFound();
-    $this->get('/fa/missing.png')->assertNotFound();
+    $this->get('/no-such-page', ['Referer' => 'https://ref.example/x'])->assertNotFound();
+    $this->get('/no-such-page')->assertNotFound();
+    $this->get('/wp-login.php')->assertNotFound();
+    $this->get('/.env')->assertNotFound();
+    $this->get('/missing.png')->assertNotFound();
 
     expect(NotFoundLog::query()->count())->toBe(1);
     $log = NotFoundLog::query()->first();
-    expect($log->path)->toBe('fa/no-such-page')->and($log->hits)->toBe(2)->and($log->referrer)->toBe('https://ref.example/x');
+    expect($log->path)->toBe('no-such-page')->and($log->hits)->toBe(2)->and($log->referrer)->toBe('https://ref.example/x');
 });
 
 it('imports redirects from CSV (headers from WordPress plugins too)', function (): void {

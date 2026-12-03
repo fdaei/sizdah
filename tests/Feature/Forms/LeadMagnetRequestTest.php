@@ -31,12 +31,12 @@ it('logs the request and queues the article file email', function (): void {
     Queue::fake();
     $post = leadMagnetPost();
 
-    $this->from('/fa')->post('/fa/newsletter', [
+    $this->from('/')->post('/newsletter', [
         'name' => 'نسیم',
         'email' => 'reader@example.com',
         'source' => 'article',
         'post_id' => $post->id,
-    ])->assertRedirect('/fa');
+    ])->assertRedirect('/');
 
     $request = LeadMagnetRequest::query()->sole();
 
@@ -52,7 +52,7 @@ it('records but does not email when the article has email turned off', function 
     Queue::fake();
     $post = leadMagnetPost(['lead_magnet_send_email' => false]);
 
-    $this->from('/fa')->post('/fa/newsletter', [
+    $this->from('/')->post('/newsletter', [
         'email' => 'reader@example.com',
         'source' => 'article',
         'post_id' => $post->id,
@@ -67,7 +67,7 @@ it('logs a request again for an address already on the list', function (): void 
     $post = leadMagnetPost();
 
     foreach ([1, 2] as $_) {
-        $this->from('/fa')->post('/fa/newsletter', [
+        $this->from('/')->post('/newsletter', [
             'email' => 'reader@example.com',
             'source' => 'article',
             'post_id' => $post->id,
@@ -85,7 +85,7 @@ it('ignores a post id that is not a published article', function (): void {
         'lead_magnet_send_email' => true,
     ]);
 
-    $this->from('/fa')->post('/fa/newsletter', [
+    $this->from('/')->post('/newsletter', [
         'email' => 'reader@example.com',
         'source' => 'article',
         'post_id' => $draft->id,
@@ -188,10 +188,10 @@ it('queues the home file email for a home banner submission', function (): void 
     Queue::fake();
     homeLeadMagnet();
 
-    $this->from('/fa')->post('/fa/newsletter', [
+    $this->from('/')->post('/newsletter', [
         'email' => 'visitor@example.com',
         'source' => 'home',
-    ])->assertRedirect('/fa');
+    ])->assertRedirect('/');
 
     $request = LeadMagnetRequest::query()->sole();
 
@@ -207,7 +207,7 @@ it('records but does not email a home submission when home email is off', functi
     Queue::fake();
     homeLeadMagnet(sendEmail: false);
 
-    $this->from('/fa')->post('/fa/newsletter', ['email' => 'visitor@example.com', 'source' => 'home']);
+    $this->from('/')->post('/newsletter', ['email' => 'visitor@example.com', 'source' => 'home']);
 
     expect(LeadMagnetRequest::query()->sole()->email_status)->toBe(LeadMagnetEmailStatus::Skipped);
     Queue::assertNothingPushed();
@@ -217,7 +217,7 @@ it('does not email a home submission when no home file is set', function (): voi
     Queue::fake();
     homeLeadMagnet(path: null);
 
-    $this->from('/fa')->post('/fa/newsletter', ['email' => 'visitor@example.com', 'source' => 'home']);
+    $this->from('/')->post('/newsletter', ['email' => 'visitor@example.com', 'source' => 'home']);
 
     expect(LeadMagnetRequest::query()->sole()->email_status)->toBe(LeadMagnetEmailStatus::Skipped);
     Queue::assertNothingPushed();
@@ -228,7 +228,7 @@ it('does not use the home file for an article submission', function (): void {
     homeLeadMagnet();
     $post = leadMagnetPost(['lead_magnet_path' => null, 'lead_magnet_send_email' => false]);
 
-    $this->from('/fa')->post('/fa/newsletter', [
+    $this->from('/')->post('/newsletter', [
         'email' => 'reader@example.com',
         'source' => 'article',
         'post_id' => $post->id,
@@ -259,13 +259,15 @@ it('flashes a signed download url that serves the article file', function (): vo
     Queue::fake();
     $post = leadMagnetPost();
 
-    $this->from('/fa')->post('/fa/newsletter', [
+    $this->from('/')->post('/newsletter', [
         'email' => 'reader@example.com',
         'source' => 'article',
         'post_id' => $post->id,
     ])->assertSessionHas('download');
 
-    $response = $this->get(session('download'));
+    $download = session('download');
+    expect(parse_url($download, PHP_URL_PATH))->toStartWith('/lead-magnet/');
+    $response = $this->get($download);
 
     $response->assertOk()->assertDownload('content-checklist.pdf');
     Queue::assertPushed(SendLeadMagnetEmail::class);
@@ -275,7 +277,7 @@ it('still offers the download when the article has email turned off', function (
     Queue::fake();
     $post = leadMagnetPost(['lead_magnet_send_email' => false]);
 
-    $this->from('/fa')->post('/fa/newsletter', [
+    $this->from('/')->post('/newsletter', [
         'email' => 'reader@example.com',
         'source' => 'article',
         'post_id' => $post->id,
@@ -288,7 +290,7 @@ it('flashes no download url when the article has no file', function (): void {
     Queue::fake();
     $post = leadMagnetPost(['lead_magnet_path' => null]);
 
-    $this->from('/fa')->post('/fa/newsletter', [
+    $this->from('/')->post('/newsletter', [
         'email' => 'reader@example.com',
         'source' => 'article',
         'post_id' => $post->id,
@@ -301,5 +303,18 @@ it('refuses the download without a valid signature', function (): void {
         'file_name' => 'content-checklist.pdf',
     ]);
 
-    $this->get("/fa/lead-magnet/{$request->id}/download")->assertForbidden();
+    $this->get("/lead-magnet/{$request->id}/download")->assertForbidden();
+});
+
+it('honours outstanding signatures created before the locale prefix was removed', function (): void {
+    $request = LeadMagnetRequest::factory()->create([
+        'file_path' => 'lead-magnets/checklist.pdf',
+        'file_name' => 'content-checklist.pdf',
+    ]);
+
+    $legacy = url("/fa/lead-magnet/{$request->id}/download").'?expires='.now()->addMinute()->timestamp;
+    $signature = hash_hmac('sha256', $legacy, config('app.key'));
+
+    $this->get($legacy.'&signature='.$signature)->assertDownload('content-checklist.pdf');
+    $this->get($legacy.'&signature=invalid')->assertForbidden();
 });

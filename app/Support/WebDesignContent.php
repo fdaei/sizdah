@@ -15,9 +15,9 @@ final class WebDesignContent
     public const ASSETS = '/site/images/sizdah/services/web-design/';
 
     public const PROJECT_ART = [
-        'zoodex' => 'زودکس',
-        'brand-mark' => 'نشان برند',
-        'arian-khodro' => 'آریان خودرو',
+        'zoodex' => 'Zoodex',
+        'brand-mark' => 'Brand mark',
+        'arian-khodro' => 'Arian Khodro',
     ];
 
     public static function sharedCta(string $locale): ?array
@@ -44,7 +44,7 @@ final class WebDesignContent
     private static function defaults(string $locale, ?array $sharedCta): array
     {
         $copy = __('web_design', locale: $locale);
-        $contact = route('contact', ['locale' => $locale], absolute: false);
+        $contact = route('contact', absolute: false);
         $packagesAnchor = '#web-design-packages';
         $heading = fn (string $title, string $eyebrow = '', string $description = ''): array => [
             'enabled' => true, 'title' => $title, 'eyebrow' => $eyebrow, 'description' => $description,
@@ -95,7 +95,7 @@ final class WebDesignContent
                 'items' => collect($copy['projects'])->map(fn ($alt, $asset): array => [
                     'asset' => $asset, 'image_path' => null, 'alt' => $alt, 'url' => null,
                 ])->values()->all(),
-            ] + $more(route('work.index', ['locale' => $locale], absolute: false)),
+            ] + $more(route('work.index', absolute: false)),
             'offerings' => $heading($copy['offerings_title'], $copy['eyebrow']) + ['items' => $copy['offerings']],
             'faq' => $heading($copy['faq_title'], $copy['faq_eyebrow'], $copy['faq_description']) + ['items' => $copy['faqs']],
             'reviews' => $heading($copy['reviews_title'], $copy['reviews_eyebrow'], $copy['reviews_description']) + [

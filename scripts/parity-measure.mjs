@@ -1,6 +1,6 @@
 // PARITY Phase 4 — numeric measurement harness.
 // Usage: node scripts/parity-measure.mjs <slug> <path> [--width=1440]
-//   e.g. node scripts/parity-measure.mjs privacy /fa/privacy-policy
+//   e.g. node scripts/parity-measure.mjs privacy /privacy-policy
 //
 // Writes PARITY/measure/<slug>.json (computed styles for every laid-out
 // element) and PARITY/diff/<slug>.code.png (full-page screenshot).

@@ -124,6 +124,6 @@ final class Service extends Model
     {
         $locale ??= app()->getLocale();
 
-        return route('services.show', ['locale' => $locale, 'service' => $this->getTranslation('slug', $locale)], $absolute);
+        return route('services.show', ['service' => $this->getTranslation('slug', $locale)], $absolute);
     }
 }

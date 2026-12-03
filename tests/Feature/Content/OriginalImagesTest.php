@@ -53,7 +53,7 @@ it('uses the same original project image in initial HTML and browser data', func
 
     $home = \App\Models\Page::factory()->create(['key' => 'home']);
     $home->sections()->create(['type' => \App\Enums\SectionType::ProjectsShowcase, 'is_visible' => true]);
-    $response = $this->get('/fa', ['User-Agent' => $userAgent])->assertOk();
+    $response = $this->get('/', ['User-Agent' => $userAgent])->assertOk();
     $html = $response->getContent();
     $document = new DOMDocument;
     @$document->loadHTML('<?xml encoding="UTF-8">'.$html);
@@ -82,7 +82,7 @@ it('serves matching prepared sizes for home slides and falls back when the uploa
     $home = \App\Models\Page::factory()->create(['key' => 'home']);
     $home->sections()->create(['type' => \App\Enums\SectionType::ProjectsShowcase, 'is_visible' => true]);
 
-    $this->get('/fa')->assertOk()->assertSee('src="/storage/'.$path.'"', false)
+    $this->get('/')->assertOk()->assertSee('src="/storage/'.$path.'"', false)
         ->assertSee('srcset="/'.$asset.' 530w"', false)
         ->assertSee('sizes="auto, (min-width: 1024px) 530px,', false);
     expect(MediaTransformer::make($path, 'عکس', 'project.cover'))->not->toHaveKey('srcset');

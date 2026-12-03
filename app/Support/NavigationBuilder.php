@@ -50,7 +50,7 @@ final class NavigationBuilder
     private static function build(string $location, string $locale): array
     {
         return Cache::remember(
-            "nav.v2.{$location}.{$locale}",
+            "nav.v3.{$location}.{$locale}",
             self::TTL,
             function () use ($location, $locale): array {
                 $menu = Menu::query()
@@ -140,8 +140,8 @@ final class NavigationBuilder
     public static function flush(): void
     {
         foreach (array_keys(config('locales.supported')) as $locale) {
-            Cache::forget("nav.v2.header.{$locale}");
-            Cache::forget("nav.v2.footer.{$locale}");
+            Cache::forget("nav.v3.header.{$locale}");
+            Cache::forget("nav.v3.footer.{$locale}");
         }
     }
 }

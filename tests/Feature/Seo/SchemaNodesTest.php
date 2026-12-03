@@ -26,7 +26,7 @@ it('adds FAQPage from active FAQs on the home page', function (): void {
     $faq = Faq::query()->create(['is_active' => true, 'sort_order' => 1]);
     $faq->setTranslations(['fa' => ['question' => 'هزینه چقدر است؟', 'answer' => 'بستگی به پروژه دارد.']]);
 
-    $graph = jsonLd($this->get('/fa')->getContent())['@graph'];
+    $graph = jsonLd($this->get('/')->getContent())['@graph'];
     $faqPage = collect($graph)->firstWhere('@type', 'FAQPage');
 
     expect($faqPage['mainEntity'][0])->toMatchArray([
@@ -41,7 +41,7 @@ it('adds Person nodes for the team on the about page, linked to the organization
     $m = TeamMember::query()->create(['is_active' => true, 'sort_order' => 1]);
     $m->setTranslations(['fa' => ['name' => 'سارا', 'role' => 'مدیر هنری']]);
 
-    $person = collect(jsonLd($this->get('/fa/about')->getContent())['@graph'])->firstWhere('@type', 'Person');
+    $person = collect(jsonLd($this->get('/about')->getContent())['@graph'])->firstWhere('@type', 'Person');
 
     expect($person['name'])->toBe('سارا')
         ->and($person['jobTitle'])->toBe('مدیر هنری')
@@ -53,12 +53,12 @@ it('emits testimonial Reviews only when the toggle is on, never AggregateRating'
     $t = Testimonial::query()->create(['is_active' => true, 'sort_order' => 1]);
     $t->setTranslations(['fa' => ['author_name' => 'علی', 'quote' => 'عالی بود']]);
 
-    expect(graphTypes($this->get('/fa')->getContent()))->not->toContain('Review');
+    expect(graphTypes($this->get('/')->getContent()))->not->toContain('Review');
 
     Setting::updateOrCreate(['key' => 'seo_schema_reviews'], ['group' => 'seo', 'value' => ['value' => true], 'is_translatable' => false]);
     SiteSettings::flush();
 
-    $types = graphTypes($this->get('/fa')->getContent());
+    $types = graphTypes($this->get('/')->getContent());
     expect($types)->toContain('Review')->not->toContain('AggregateRating');
 });
 
@@ -81,5 +81,5 @@ it('adds VideoObject to an article page with an embedded video', function (): vo
     $post = Post::factory()->create(['status' => PublicationStatus::Published, 'published_at' => now()->subDay(), 'cover_path' => 'posts/c.webp']);
     $post->setTranslations(['fa' => ['title' => 'ویدیو', 'slug' => 'ویدیو', 'content' => '<p>x</p><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>']]);
 
-    expect(graphTypes($this->get('/fa/insights/ویدیو')->getContent()))->toContain('BlogPosting', 'VideoObject');
+    expect(graphTypes($this->get('/insights/ویدیو')->getContent()))->toContain('BlogPosting', 'VideoObject');
 });

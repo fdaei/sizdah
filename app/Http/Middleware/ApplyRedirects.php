@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Redirect;
 use App\Services\Redirects\RedirectResolver;
+use App\Support\PublicUrl;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,7 +39,7 @@ final class ApplyRedirects
             abort($redirect->status_code);
         }
 
-        $target = (string) $redirect->targetUrl($captures);
+        $target = PublicUrl::withoutLegacyPrefix((string) $redirect->targetUrl($captures));
         $query = $request->getQueryString();
         if ($query !== null && parse_url($target, PHP_URL_QUERY) === null) {
             [$base, $fragment] = array_pad(explode('#', $target, 2), 2, null);

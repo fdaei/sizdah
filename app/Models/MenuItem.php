@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Models\Translations\MenuItemTranslation;
 use App\Support\NavigationBuilder;
+use App\Support\PublicUrl;
 use App\Traits\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -99,13 +100,16 @@ final class MenuItem extends Model
         }
 
         if ($this->route_name !== null && Route::has($this->route_name)) {
+            $params = $this->route_params ?? [];
+            unset($params['locale']);
+
             return route(
                 $this->route_name,
-                array_merge(['locale' => $locale], $this->route_params ?? []),
+                $params,
                 absolute: false,
             );
         }
 
-        return (string) $this->url;
+        return PublicUrl::withoutLegacyPrefix((string) $this->url);
     }
 }

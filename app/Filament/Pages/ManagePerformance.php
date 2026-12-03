@@ -52,12 +52,12 @@ final class ManagePerformance extends Page implements HasForms
 
     public static function getNavigationLabel(): string
     {
-        return 'تنظیمات عملکرد';
+        return 'Performance settings';
     }
 
     public function getTitle(): string
     {
-        return 'عملکرد و سرعت (Core Web Vitals)';
+        return 'Core Web Vitals';
     }
 
     public function mount(): void
@@ -71,15 +71,15 @@ final class ManagePerformance extends Page implements HasForms
     {
         return [
             Action::make('purge')
-                ->label('پاک کردن کش')
+                ->label('Clear cache')
                 ->icon('heroicon-o-trash')
                 ->color('danger')
                 ->requiresConfirmation()
-                ->modalDescription('کش صفحات، تنظیمات و متن‌ها پاک می‌شود. اولین بازدید بعدی کمی کندتر خواهد بود.')
+                ->modalDescription('Clears cached pages, settings, and text. The next visit may take longer.')
                 ->action(function (): void {
                     PageCache::flush();
                     SiteSettings::flush();
-                    Notification::make()->title('کش پاک شد')->success()->send();
+                    Notification::make()->title('Cache cleared')->success()->send();
                 }),
         ];
     }
@@ -96,37 +96,37 @@ final class ManagePerformance extends Page implements HasForms
 
         return $form->statePath('data')->schema([
             Tabs::make('performance')->columnSpanFull()->tabs([
-            Tabs\Tab::make('کش و فشرده‌سازی')->schema([
-            Section::make('کش و فشرده‌سازی')->columns(2)->schema([
-                Toggle::make('perf_page_cache')->label('کش صفحات (Page cache)')->live()
-                    ->helperText('صفحات عمومی برای بازدیدکنندگان مهمان از کش سرو می‌شوند. با ذخیره هر محتوا یا تنظیم، خودکار پاک می‌شود.'),
-                TextInput::make('perf_page_cache_ttl')->label('مدت نگهداری (ثانیه)')->numeric()->minValue(60)->maxValue(604800)
+            Tabs\Tab::make('Caching and compression')->schema([
+            Section::make('Caching and compression')->columns(2)->schema([
+                Toggle::make('perf_page_cache')->label('Page cache')->live()
+                    ->helperText('Serve cached public pages to guests. Saving content or settings clears the cache automatically.'),
+                TextInput::make('perf_page_cache_ttl')->label('Cache lifetime (seconds)')->numeric()->minValue(60)->maxValue(604800)
                     ->visible(fn (Get $get): bool => (bool) $get('perf_page_cache')),
-                Toggle::make('perf_minify_html')->label('فشرده‌سازی HTML (Minify)')
-                    ->helperText('کامنت‌ها و فاصله‌های اضافه حذف می‌شود؛ pre، textarea، script و style دست‌نخورده می‌مانند. CSS/JS توسط Vite فشرده می‌شوند.'),
+                Toggle::make('perf_minify_html')->label('Minify')
+                    ->helperText('Remove HTML comments and extra whitespace while preserving pre, textarea, script, and style blocks. Vite minifies CSS and JavaScript.'),
             ]),
             ]),
-            Tabs\Tab::make('بارگذاری رسانه')->schema([
-            Section::make('بارگذاری تنبل (Lazy load)')->columns(2)->schema([
-                Toggle::make('perf_lazy_media')->label('Lazy load تصاویر و iframeهای محتوا')
-                    ->helperText('loading="lazy" و decoding="async" به تصاویر و iframeهای متن مقاله اضافه می‌شود.'),
-                Toggle::make('perf_video_facade')->label('نمای جایگزین ویدیو (YouTube facade)')
-                    ->helperText('تا قبل از کلیک فقط تصویر بندانگشتی بارگذاری می‌شود.'),
+            Tabs\Tab::make('Media loading')->schema([
+            Section::make('Lazy load')->columns(2)->schema([
+                Toggle::make('perf_lazy_media')->label('Lazy-load images and iframes in content')
+                    ->helperText('Adds lazy loading to content images and iframes, and asynchronous decoding to images.'),
+                Toggle::make('perf_video_facade')->label('YouTube facade')
+                    ->helperText('Load the thumbnail until the visitor starts playback.'),
             ]),
             ]),
-            Tabs\Tab::make('بارگذاری پیشاپیش')->schema([
+            Tabs\Tab::make('Resource hints')->schema([
             Section::make('Preload / Preconnect / Prefetch')->schema([
-                $urlList('perf_preconnect', 'Preconnect', 'دامنه‌های خارجی که زود به آن‌ها وصل می‌شویم (مثلاً CDN یا Google Tag Manager).'),
-                $urlList('perf_dns_prefetch', 'DNS prefetch', 'دامنه‌هایی که فقط DNS آن‌ها از قبل resolve شود.'),
+                $urlList('perf_preconnect', 'Preconnect', 'External domains to connect to early, such as a CDN or Google Tag Manager.'),
+                $urlList('perf_dns_prefetch', 'DNS prefetch', 'External domains to resolve in advance.'),
                 Repeater::make('perf_preload')->label('Preload')->defaultItems(0)->columns(3)
-                    ->helperText('فونت‌های اصلی سایت از قبل preload می‌شوند؛ اینجا موارد اضافه را وارد کنید.')
+                    ->helperText('Add extra assets to preload. The main site fonts are already preloaded.')
                     ->schema([
-                        TextInput::make('url')->label('آدرس')->required()->maxLength(500)->regex('#^(/|https?://)#i')->extraInputAttributes(['dir' => 'ltr']),
-                        Select::make('as')->label('نوع')->required()->native(false)
+                        TextInput::make('url')->label('URL')->required()->maxLength(500)->regex('#^(/|https?://)#i')->extraInputAttributes(['dir' => 'ltr']),
+                        Select::make('as')->label('Type')->required()->native(false)
                             ->options(['font' => 'font', 'image' => 'image', 'style' => 'style', 'script' => 'script', 'fetch' => 'fetch']),
                         TextInput::make('type')->label('MIME')->placeholder('font/woff2')->maxLength(50)->extraInputAttributes(['dir' => 'ltr']),
                     ]),
-                $urlList('perf_prefetch', 'Prefetch', 'صفحات یا فایل‌هایی که احتمالاً بازدیدکننده بعداً به آن‌ها می‌رود.'),
+                $urlList('perf_prefetch', 'Prefetch', 'Pages or files visitors are likely to need next.'),
             ]),
             ]),
             ]),
@@ -147,6 +147,6 @@ final class ManagePerformance extends Page implements HasForms
             }
         });
 
-        Notification::make()->title('تنظیمات عملکرد ذخیره شد')->success()->send();
+        Notification::make()->title('Performance settings saved')->success()->send();
     }
 }

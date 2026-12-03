@@ -42,7 +42,7 @@ it('renders webmaster verification metas and custom head/body code', function ()
     seoSetting('seo_head_code', '<script>window.headCode=1</script>');
     seoSetting('seo_body_code', '<script>window.bodyCode=1</script>');
 
-    expect($this->get('/fa/about')->getContent())
+    expect($this->get('/about')->getContent())
         ->toContain('<meta name="google-site-verification" content="abc123">')
         ->toContain('<meta name="msvalidate.01" content="BING42">')
         ->toContain('<script>window.headCode=1</script>')
@@ -59,16 +59,16 @@ it('noindexes the whole site when "discourage search engines" is on', function (
     seoPage('about', 'درباره ما');
     seoSetting('seo_noindex_site', true);
 
-    expect($this->get('/fa/about')->getContent())->toContain('content="noindex, follow" inertia="robots"');
+    expect($this->get('/about')->getContent())->toContain('content="noindex, follow" inertia="robots"');
 });
 
 it('noindexes paginated pages only when the setting is on', function (): void {
     seoPage('insights', 'مقالات');
 
-    expect($this->get('/fa/insights?page=2')->getContent())->toContain('content="index, follow');
+    expect($this->get('/insights?page=2')->getContent())->toContain('content="index, follow');
 
     seoSetting('seo_noindex_paginated', true);
-    expect($this->get('/fa/insights?page=2')->getContent())->toContain('content="noindex, follow" inertia="robots"');
+    expect($this->get('/insights?page=2')->getContent())->toContain('content="noindex, follow" inertia="robots"');
 });
 
 it('applies the title separator and the posts/pages templates', function (): void {
@@ -77,7 +77,7 @@ it('applies the title separator and the posts/pages templates', function (): voi
     seoSetting('seo_title_separator', '|');
     seoSetting('seo_title_template_website', '%title% %sep% برند', true);
 
-    expect($this->get('/fa/about')->getContent())->toContain('<title inertia>درباره ما | برند</title>');
+    expect($this->get('/about')->getContent())->toContain('<title inertia>درباره ما | برند</title>');
 });
 
 it('builds a LocalBusiness knowledge graph with address, geo and hours', function (): void {
@@ -89,7 +89,7 @@ it('builds a LocalBusiness knowledge graph with address, geo and hours', functio
     seoSetting('seo_kg_lng', '57.07');
     seoSetting('seo_kg_hours', [['days' => ['Saturday', 'Sunday'], 'opens' => '09:00:00', 'closes' => '17:00:00']]);
 
-    $org = collect(jsonLd($this->get('/fa/about')->getContent())['@graph'])
+    $org = collect(jsonLd($this->get('/about')->getContent())['@graph'])
         ->first(fn (array $n): bool => str_ends_with($n['@id'] ?? '', '#organization'));
 
     expect($org['@type'])->toBe(['Organization', 'ProfessionalService'])
@@ -102,7 +102,7 @@ it('switches the knowledge graph to a Person', function (): void {
     seoPage('about', 'درباره ما');
     seoSetting('seo_kg_type', 'Person');
 
-    $types = array_column(jsonLd($this->get('/fa/about')->getContent())['@graph'], '@type');
+    $types = array_column(jsonLd($this->get('/about')->getContent())['@graph'], '@type');
 
     expect($types)->toContain('Person')->not->toContain('Organization');
 });
@@ -111,11 +111,11 @@ it('drops BreadcrumbList when breadcrumbs are disabled and uses the custom home 
     seoPage('about', 'درباره ما');
     seoSetting('seo_breadcrumb_home', 'سیزده', true);
 
-    $crumbs = collect(jsonLd($this->get('/fa/about')->getContent())['@graph'])->firstWhere('@type', 'BreadcrumbList');
+    $crumbs = collect(jsonLd($this->get('/about')->getContent())['@graph'])->firstWhere('@type', 'BreadcrumbList');
     expect($crumbs['itemListElement'][0]['name'])->toBe('سیزده');
 
     seoSetting('seo_breadcrumbs_enabled', false);
-    expect(array_column(jsonLd($this->get('/fa/about')->getContent())['@graph'], '@type'))->not->toContain('BreadcrumbList');
+    expect(array_column(jsonLd($this->get('/about')->getContent())['@graph'], '@type'))->not->toContain('BreadcrumbList');
 });
 
 it('lets admins open the SEO settings page', function (): void {
@@ -123,7 +123,7 @@ it('lets admins open the SEO settings page', function (): void {
     $admin = User::factory()->create();
     $admin->assignRole('admin');
 
-    $this->actingAs($admin)->get('/admin/seo-settings')->assertOk()->assertSee('تنظیمات سئو');
+    $this->actingAs($admin)->get('/admin/seo-settings')->assertOk()->assertSeeText('SEO settings');
 });
 
 it('provides an up-to-date guide for the public archives and team schema', function (): void {
@@ -132,9 +132,8 @@ it('provides an up-to-date guide for the public archives and team schema', funct
     $admin->assignRole('admin');
 
     $this->actingAs($admin)->get('/admin/seo-guide')->assertOk()
-        ->assertSee('دسته‌بندی‌های پروژه آرشیو عمومی دارند')
-        ->assertSee('صفحه سئوی مستقلی ندارند')
-        ->assertDontSee('هنوز صفحه‌ی عمومی ندارند');
+        ->assertSeeText('project categories, and services each have a public page')
+        ->assertSeeText('Team members appear on the About page, which carries their structured data.');
 });
 
 it('preserves inactive locale values and hidden redirect settings when saving', function (): void {

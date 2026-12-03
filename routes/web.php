@@ -14,6 +14,8 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Services\Seo\IndexNow;
+use App\Support\PublicUrl;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,11 +23,7 @@ use Illuminate\Support\Facades\Route;
 | Public routes
 |--------------------------------------------------------------------------
 |
-| Public content routes use a locale prefix, with a direct homepage at /.
-| Route names are locale-agnostic
-| ("home", "work.show") — the {locale} parameter is supplied automatically by
-| URL::defaults() in App\Http\Middleware\SetLocale, so route('work.show', $p)
-| stays inside the visitor's current language without extra arguments.
+| Public content is served in Persian from the root, without a locale prefix.
 |
 | Figma node IDs below are the LIVE ones, re-read 2026-08-21. The IDs that
 | used to sit here (1419:*, 1362:*, 908:1576, …) belong to a two-page version
@@ -59,13 +57,7 @@ Route::get('sitemap-{locale}.xml', [SitemapController::class, 'legacyLocale'])
     ->where('locale', $localePattern)
     ->name('sitemap.locale');
 
-Route::get('/', HomeController::class)
-    ->middleware(['locale', 'preview'])
-    ->name('home.root');
-
-Route::prefix('{locale}')
-    ->where(['locale' => $localePattern])
-    ->middleware(['locale', 'preview'])
+Route::middleware(['locale', 'preview'])
     ->group(function (): void {
 
         // 1 — Home                       Figma 268:2962 (canonical dark)
@@ -121,10 +113,14 @@ Route::prefix('{locale}')
         Route::get('terms', [LegalController::class, 'terms'])->name('legal.terms');
     });
 
-/*
-| Bare-path fallback: /about -> /fa/about (config locales.default)
-| Registered last so it never shadows a real localised route.
-*/
-Route::middleware('locale.redirect')->group(function (): void {
-    Route::get('/{any}', fn () => null)->where('any', '.*');
-});
+// Existing signatures include the original request path. Keep validating
+// outstanding downloads at that path until their signatures expire.
+Route::get('fa/lead-magnet/{leadMagnetRequest}/download', LeadMagnetDownloadController::class)
+    ->middleware(['locale', 'signed']);
+
+Route::any('fa/{path?}', function (Request $request) {
+    $path = PublicUrl::withoutLegacyPrefix(rtrim($request->getPathInfo(), '/'));
+    $query = (string) $request->server->get('QUERY_STRING');
+
+    return redirect()->to($path.($query !== '' ? '?'.$query : ''), $request->isMethodSafe() ? 301 : 308);
+})->where('path', '.*');

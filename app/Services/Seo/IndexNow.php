@@ -81,7 +81,7 @@ final class IndexNow
             return;
         }
 
-        self::submit([route($routeName, ['locale' => $locale, $parameter => $old])]);
+        self::submit([route($routeName, [$parameter => $old])]);
     }
 
     private static function submitModelUrls(Model $model): void

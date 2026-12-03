@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
  */
 final class InternalLink extends Model
 {
-    private const CACHE_KEY = 'internal_links.';
+    private const CACHE_KEY = 'internal_links.v2.';
 
     protected $fillable = ['locale', 'keyword', 'url', 'max_per_page', 'is_active'];
 
@@ -44,7 +45,11 @@ final class InternalLink extends Model
             ->where('is_active', true)
             ->get(['keyword', 'url', 'max_per_page'])
             ->sortByDesc(fn (self $l): int => mb_strlen($l->keyword))
-            ->map(fn (self $l): array => ['keyword' => $l->keyword, 'url' => $l->url, 'max' => max(1, $l->max_per_page)])
+            ->map(fn (self $l): array => [
+                'keyword' => $l->keyword,
+                'url' => PublicUrl::withoutLegacyPrefix($l->url),
+                'max' => max(1, $l->max_per_page),
+            ])
             ->values()
             ->all());
     }

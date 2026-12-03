@@ -3,7 +3,7 @@
 return [
     'language' => [
         'english' => 'English',
-        'persian' => 'فارسی',
+        'persian' => 'Persian',
     ],
     'navigation' => [
         'groups' => [
@@ -36,8 +36,8 @@ return [
             'lead_magnet_request' => 'Lead magnet requests',
             'menu' => 'Website menus',
             'social_link' => 'Social media links',
-            'redirect' => 'ریدایرکت‌ها (Redirections)',
-            'media' => 'کتابخانه رسانه (Media)',
+            'redirect' => 'Redirections',
+            'media' => 'Media library',
             'user' => 'Admin users',
         ],
     ],
@@ -58,8 +58,8 @@ return [
         'lead_magnet_request' => 'Lead magnet request',
         'menu' => 'website menu',
         'social_link' => 'social media link',
-        'redirect' => 'ریدایرکت (Redirection)',
-        'media' => 'رسانه (Media)',
+        'redirect' => 'Redirection',
+        'media' => 'Media',
         'user' => 'admin user',
     ],
     'models_plural' => [
@@ -79,8 +79,8 @@ return [
         'lead_magnet_request' => 'Lead magnet requests',
         'menu' => 'website menus',
         'social_link' => 'social media links',
-        'redirect' => 'ریدایرکت‌ها (Redirections)',
-        'media' => 'رسانه‌ها (Media)',
+        'redirect' => 'Redirections',
+        'media' => 'Media',
         'user' => 'admin users',
     ],
     /*
@@ -122,7 +122,7 @@ return [
         'heading' => 'How this section is used',
         'hero' => 'Title = first headline line · Subtitle = second line (gold) · Description = third line · Content = paragraph under the headline · Primary/secondary button = the two hero buttons (style and arrow under "Buttons") · Note = handwritten line under the buttons · Image = replaces the background art.',
         'kpi' => 'Each card: Value = big number · Title = gold label · Description = grey caption · Icon = glyph beside the number.',
-        'trust_proof' => 'Title = text before the "سیزده" mark · Subtitle = text after it. Logos come from Client logos.',
+        'trust_proof' => 'Title = text before the Sizdah mark · Subtitle = text after it. Logos come from Client logos.',
         'services_cloud' => 'Eyebrow, title and subtitle of the heading. The four services come from Services (those shown on home).',
         'lead_magnet' => 'Title and description = banner copy · Primary button label = the in-article banner button · Secondary button label = the home banner button.',
         'projects_showcase' => 'Eyebrow, title and subtitle of the heading · Content = the "project details" link label. Projects come from Projects.',
@@ -133,7 +133,7 @@ return [
         'insights' => 'Eyebrow, title and subtitle of the heading. Posts come from Articles.',
         'faq' => 'Eyebrow, title and subtitle of the heading. Questions come from FAQ.',
         'final_cta' => 'Eyebrow · Title · Description · Subtitle = line under the button · Primary button.',
-        'about_hero' => 'Title and subtitle = headline either side of the "سیزده" mark · Content = gold line · Description = paragraph · Image = illustration.',
+        'about_hero' => 'Title and subtitle = headline either side of the Sizdah mark · Content = gold line · Description = paragraph · Image = illustration.',
         'story' => 'Title · Description = lead paragraph · Rich content = story body.',
         'how_we_think' => 'Title · Description · Each card: title, description and icon.',
         'team' => 'Heading title and description. Members come from Team members.',

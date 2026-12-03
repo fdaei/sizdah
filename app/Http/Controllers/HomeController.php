@@ -29,7 +29,7 @@ final class HomeController extends Controller
 {
     public function __invoke(): PublicPage
     {
-        $canonical = route('home', ['locale' => app()->getLocale()]);
+        $canonical = route('home');
         $page = Page::query()
             ->key('home')
             ->published()

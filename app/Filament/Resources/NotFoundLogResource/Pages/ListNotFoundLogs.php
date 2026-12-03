@@ -17,7 +17,7 @@ final class ListNotFoundLogs extends ListRecords
     {
         return [
             Actions\Action::make('clear')
-                ->label('پاک کردن همه (Clear log)')
+                ->label('Clear log')
                 ->color('danger')
                 ->icon('heroicon-o-trash')
                 ->requiresConfirmation()

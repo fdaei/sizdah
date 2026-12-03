@@ -26,7 +26,7 @@ it('saves service sections, audio and SEO in the editor and serves the saved con
     ]);
     $service->setTranslations(['fa' => ['title' => 'طراحی سایت', 'slug' => 'web-design-test']]);
 
-    $this->get('/fa/services/web-design-test')->assertOk()->assertSee('مقایسه پکیج ها');
+    $this->get('/services/web-design-test')->assertOk()->assertSee('مقایسه پکیج ها');
 
     Livewire::test(EditService::class, ['record' => $service->id])
         ->assertSee('بخش‌های صفحه')
@@ -41,7 +41,7 @@ it('saves service sections, audio and SEO in the editor and serves the saved con
         ->set('data.translations.fa.detail_content.final_cta.enabled', true)
         ->set('data.translations.fa.detail_content.final_cta.title', 'درباره فروشگاه شما صحبت کنیم')
         ->set('data.translations.fa.detail_content.final_cta.button_label', 'درخواست ساخت فروشگاه')
-        ->set('data.translations.fa.detail_content.final_cta.button_url', '/fa/contact')
+        ->set('data.translations.fa.detail_content.final_cta.button_url', '/contact')
         ->set('data.seo.fa.title', 'تعرفه و طراحی فروشگاه')
         ->call('save')
         ->assertHasNoFormErrors();
@@ -52,7 +52,7 @@ it('saves service sections, audio and SEO in the editor and serves the saved con
         ->and($content['faq']['items'])->toHaveCount(1)
         ->and($content['offerings']['enabled'])->toBeFalse();
 
-    $this->get('/fa/services/web-design-test')->assertOk()
+    $this->get('/services/web-design-test')->assertOk()
         ->assertSee('تعرفه و طراحی فروشگاه')
         ->assertSee('تعرفه طراحی فروشگاه')
         ->assertSee('زمان ساخت فروشگاه؟')

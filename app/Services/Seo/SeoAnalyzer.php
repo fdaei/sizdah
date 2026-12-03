@@ -75,43 +75,43 @@ final class SeoAnalyzer
 
         // ── Keyphrase checks ────────────────────────────────────────────
         if ($kw === '') {
-            $c[] = self::bad('keyphrase', 'کلمه کلیدی کانونی (Focus keyphrase) تعیین نشده است. یک کلمه کلیدی وارد کنید تا امتیاز سئو محاسبه شود.');
+            $c[] = self::bad('keyphrase', 'Add a focus keyphrase to run the keyphrase checks.');
         } else {
             $kwWords = count(self::words($kw));
             $c[] = $kwWords <= 4
-                ? self::good('keyphrase_length', "طول کلمه کلیدی (Keyphrase length): {$kwWords} کلمه — عالی است.")
-                : self::ok('keyphrase_length', "طول کلمه کلیدی (Keyphrase length): {$kwWords} کلمه — کوتاه‌تر بهتر است (حداکثر ۴).");
+                ? self::good('keyphrase_length', "Focus keyphrase: {$kwWords} words.")
+                : self::ok('keyphrase_length', "Focus keyphrase: {$kwWords} words. Aim for four or fewer.");
 
             $titleN = self::normalize($title);
             $c[] = match (true) {
-                $titleN !== '' && str_starts_with($titleN, $kw) => self::good('keyphrase_title', 'کلمه کلیدی در عنوان سئو (Keyphrase in SEO title): در ابتدای عنوان آمده است. آفرین!'),
-                self::contains($titleN, $kw) => self::ok('keyphrase_title', 'کلمه کلیدی در عنوان سئو (Keyphrase in SEO title): آمده، اما بهتر است در ابتدای عنوان باشد.'),
-                default => self::bad('keyphrase_title', 'کلمه کلیدی در عنوان سئو (Keyphrase in SEO title): عنوان شامل کلمه کلیدی نیست.'),
+                $titleN !== '' && str_starts_with($titleN, $kw) => self::good('keyphrase_title', 'The SEO title starts with the focus keyphrase.'),
+                self::contains($titleN, $kw) => self::ok('keyphrase_title', 'Move the focus keyphrase closer to the start of the SEO title.'),
+                default => self::bad('keyphrase_title', 'Add the focus keyphrase to the SEO title.'),
             };
 
             $c[] = self::contains(self::normalize(self::firstParagraph($html)), $kw)
-                ? self::good('keyphrase_intro', 'کلمه کلیدی در مقدمه (Keyphrase in introduction): در پاراگراف اول آمده است.')
-                : self::bad('keyphrase_intro', 'کلمه کلیدی در مقدمه (Keyphrase in introduction): کلمه کلیدی را در پاراگراف اول بیاورید.');
+                ? self::good('keyphrase_intro', 'The focus keyphrase appears in the first paragraph.')
+                : self::bad('keyphrase_intro', 'Add the focus keyphrase to the first paragraph.');
 
             $c[] = self::contains(self::normalize($desc), $kw)
-                ? self::good('keyphrase_meta', 'کلمه کلیدی در توضیحات متا (Keyphrase in meta description): آمده است.')
-                : self::bad('keyphrase_meta', 'کلمه کلیدی در توضیحات متا (Keyphrase in meta description): توضیحات متا شامل کلمه کلیدی نیست.');
+                ? self::good('keyphrase_meta', 'The meta description includes the focus keyphrase.')
+                : self::bad('keyphrase_meta', 'Add the focus keyphrase to the meta description.');
 
             $slugN = self::normalize(str_replace(['-', '_'], ' ', $slug));
             $c[] = self::contains($slugN, $kw)
-                ? self::good('keyphrase_slug', 'کلمه کلیدی در نامک (Keyphrase in slug): آمده است.')
-                : self::ok('keyphrase_slug', 'کلمه کلیدی در نامک (Keyphrase in slug): نامک (URL) شامل کلمه کلیدی نیست.');
+                ? self::good('keyphrase_slug', 'The slug includes the focus keyphrase.')
+                : self::ok('keyphrase_slug', 'Consider including the focus keyphrase in the slug.');
 
             $headings = self::headings($html);
             if ($headings === []) {
-                $c[] = self::ok('keyphrase_subheadings', 'کلمه کلیدی در زیرعنوان‌ها (Keyphrase in subheadings): متن زیرعنوان (H2/H3) ندارد.');
+                $c[] = self::ok('keyphrase_subheadings', 'Add H2 or H3 subheadings to organize the content.');
             } else {
                 $hits = count(array_filter($headings, fn (string $h): bool => self::contains(self::normalize($h), $kw)));
                 $ratio = $hits / count($headings);
                 $c[] = match (true) {
-                    $ratio >= 0.3 && $ratio <= 0.75 => self::good('keyphrase_subheadings', "کلمه کلیدی در زیرعنوان‌ها (Keyphrase in subheadings): در {$hits} زیرعنوان آمده است. عالی!"),
-                    $hits > 0 => self::ok('keyphrase_subheadings', "کلمه کلیدی در زیرعنوان‌ها (Keyphrase in subheadings): در {$hits} از ".count($headings).' زیرعنوان — بین ۳۰٪ تا ۷۵٪ مناسب است.'),
-                    default => self::bad('keyphrase_subheadings', 'کلمه کلیدی در زیرعنوان‌ها (Keyphrase in subheadings): هیچ زیرعنوانی شامل کلمه کلیدی نیست.'),
+                    $ratio >= 0.3 && $ratio <= 0.75 => self::good('keyphrase_subheadings', "The focus keyphrase appears in {$hits} subheadings."),
+                    $hits > 0 => self::ok('keyphrase_subheadings', "The focus keyphrase appears in {$hits} of ".count($headings).' subheadings. Aim for 30% to 75%.'),
+                    default => self::bad('keyphrase_subheadings', 'Include the focus keyphrase in a relevant subheading.'),
                 };
             }
 
@@ -120,24 +120,24 @@ final class SeoAnalyzer
                 $density = $occ * $kwWords / $wordCount * 100;
                 $d = number_format($density, 1);
                 $c[] = match (true) {
-                    $density >= 0.5 && $density <= 3 => self::good('keyphrase_density', "چگالی کلمه کلیدی (Keyphrase density): {$d}٪ ({$occ} بار) — عالی است."),
-                    $density > 3 => self::bad('keyphrase_density', "چگالی کلمه کلیدی (Keyphrase density): {$d}٪ — بیش از حد تکرار شده (Keyword stuffing)."),
-                    default => self::bad('keyphrase_density', "چگالی کلمه کلیدی (Keyphrase density): {$d}٪ ({$occ} بار) — کمتر از حد مطلوب ۰٫۵٪."),
+                    $density >= 0.5 && $density <= 3 => self::good('keyphrase_density', "Keyphrase density: {$d}% ({$occ} occurrences)."),
+                    $density > 3 => self::bad('keyphrase_density', "Keyphrase density: {$d}%. Reduce repetition to 3% or less."),
+                    default => self::bad('keyphrase_density', "Keyphrase density: {$d}% ({$occ} occurrences). Aim for at least 0.5%."),
                 };
             }
 
             if (($in['usedElsewhere'] ?? false) === true) {
-                $c[] = self::bad('previously_used', 'کلمه کلیدی تکراری (Previously used keyphrase): این کلمه کلیدی قبلاً برای محتوای دیگری استفاده شده است.');
+                $c[] = self::bad('previously_used', 'Another item already uses this focus keyphrase.');
             } else {
-                $c[] = self::good('previously_used', 'کلمه کلیدی تکراری (Previously used keyphrase): قبلاً استفاده نشده است.');
+                $c[] = self::good('previously_used', 'This focus keyphrase is unique.');
             }
 
             $images = self::images($html);
             if ($images !== []) {
                 $alts = array_filter($images, fn (string $alt): bool => self::contains(self::normalize($alt), $kw));
                 $c[] = $alts !== []
-                    ? self::good('image_keyphrase', 'کلمه کلیدی در متن جایگزین تصاویر (Image keyphrase): آمده است.')
-                    : self::ok('image_keyphrase', 'کلمه کلیدی در متن جایگزین تصاویر (Image keyphrase): هیچ alt تصویری شامل کلمه کلیدی نیست.');
+                    ? self::good('image_keyphrase', 'The focus keyphrase appears in image alt text.')
+                    : self::ok('image_keyphrase', 'Include the focus keyphrase in alt text where it describes the image.');
             }
         }
 
@@ -146,48 +146,48 @@ final class SeoAnalyzer
         // Yoast "Single title": the page title is already the H1.
         $h1 = preg_match_all('/<h1\b/iu', $html);
         $c[] = $h1 === 0
-            ? self::good('single_title', 'عنوان H1 تکی (Single title): متن H1 اضافه ندارد؛ عنوان صفحه همان H1 است.')
-            : self::bad('single_title', "عنوان H1 تکی (Single title): متن {$h1} عنوان H1 دارد. عنوان صفحه خودش H1 است؛ در متن از H2 تا H6 استفاده کنید.");
+            ? self::good('single_title', 'The page title is the only H1.')
+            : self::bad('single_title', "The body contains {$h1} extra H1 headings. Use H2 to H6 for body headings so the page title is the only H1.");
 
         $min = $cornerstone ? 900 : 300;
         $c[] = match (true) {
-            $wordCount >= $min => self::good('text_length', "طول متن (Text length): {$wordCount} کلمه — عالی است."),
-            $wordCount >= (int) ($min * 0.8) => self::ok('text_length', "طول متن (Text length): {$wordCount} کلمه — کمی کمتر از حداقل توصیه‌شده ({$min})."),
-            default => self::bad('text_length', "طول متن (Text length): {$wordCount} کلمه — حداقل {$min} کلمه توصیه می‌شود".($cornerstone ? ' برای محتوای ستون (Cornerstone).' : '.')),
+            $wordCount >= $min => self::good('text_length', "Text length: {$wordCount} words."),
+            $wordCount >= (int) ($min * 0.8) => self::ok('text_length', "Text length: {$wordCount} words. Aim for at least {$min}."),
+            default => self::bad('text_length', "Text length: {$wordCount} words. Aim for at least {$min} words".($cornerstone ? ' for cornerstone content.' : '.')),
         };
 
         [$internal, $outbound] = self::links($html, $in['siteHost'] ?? null);
         $c[] = $internal > 0
-            ? self::good('internal_links', "لینک‌های داخلی (Internal links): {$internal} لینک داخلی دارید.")
-            : self::bad('internal_links', 'لینک‌های داخلی (Internal links): هیچ لینک داخلی ندارید. به محتوای مرتبط سایت لینک دهید.');
+            ? self::good('internal_links', "Internal links: {$internal}.")
+            : self::bad('internal_links', 'Add a link to related content on this site.');
         $c[] = $outbound > 0
-            ? self::good('outbound_links', "لینک‌های خروجی (Outbound links): {$outbound} لینک خروجی دارید.")
-            : self::ok('outbound_links', 'لینک‌های خروجی (Outbound links): هیچ لینک خروجی ندارید.');
+            ? self::good('outbound_links', "Outbound links: {$outbound}.")
+            : self::ok('outbound_links', 'The content has no outbound links.');
 
         $images = self::images($html);
         if ($images === []) {
-            $c[] = self::ok('images', 'تصاویر (Images): متن هیچ تصویری ندارد.');
+            $c[] = self::ok('images', 'The content has no images.');
         } else {
             $missing = count(array_filter($images, fn (string $a): bool => trim($a) === ''));
             $c[] = $missing === 0
-                ? self::good('images', 'تصاویر (Images): همه تصاویر متن جایگزین (alt) دارند.')
-                : self::bad('images', "تصاویر (Images): {$missing} تصویر بدون متن جایگزین (alt) است.");
+                ? self::good('images', 'All images have alt text.')
+                : self::bad('images', "Images missing alt text: {$missing}.");
         }
 
         $tLen = mb_strlen(trim($title));
         $c[] = match (true) {
-            $tLen === 0 => self::bad('title_width', 'عرض عنوان سئو (SEO title width): عنوان سئو خالی است.'),
-            $tLen < 30 => self::ok('title_width', "عرض عنوان سئو (SEO title width): {$tLen} نویسه — خیلی کوتاه است."),
-            $tLen <= 60 => self::good('title_width', "عرض عنوان سئو (SEO title width): {$tLen} نویسه — عالی است."),
-            default => self::bad('title_width', "عرض عنوان سئو (SEO title width): {$tLen} نویسه — بیش از ۶۰ است و در گوگل بریده می‌شود."),
+            $tLen === 0 => self::bad('title_width', 'Add an SEO title.'),
+            $tLen < 30 => self::ok('title_width', "SEO title: {$tLen} characters. Aim for at least 30."),
+            $tLen <= 60 => self::good('title_width', "SEO title: {$tLen} characters."),
+            default => self::bad('title_width', "SEO title: {$tLen} characters. Shorten it to 60 or fewer to reduce truncation in search."),
         };
 
         $dLen = mb_strlen(trim($desc));
         $c[] = match (true) {
-            $dLen === 0 => self::bad('meta_length', 'طول توضیحات متا (Meta description length): خالی است؛ گوگل بخشی از متن را نمایش می‌دهد.'),
-            $dLen < 120 => self::ok('meta_length', "طول توضیحات متا (Meta description length): {$dLen} نویسه — کوتاه است (۱۲۰ تا ۱۵۶ مناسب است)."),
-            $dLen <= 156 => self::good('meta_length', "طول توضیحات متا (Meta description length): {$dLen} نویسه — عالی است."),
-            default => self::ok('meta_length', "طول توضیحات متا (Meta description length): {$dLen} نویسه — بیش از ۱۵۶ است و بریده می‌شود."),
+            $dLen === 0 => self::bad('meta_length', 'Add a meta description. Search engines may otherwise use an excerpt from the page.'),
+            $dLen < 120 => self::ok('meta_length', "Meta description: {$dLen} characters. Aim for 120–156."),
+            $dLen <= 156 => self::good('meta_length', "Meta description: {$dLen} characters."),
+            default => self::ok('meta_length', "Meta description: {$dLen} characters. Shorten it to 156 or fewer to reduce truncation."),
         };
 
         foreach (array_filter((array) ($in['secondary'] ?? [])) as $related) {
@@ -196,8 +196,8 @@ final class SeoAnalyzer
                 continue;
             }
             $c[] = self::contains(self::normalize($text), $r)
-                ? self::good('related_'.md5($r), "کلمه کلیدی مرتبط (Related keyphrase) «{$related}»: در متن آمده است.")
-                : self::ok('related_'.md5($r), "کلمه کلیدی مرتبط (Related keyphrase) «{$related}»: در متن نیامده است.");
+                ? self::good('related_'.md5($r), "Related keyphrase “{$related}” appears in the content.")
+                : self::ok('related_'.md5($r), "Related keyphrase “{$related}” is missing from the content.");
         }
 
         return $c;
@@ -213,34 +213,34 @@ final class SeoAnalyzer
         $wordCount = count($words);
 
         if ($wordCount < 50) {
-            return [self::bad('not_enough_content', 'محتوای کافی (Not enough content): برای تحلیل خوانایی، حداقل ۵۰ کلمه بنویسید.')];
+            return [self::bad('not_enough_content', 'Write at least 50 words to run the readability analysis.')];
         }
 
         // Sentence length: ≤25% of sentences over 20 words.
         $long = count(array_filter($sentences, fn (string $s): bool => count(self::words($s)) > 20));
         $pct = $sentences === [] ? 0 : round($long / count($sentences) * 100);
         $c[] = match (true) {
-            $pct <= 25 => self::good('sentence_length', "طول جمله‌ها (Sentence length): {$pct}٪ جمله‌ها بیش از ۲۰ کلمه‌اند — عالی است."),
-            $pct <= 30 => self::ok('sentence_length', "طول جمله‌ها (Sentence length): {$pct}٪ جمله‌ها طولانی‌اند — حداکثر ۲۵٪ توصیه می‌شود."),
-            default => self::bad('sentence_length', "طول جمله‌ها (Sentence length): {$pct}٪ جمله‌ها بیش از ۲۰ کلمه‌اند. جمله‌ها را کوتاه کنید."),
+            $pct <= 25 => self::good('sentence_length', "Sentences longer than 20 words: {$pct}%."),
+            $pct <= 30 => self::ok('sentence_length', "Sentences longer than 20 words: {$pct}%. Aim for 25% or fewer."),
+            default => self::bad('sentence_length', "Sentences longer than 20 words: {$pct}%. Shorten some sentences."),
         };
 
         // Paragraph length: none over 150 words.
         $paragraphs = self::paragraphs($html);
         $longP = count(array_filter($paragraphs, fn (string $p): bool => count(self::words($p)) > 150));
         $c[] = $longP === 0
-            ? self::good('paragraph_length', 'طول پاراگراف‌ها (Paragraph length): هیچ پاراگرافی طولانی نیست.')
-            : self::bad('paragraph_length', "طول پاراگراف‌ها (Paragraph length): {$longP} پاراگراف بیش از ۱۵۰ کلمه دارد.");
+            ? self::good('paragraph_length', 'All paragraphs are 150 words or fewer.')
+            : self::bad('paragraph_length', "Paragraphs longer than 150 words: {$longP}. Split them into shorter paragraphs.");
 
         // Subheading distribution: no run of >300 words without a subheading.
         if ($wordCount > 300) {
             $chunks = preg_split('/<h[2-6][^>]*>.*?<\/h[2-6]>/isu', $html) ?: [$html];
             $over = count(array_filter($chunks, fn (string $ch): bool => count(self::words(self::plain($ch))) > 300));
             $c[] = $over === 0
-                ? self::good('subheading_distribution', 'توزیع زیرعنوان‌ها (Subheading distribution): عالی است.')
-                : self::bad('subheading_distribution', "توزیع زیرعنوان‌ها (Subheading distribution): {$over} بخش بیش از ۳۰۰ کلمه بدون زیرعنوان دارد.");
+                ? self::good('subheading_distribution', 'Subheadings divide the text into sections of 300 words or fewer.')
+                : self::bad('subheading_distribution', "Sections longer than 300 words: {$over}. Break them up with subheadings.");
         } else {
-            $c[] = self::good('subheading_distribution', 'توزیع زیرعنوان‌ها (Subheading distribution): متن کوتاه است و نیازی به زیرعنوان بیشتر ندارد.');
+            $c[] = self::good('subheading_distribution', 'The text is short enough to read without additional subheadings.');
         }
 
         // Transition words: ≥30% of sentences.
@@ -258,9 +258,9 @@ final class SeoAnalyzer
             }));
             $tp = round($withTw / count($sentences) * 100);
             $c[] = match (true) {
-                $tp >= 30 => self::good('transition_words', "کلمات ربط (Transition words): {$tp}٪ جمله‌ها کلمه ربط دارند — عالی است."),
-                $tp >= 20 => self::ok('transition_words', "کلمات ربط (Transition words): {$tp}٪ — حداقل ۳۰٪ توصیه می‌شود."),
-                default => self::bad('transition_words', "کلمات ربط (Transition words): فقط {$tp}٪ جمله‌ها کلمه ربط (مانند «بنابراین»، «همچنین»، «اما») دارند."),
+                $tp >= 30 => self::good('transition_words', "Sentences with transition words: {$tp}%."),
+                $tp >= 20 => self::ok('transition_words', "Sentences with transition words: {$tp}%. Aim for at least 30%."),
+                default => self::bad('transition_words', "Sentences with transition words: {$tp}%. Use more transitions to connect ideas."),
             };
         }
 
@@ -275,8 +275,8 @@ final class SeoAnalyzer
             $prev = $first;
         }
         $c[] = $maxRun < 3
-            ? self::good('consecutive_sentences', 'شروع تکراری جمله‌ها (Consecutive sentences): تنوع خوبی دارد.')
-            : self::bad('consecutive_sentences', "شروع تکراری جمله‌ها (Consecutive sentences): {$maxRun} جمله پشت سر هم با یک کلمه شروع شده‌اند.");
+            ? self::good('consecutive_sentences', 'Sentence openings are varied.')
+            : self::bad('consecutive_sentences', "{$maxRun} consecutive sentences start with the same word. Vary their openings.");
 
         return $c;
     }

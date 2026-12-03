@@ -107,12 +107,12 @@ final class ManageSettings extends Page implements HasForms
 
     public static function getNavigationLabel(): string
     {
-        return app()->getLocale() === 'fa' ? 'تنظیمات سایت' : 'Site settings';
+        return 'Site settings';
     }
 
     public function getTitle(): string
     {
-        return app()->getLocale() === 'fa' ? 'تنظیمات سایت' : 'Site settings';
+        return 'Site settings';
     }
 
     public function mount(): void
@@ -142,8 +142,8 @@ final class ManageSettings extends Page implements HasForms
             ->statePath('data')
             ->schema([
                 Tabs::make('settings')->columnSpanFull()->persistTabInQueryString('settings-tab')->tabs([
-                Tabs\Tab::make($this->label('اطلاعات سایت', 'Site information'))->icon('heroicon-o-building-storefront')->schema([
-                Section::make($this->label('معرفی سایت', 'Site identity'))
+                Tabs\Tab::make('Site information')->icon('heroicon-o-building-storefront')->schema([
+                Section::make('Site identity')
                     ->schema([
                         $this->translatableInput('site_name', 'Site name'),
                         $this->translatableInput('tagline', 'Tagline'),
@@ -151,77 +151,76 @@ final class ManageSettings extends Page implements HasForms
                     ]),
 
                 ]),
-                Tabs\Tab::make($this->label('اطلاعات تماس', 'Contact details'))->icon('heroicon-o-phone')->schema([
-                Section::make($this->label('اطلاعات تماس', 'Contact details'))
-                    ->description($this->label('موارد کارت تماس را اضافه، حذف و با کشیدن جابه‌جا کنید. برای اینستاگرام یا شبکه‌های دیگر، نوع و آدرس لینک را انتخاب کنید.', 'Add, remove, and drag to reorder the contact-card items. Choose a type and link for Instagram or other networks.'))
+                Tabs\Tab::make('Contact details')->icon('heroicon-o-phone')->schema([
+                Section::make('Contact details')
+                    ->description('Add, remove, and drag to reorder the contact-card items. Choose a type and link for Instagram or other networks.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('contact_whatsapp')
-                            ->label($this->label('شماره واتس‌اپ', 'WhatsApp number'))
+                            ->label('WhatsApp number')
                             ->maxLength(50),
 
                         TextInput::make('contact_phone')
-                            ->label($this->label('شماره تماس', 'Phone number'))
-                            ->helperText($this->label('مثلاً +98 913 616 2313', 'e.g. +98 913 616 2313'))
+                            ->label('Phone number')
+                            ->helperText('e.g. +98 913 616 2313')
                             ->maxLength(50),
 
                         TextInput::make('contact_email')
-                            ->label($this->label('ایمیل', 'Email'))
+                            ->label('Email')
                             ->email()
                             ->maxLength(200),
 
-                        $this->translatableInput('contact_location', $this->label('آدرس', 'Address'))
+                        $this->translatableInput('contact_location', 'Address')
                             ->columnSpanFull(),
 
-                        $this->translatableInput('contact_working_with', $this->label('همکاری با', 'Working with'))
+                        $this->translatableInput('contact_working_with', 'Working with')
                             ->columnSpanFull(),
 
                         Repeater::make('contact_details')
-                            ->label($this->label('موارد کارت اطلاعات تماس', 'Contact card items'))
-                            ->helperText($this->label('ترتیب نمایش دقیقاً مطابق ترتیب این فهرست است.', 'The display order follows this list exactly.'))
-                            ->addActionLabel($this->label('افزودن مورد', 'Add item'))
+                            ->label('Contact card items')
+                            ->helperText('The display order follows this list exactly.')
+                            ->addActionLabel('Add item')
                             ->reorderableWithButtons()
                             ->collapsible()
-                            ->itemLabel(fn (array $state): ?string => $state['label'][app()->getLocale()]
-                                ?? $state['label'][config('locales.fallback')]
+                            ->itemLabel(fn (array $state): ?string => $state['label'][config('locales.default')]
                                 ?? null)
                             ->schema([
                                 Select::make('type')
-                                    ->label($this->label('نوع', 'Type'))
+                                    ->label('Type')
                                     ->options([
-                                        'phone' => $this->label('تلفن', 'Phone'),
+                                        'phone' => 'Phone',
                                         'whatsapp' => 'WhatsApp',
-                                        'email' => $this->label('ایمیل', 'Email'),
-                                        'location' => $this->label('موقعیت', 'Location'),
-                                        'collaboration' => $this->label('همکاری', 'Collaboration'),
+                                        'email' => 'Email',
+                                        'location' => 'Location',
+                                        'collaboration' => 'Collaboration',
                                         'instagram' => 'Instagram',
                                         'telegram' => 'Telegram',
                                         'linkedin' => 'LinkedIn',
-                                        'custom' => $this->label('سفارشی', 'Custom'),
+                                        'custom' => 'Custom',
                                     ])
                                     ->required()
                                     ->default('custom')
                                     ->live(),
 
                                 Select::make('icon')
-                                    ->label($this->label('آیکن', 'Icon'))
+                                    ->label('Icon')
                                     ->options([
-                                        'phone' => $this->label('تلفن', 'Phone'),
+                                        'phone' => 'Phone',
                                         'whatsapp' => 'WhatsApp',
-                                        'email' => $this->label('ایمیل', 'Email'),
-                                        'location' => $this->label('موقعیت', 'Location'),
-                                        'collaboration' => $this->label('همکاری', 'Collaboration'),
+                                        'email' => 'Email',
+                                        'location' => 'Location',
+                                        'collaboration' => 'Collaboration',
                                         'instagram' => 'Instagram',
                                         'telegram' => 'Telegram',
                                         'linkedin' => 'LinkedIn',
-                                        'link' => $this->label('لینک', 'Link'),
+                                        'link' => 'Link',
                                     ])
                                     ->required()
                                     ->default('link'),
 
                                 TextInput::make('url')
-                                    ->label($this->label('لینک (اختیاری)', 'Link (optional)'))
-                                    ->helperText($this->label('برای تلفن، ایمیل و واتس‌اپ خودکار ساخته می‌شود؛ برای شبکه‌های اجتماعی آدرس کامل را وارد کنید.', 'Generated automatically for phone, email, and WhatsApp. Enter the full URL for social profiles.'))
+                                    ->label('Link (optional)')
+                                    ->helperText('Generated automatically for phone, email, and WhatsApp. Enter the full URL for social profiles.')
                                     ->url()
                                     ->maxLength(500)
                                     ->columnSpanFull(),
@@ -230,18 +229,18 @@ final class ManageSettings extends Page implements HasForms
                                     ->columnSpanFull()
                                     ->tabs(
                                         collect(config('locales.supported'))
-                                            ->map(fn (array $config, string $locale): Tabs\Tab => Tabs\Tab::make($config['native'])
+                                            ->map(fn (array $config, string $locale): Tabs\Tab => Tabs\Tab::make($config['name'])
                                                 ->schema([
                                                     TextInput::make("label.{$locale}")
-                                                        ->label($this->label('عنوان', 'Label'))
+                                                        ->label('Label')
                                                         ->required($locale === config('locales.fallback'))
                                                         ->maxLength(100)
-                                                        ->extraAttributes(['dir' => $config['direction'], 'lang' => $config['html_lang']]),
+                                                        ->extraInputAttributes(['dir' => $config['direction'], 'lang' => $config['html_lang']]),
                                                     TextInput::make("value.{$locale}")
-                                                        ->label($this->label('مقدار', 'Value'))
+                                                        ->label('Value')
                                                         ->required($locale === config('locales.fallback'))
                                                         ->maxLength(300)
-                                                        ->extraAttributes(['dir' => $config['direction'], 'lang' => $config['html_lang']]),
+                                                        ->extraInputAttributes(['dir' => $config['direction'], 'lang' => $config['html_lang']]),
                                                 ]))
                                             ->values()
                                             ->all(),
@@ -251,34 +250,34 @@ final class ManageSettings extends Page implements HasForms
                     ]),
 
                 ]),
-                Tabs\Tab::make($this->label('تصاویر عمومی', 'General images'))->icon('heroicon-o-photo')->schema([
-                Section::make($this->label('تصاویر عمومی سایت', 'General site images'))
-                    ->description('تصاویر پیش‌فرض را اینجا جایگزین کنید. تصاویر محتوایی در بخش مربوط به هر صفحه یا پروژه قابل ویرایش‌اند.')
+                Tabs\Tab::make('General images')->icon('heroicon-o-photo')->schema([
+                Section::make('General site images')
+                    ->description('Replace default images here. To edit content images, open the relevant page or project.')
                     ->columns(2)
                     ->schema(array_map(
                         fn (string $key, string $label): FileUpload => FileUpload::make($key)->label($label)->image()->disk('public')->directory('site-images'),
                         ['image_home_desktop', 'image_home_mobile', 'image_about_hero', 'image_site_background', 'image_project_fallback', 'image_error_404'],
-                        ['پس‌زمینه صفحه اصلی دسکتاپ', 'پس‌زمینه صفحه اصلی موبایل', 'تصویر بالای درباره ما', 'پس‌زمینه صفحات', 'تصویر پیش‌فرض پروژه', 'تصویر صفحه ۴۰۴'],
+                        ['Desktop home background', 'Mobile home background', 'About page hero image', 'Page background', 'Default project image', '404 page image'],
                     )),
 
                 ]),
-                Tabs\Tab::make($this->label('پس‌زمینه صفحات', 'Page backgrounds'))->id('page-backgrounds')->icon('heroicon-o-device-phone-mobile')->schema([
-                Section::make($this->label('پس‌زمینه بالای صفحات', 'Page top backgrounds'))
-                    ->description($this->label('برای هر صفحه تصویر جداگانه در اندازه‌های دسکتاپ، تبلت و موبایل انتخاب کنید. در صورت خالی بودن، تصویر موجود استفاده می‌شود.', 'Choose a separate image for each page and screen size. Existing backgrounds are used when no image is selected.'))
+                Tabs\Tab::make('Page backgrounds')->id('page-backgrounds')->icon('heroicon-o-device-phone-mobile')->schema([
+                Section::make('Page top backgrounds')
+                    ->description('Choose a separate image for each page and screen size. Existing backgrounds are used when no image is selected.')
                     ->schema([Tabs::make('background_pages')->columnSpanFull()->tabs(array_map(
                         fn (string $page, string $label): Tabs\Tab => Tabs\Tab::make($label)->columns(3)->schema(array_map(
                             fn (string $size, string $sizeLabel): FileUpload => FileUpload::make("image_top_{$page}_{$size}")->label($sizeLabel)->image()->disk('public')->directory('site-images'),
                             ['desktop', 'tablet', 'mobile'],
-                            [$this->label('دسکتاپ', 'Desktop'), $this->label('تبلت', 'Tablet'), $this->label('موبایل', 'Mobile')],
+                            ['Desktop', 'Tablet', 'Mobile'],
                         )),
                         ['home', 'work', 'services', 'insights', 'about'],
-                        [$this->label('صفحه اصلی', 'Home'), $this->label('پروژه‌ها', 'Projects'), $this->label('خدمات', 'Services'), $this->label('مقالات', 'Articles'), $this->label('درباره ما', 'About')],
+                        ['Home', 'Projects', 'Services', 'Articles', 'About'],
                     ))]),
                 ]),
 
-                Tabs\Tab::make($this->label('سئو', 'SEO'))->icon('heroicon-o-magnifying-glass')->schema([
+                Tabs\Tab::make('SEO')->icon('heroicon-o-magnifying-glass')->schema([
                 Section::make('SEO')
-                    ->description(new HtmlString('عنوان، توضیحات و تصویر پیش‌فرض، نمودار دانش و سایر تنظیمات سئو به «<a href="'.e(ManageSeoSettings::getUrl()).'" style="text-decoration:underline">تنظیمات سئو (SEO settings)</a>» منتقل شده‌اند.')),
+                    ->description(new HtmlString('Manage default titles, descriptions, images, and Knowledge Graph details in <a href="'.e(ManageSeoSettings::getUrl()).'" style="text-decoration:underline">SEO settings</a>.')),
                 ]),
                 ]),
             ]);
@@ -309,7 +308,7 @@ final class ManageSettings extends Page implements HasForms
 
         Notification::make()
             ->success()
-            ->title($this->label('تنظیمات ذخیره شد', 'Settings saved'))
+            ->title('Settings saved')
             ->send();
     }
 
@@ -317,12 +316,12 @@ final class ManageSettings extends Page implements HasForms
     {
         return [
             Action::make('cleanUnusedImages')
-                ->label($this->label('پاک‌سازی تصاویر بدون استفاده', 'Clean up unused images'))
+                ->label('Clean up unused images')
                 ->icon('heroicon-o-trash')
                 ->color('danger')
                 ->requiresConfirmation()
-                ->modalHeading($this->label('حذف تصاویر بدون استفاده', 'Delete unused images'))
-                ->modalSubmitActionLabel($this->label('حذف تصاویر فهرست‌شده', 'Delete listed images'))
+                ->modalHeading('Delete unused images')
+                ->modalSubmitActionLabel('Delete listed images')
                 ->mountUsing(function (): void {
                     $this->unusedImageIds = Media::query()->where('type', 'image')->get()
                         ->filter(fn (Media $media): bool => (auth()->user()?->can('delete', $media) ?? false)
@@ -332,7 +331,7 @@ final class ManageSettings extends Page implements HasForms
                 ->modalDescription(function (): HtmlString {
                     $files = Media::query()->whereIn('id', $this->unusedImageIds)->orderBy('id')->get(['name', 'path']);
                     $list = $files->map(fn (Media $media): string => '<li dir="ltr">'.e($media->path).'</li>')->implode('');
-                    $description = 'تصاویر ثبت‌شده در کتابخانه که در محتوای سایت، تنظیمات یا سئو استفاده نشده‌اند: '.$files->count().' فایل. این فایل‌ها و نسخه‌های بهینه‌شده‌شان از فضای هاست حذف می‌شوند. پیش از تأیید فهرست را بررسی کنید.';
+                    $description = 'Unused images in content, site settings, and SEO: '.$files->count().'. Confirm the list to delete these images and their optimized versions.';
 
                     return new HtmlString('<p>'.e($description).'</p><ul style="max-height:16rem;overflow:auto;list-style:disc;padding-inline-start:1.5rem">'.$list.'</ul>');
                 })
@@ -354,8 +353,8 @@ final class ManageSettings extends Page implements HasForms
                         $deleted++;
                     }
                     $this->unusedImageIds = [];
-                    Notification::make()->success()->title("{$deleted} تصویر حذف شد")
-                        ->body($skipped ? "{$skipped} تصویر به دلیل استفاده یا خطای حذف حفظ شد." : null)->send();
+                    Notification::make()->success()->title("{$deleted} images deleted")
+                        ->body($skipped ? "{$skipped} images were in use or could not be deleted." : null)->send();
                 }),
         ];
     }
@@ -372,23 +371,18 @@ final class ManageSettings extends Page implements HasForms
         ];
     }
 
-    private function label(string $fa, string $en): string
-    {
-        return app()->getLocale() === 'fa' ? $fa : $en;
-    }
-
     private function translatableInput(string $key, string $label): Tabs
     {
         return Tabs::make($label)
             ->columnSpanFull()
             ->tabs(
                 collect(config('locales.supported'))
-                    ->map(fn (array $config, string $locale): Tabs\Tab => Tabs\Tab::make($config['native'])
+                    ->map(fn (array $config, string $locale): Tabs\Tab => Tabs\Tab::make($config['name'])
                         ->schema([
                             TextInput::make("{$key}.{$locale}")
                                 ->label($label)
                                 ->maxLength(300)
-                                ->extraAttributes([
+                                ->extraInputAttributes([
                                     'dir' => $config['direction'],
                                     'lang' => $config['html_lang'],
                                 ]),
@@ -404,13 +398,13 @@ final class ManageSettings extends Page implements HasForms
             ->columnSpanFull()
             ->tabs(
                 collect(config('locales.supported'))
-                    ->map(fn (array $config, string $locale): Tabs\Tab => Tabs\Tab::make($config['native'])
+                    ->map(fn (array $config, string $locale): Tabs\Tab => Tabs\Tab::make($config['name'])
                         ->schema([
                             Textarea::make("{$key}.{$locale}")
                                 ->label($label)
                                 ->rows(3)
                                 ->maxLength(500)
-                                ->extraAttributes([
+                                ->extraInputAttributes([
                                     'dir' => $config['direction'],
                                     'lang' => $config['html_lang'],
                                 ]),

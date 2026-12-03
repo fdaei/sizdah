@@ -87,7 +87,7 @@ final class ListRedirects extends ListRecords
             'group' => 'seo', 'value' => ['value' => $disabled], 'is_translatable' => false,
         ]);
         SiteSettings::flush();
-        Notification::make()->success()->title('تنظیم ریدایرکت ذخیره شد')->send();
+        Notification::make()->success()->title('Redirect setting saved')->send();
     }
 
     public function automaticRedirectEnabled(): bool
@@ -107,18 +107,18 @@ final class ListRedirects extends ListRecords
     public function getSubheading(): ?string
     {
         $state = SlugRedirector::enabled()
-            ? 'فعال، با کد '.SlugRedirector::status()
-            : 'غیرفعال';
+            ? 'Enabled (status code '.SlugRedirector::status().')'
+            : 'Disabled';
 
-        return "ریدایرکت خودکار هنگام تغییر نامک: {$state}. پس از تغییر آدرس محتوای منتشرشده، آدرس قدیمی در زبانه «خودکار» ثبت می‌شود. تنظیم هر محتوا در فهرست زیر قابل تغییر است.";
+        return "Automatic redirects on slug change: {$state}. When a published item’s URL changes, the old URL appears on the Automatic tab. Update individual settings below.";
     }
 
     /** @return array<string, Tab> */
     public function getTabs(): array
     {
         return [
-            'all' => Tab::make('همه'),
-            'automatic' => Tab::make('خودکار (تغییر نامک)')
+            'all' => Tab::make('All'),
+            'automatic' => Tab::make('Automatic (slug change)')
                 ->badge(fn (): int => Redirect::query()->where('origin', 'auto')->count())
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('origin', 'auto')),
         ];
@@ -127,16 +127,16 @@ final class ListRedirects extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()->label('ریدایرکت جدید (Add new)'),
+            Actions\CreateAction::make()->label('Add new'),
 
             Actions\Action::make('redirectSettings')
-                ->label('تنظیمات ریدایرکت خودکار')
+                ->label('Automatic redirect settings')
                 ->icon('heroicon-o-cog-6-tooth')
                 ->color('gray')
                 ->url(fn (): string => ManageSeoSettings::getUrl()),
 
             Actions\Action::make('export')
-                ->label('خروجی CSV (Export)')
+                ->label('Export')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('gray')
                 ->action(fn (): StreamedResponse => response()->streamDownload(function (): void {
@@ -150,13 +150,13 @@ final class ListRedirects extends ListRecords
                 }, 'redirects-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8'])),
 
             Actions\Action::make('import')
-                ->label('درون‌ریزی CSV (Import)')
+                ->label('Import')
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('gray')
-                ->modalDescription('ستون‌ها: source, destination, status, match_type, active — خروجی CSV افزونه‌های Rank Math / Redirection / Yoast هم معمولاً بدون تغییر قبول می‌شود. ردیف‌های تکراری به‌روزرسانی می‌شوند.')
+                ->modalDescription('Columns: source, destination, status, match_type, active. CSV exports from Rank Math, Redirection, and Yoast usually work as exported. Duplicate rows update existing redirects.')
                 ->form([
                     FileUpload::make('file')
-                        ->label('فایل CSV')
+                        ->label('CSV file')
                         ->disk('local')
                         ->directory('imports')
                         ->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel'])
@@ -169,7 +169,7 @@ final class ListRedirects extends ListRecords
                     Storage::disk('local')->delete($data['file']);
 
                     Notification::make()
-                        ->title("درون‌ریزی انجام شد: {$created} جدید، {$updated} به‌روزرسانی، {$skipped} رد شد")
+                        ->title("Import complete: {$created} created, {$updated} updated, {$skipped} skipped")
                         ->success()
                         ->send();
                 }),

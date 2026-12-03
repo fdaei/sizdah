@@ -22,10 +22,10 @@ enum SchemaArticleType: string
     public static function options(): array
     {
         $fa = [
-            'Article' => 'مقاله', 'BlogPosting' => 'پست وبلاگ', 'SocialMediaPosting' => 'پست شبکه اجتماعی',
-            'NewsArticle' => 'خبر', 'AdvertiserContentArticle' => 'رپورتاژ / محتوای تبلیغاتی',
-            'SatiricalArticle' => 'طنز', 'ScholarlyArticle' => 'مقاله علمی', 'TechArticle' => 'مقاله فنی',
-            'Report' => 'گزارش', 'None' => 'هیچ‌کدام',
+            'Article' => 'Article', 'BlogPosting' => 'Blog post', 'SocialMediaPosting' => 'Social media post',
+            'NewsArticle' => 'News article', 'AdvertiserContentArticle' => 'Advertiser content',
+            'SatiricalArticle' => 'Satirical article', 'ScholarlyArticle' => 'Scholarly article', 'TechArticle' => 'Technical article',
+            'Report' => 'Report', 'None' => 'None',
         ];
 
         return collect(self::cases())->mapWithKeys(fn (self $c): array => [$c->value => "{$fa[$c->value]} ({$c->value})"])->all();

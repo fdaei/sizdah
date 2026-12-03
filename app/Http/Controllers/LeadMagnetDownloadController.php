@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final class LeadMagnetDownloadController extends Controller
 {
-    public function __invoke(string $locale, LeadMagnetRequest $leadMagnetRequest): StreamedResponse
+    public function __invoke(LeadMagnetRequest $leadMagnetRequest): StreamedResponse
     {
         $path = (string) $leadMagnetRequest->file_path;
 

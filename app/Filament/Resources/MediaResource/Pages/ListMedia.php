@@ -26,14 +26,14 @@ final class ListMedia extends ListRecords
     {
         return [
             Actions\Action::make('rescan')
-                ->label('اسکن دوباره فایل‌ها')
+                ->label('Rescan files')
                 ->icon('heroicon-o-arrow-path')
                 ->color('gray')
                 ->action(function (): void {
                     Media::sync(force: true);
-                    Notification::make()->success()->title('کتابخانه به‌روز شد')->send();
+                    Notification::make()->success()->title('Media library updated')->send();
                 }),
-            Actions\CreateAction::make()->label('بارگذاری فایل')->icon('heroicon-o-arrow-up-tray'),
+            Actions\CreateAction::make()->label('Upload file')->icon('heroicon-o-arrow-up-tray'),
         ];
     }
 }

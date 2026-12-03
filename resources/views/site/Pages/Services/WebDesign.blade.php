@@ -173,7 +173,7 @@
                     @php($image = \App\Support\WebDesignContent::projectImage($item))
                     @if ($image)
                         <li>
-                            @if ($item['url'] ?? null)<a href="{{ $item['url'] }}">@endif
+                            @if ($item['url'] ?? null)<a href="{{ \App\Support\PublicUrl::withoutLegacyPrefix($item['url']) }}">@endif
                             <img src="{{ $image }}" alt="{{ $item['alt'] }}" width="400" height="400" loading="lazy">
                             @if ($item['url'] ?? null)</a>@endif
                         </li>

@@ -238,7 +238,7 @@ final class ContentTransformer
         $article = ArticlePipeline::render(
             RichContent::render($post->getTranslation('content')),
             $locale,
-            $slug === '' ? null : route('insights.show', ['locale' => $locale, 'post' => $slug]),
+            $slug === '' ? null : route('insights.show', ['post' => $slug]),
             $post->toc_enabled,
         );
 

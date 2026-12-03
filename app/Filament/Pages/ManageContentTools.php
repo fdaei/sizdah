@@ -43,12 +43,12 @@ final class ManageContentTools extends Page implements HasForms
 
     public static function getNavigationLabel(): string
     {
-        return 'فهرست مطالب و لینک‌سازی';
+        return 'Table of contents and linking';
     }
 
     public function getTitle(): string
     {
-        return 'فهرست مطالب خودکار و لینک‌سازی داخلی';
+        return 'Table of contents and internal linking';
     }
 
     public function mount(): void
@@ -59,17 +59,17 @@ final class ManageContentTools extends Page implements HasForms
     public function form(Form $form): Form
     {
         return $form->statePath('data')->schema([
-            Section::make('فهرست مطالب (Table of Contents)')->columns(2)->schema([
-                Toggle::make('toc_enabled')->label('نمایش خودکار فهرست مطالب در مقالات')
-                    ->helperText('در فرم هر مقاله می‌توانید این تنظیم را برای همان مقاله روشن/خاموش کنید.'),
-                Toggle::make('toc_collapsed')->label('به‌صورت پیش‌فرض بسته باشد'),
-                TextInput::make('toc_min_headings')->label('حداقل تعداد تیتر برای نمایش')->numeric()->minValue(1)->maxValue(20)->required(),
-                CheckboxList::make('toc_levels')->label('سطوح تیتر')->options(['h2' => 'H2', 'h3' => 'H3', 'h4' => 'H4'])->columns(3)->required(),
+            Section::make('Table of Contents')->columns(2)->schema([
+                Toggle::make('toc_enabled')->label('Generate a table of contents for articles')
+                    ->helperText('Override this setting in the article editor.'),
+                Toggle::make('toc_collapsed')->label('Collapse by default'),
+                TextInput::make('toc_min_headings')->label('Minimum headings required')->numeric()->minValue(1)->maxValue(20)->required(),
+                CheckboxList::make('toc_levels')->label('Heading levels')->options(['h2' => 'H2', 'h3' => 'H3', 'h4' => 'H4'])->columns(3)->required(),
             ]),
-            Section::make('لینک‌سازی داخلی خودکار')->columns(2)->schema([
-                Toggle::make('autolink_enabled')->label('فعال')
-                    ->helperText('کلمات کلیدی از بخش «سئو ← لینک‌سازی داخلی خودکار» مدیریت می‌شوند.'),
-                TextInput::make('autolink_max_total')->label('حداکثر کل لینک‌های خودکار در هر مقاله')->numeric()->minValue(0)->maxValue(50)->required(),
+            Section::make('Automatic internal linking')->columns(2)->schema([
+                Toggle::make('autolink_enabled')->label('Active')
+                    ->helperText('Manage keywords under SEO → Automatic internal linking.'),
+                TextInput::make('autolink_max_total')->label('Maximum automatic links per article')->numeric()->minValue(0)->maxValue(50)->required(),
             ]),
         ]);
     }
@@ -91,6 +91,6 @@ final class ManageContentTools extends Page implements HasForms
             }
         });
 
-        Notification::make()->title('ذخیره شد')->success()->send();
+        Notification::make()->title('Saved')->success()->send();
     }
 }

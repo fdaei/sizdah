@@ -16,7 +16,7 @@ beforeEach(function (): void {
 });
 
 it('serves lang-file defaults when nothing is overridden', function (): void {
-    $this->get('/fa')->assertOk()
+    $this->get('/')->assertOk()
         ->assertViewHas('page', fn ($page) => ! isset($page['props']['translations']));
     expect(Site::t('common.read_more'))->toBe('ادامه مطلب');
 });
@@ -24,7 +24,7 @@ it('serves lang-file defaults when nothing is overridden', function (): void {
 it('applies admin overrides to native PHP translations without a browser dictionary', function (): void {
     UiStrings::save('fa', ['common.read_more' => 'بیشتر بخوانید']);
 
-    $this->get('/fa')->assertOk()->assertViewHas('page', fn ($page) => ! isset($page['props']['translations']));
+    $this->get('/')->assertOk()->assertViewHas('page', fn ($page) => ! isset($page['props']['translations']));
 
     expect(__('common.read_more'))->toBe('بیشتر بخوانید')
         ->and(__('common.view_all'))->toBe('مشاهده همه');

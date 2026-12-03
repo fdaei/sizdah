@@ -32,11 +32,11 @@ final class RedirectResource extends Resource
 
     protected static ?string $navigationGroup = 'SEO';
 
-    protected static ?string $navigationLabel = 'ریدایرکت‌ها (Redirections)';
+    protected static ?string $navigationLabel = 'Redirections';
 
-    protected static ?string $modelLabel = 'ریدایرکت';
+    protected static ?string $modelLabel = 'redirection';
 
-    protected static ?string $pluralModelLabel = 'ریدایرکت‌ها (Redirections)';
+    protected static ?string $pluralModelLabel = 'Redirections';
 
     protected static ?int $navigationSort = 2;
 
@@ -50,15 +50,15 @@ final class RedirectResource extends Resource
                 ->columns(2)
                 ->schema([
                     Select::make('match_type')
-                        ->label('نوع تطبیق (Match type)')
-                        ->options(['exact' => 'دقیق (Exact)', 'regex' => 'عبارت باقاعده (Regex)'])
+                        ->label('Match type')
+                        ->options(['exact' => 'Exact', 'regex' => 'Regex'])
                         ->default('exact')
                         ->live()
                         ->native(false)
                         ->required(),
 
                     Select::make('status_code')
-                        ->label('نوع ریدایرکت (Redirection type)')
+                        ->label('Redirection type')
                         ->options(Redirect::STATUSES)
                         ->default(301)
                         ->live()
@@ -66,7 +66,7 @@ final class RedirectResource extends Resource
                         ->required(),
 
                     TextInput::make('source_path')
-                        ->label('آدرس مبدأ (Source URL)')
+                        ->label('Source URL')
                         ->required()
                         ->maxLength(500)
                         ->columnSpanFull()
@@ -78,21 +78,21 @@ final class RedirectResource extends Resource
                         ->rule(fn (Get $get, ?Model $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
                             $normalized = $get('match_type') === 'regex' ? trim((string) $value) : Redirect::normalize((string) $value);
                             if (Redirect::query()->where('source_path', $normalized)->when($record?->exists, fn ($q) => $q->whereKeyNot($record->getKey()))->exists()) {
-                                $fail('برای این آدرس مبدأ قبلاً ریدایرکت ساخته شده است.');
+                                $fail('A redirect already exists for this source URL.');
                             }
                             if ($get('match_type') === 'regex' && RedirectResolver::delimit((string) $value) === null) {
-                                $fail('عبارت باقاعده (regex) معتبر نیست.');
+                                $fail('Enter a valid regular expression.');
                             }
                             if ($get('match_type') !== 'regex' && str_starts_with(Redirect::normalize((string) $value), 'admin')) {
-                                $fail('ریدایرکت پنل مدیریت مجاز نیست.');
+                                $fail('Admin panel URLs cannot be redirected.');
                             }
                         })
                         ->helperText(fn (Get $get): string => $get('match_type') === 'regex'
-                            ? 'مثال: ^blog/(\d+)$ — در مقصد با $1 به گروه اول اشاره کنید. با مسیر بدون / ابتدایی تطبیق داده می‌شود.'
-                            : 'آدرس قدیمی؛ کامل (https://…) یا فقط مسیر (fa/old-page). حروف فارسی و آدرس کدشده هر دو قبول است.'),
+                            ? 'Example: ^blog/(\d+)$ matches paths without a leading slash. Use $1 in the destination to reference the first capture group.'
+                            : 'Enter the old URL or its path, such as /old-page. Persian characters and percent-encoded URLs are accepted.'),
 
                     TextInput::make('destination_path')
-                        ->label('آدرس مقصد (Destination URL)')
+                        ->label('Destination URL')
                         ->maxLength(500)
                         ->columnSpanFull()
                         ->extraInputAttributes(['dir' => 'ltr'])
@@ -104,22 +104,22 @@ final class RedirectResource extends Resource
                             }
                             $source = Redirect::normalize((string) $get('source_path'));
                             if (Redirect::normalize((string) $value) === $source && ! preg_match('#^https?://#i', (string) $value)) {
-                                $fail('مقصد نمی‌تواند همان مبدأ باشد.');
+                                $fail('The destination must differ from the source.');
 
                                 return;
                             }
                             if (app(RedirectResolver::class)->finalDestination($source, (string) $value) === null) {
-                                $fail('این ریدایرکت یک حلقه (loop) می‌سازد: مقصد دوباره به همین آدرس برمی‌گردد.');
+                                $fail('This redirect would create a loop because its destination redirects back to the source.');
                             }
                         })
-                        ->helperText('مسیر داخلی (fa/new-page) یا آدرس کامل خارجی. اگر مقصد خودش ریدایرکت شده باشد، زنجیره خودکار به مقصد نهایی کوتاه می‌شود.'),
+                        ->helperText('Enter an internal path such as /new-page or a full external URL. Redirect chains are shortened automatically to the final destination.'),
 
                     TextInput::make('notes')
-                        ->label('یادداشت (Notes)')
+                        ->label('Notes')
                         ->maxLength(500)
                         ->columnSpanFull(),
 
-                    Toggle::make('is_active')->label('فعال (Active)')->default(true),
+                    Toggle::make('is_active')->label('Active')->default(true),
                 ]),
         ]);
     }
@@ -130,41 +130,41 @@ final class RedirectResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->columns([
                 Tables\Columns\TextColumn::make('source_path')
-                    ->label('مبدأ (From)')
+                    ->label('From')
                     ->searchable()
                     ->limit(60)
                     ->tooltip(fn (Redirect $r): string => $r->source_path)
                     ->extraAttributes(['dir' => 'ltr'])
                     ->copyable(),
                 Tables\Columns\TextColumn::make('destination_path')
-                    ->label('مقصد (To)')
+                    ->label('To')
                     ->searchable()
                     ->limit(60)
                     ->placeholder('—')
                     ->extraAttributes(['dir' => 'ltr']),
-                Tables\Columns\TextColumn::make('status_code')->label('کد')->badge()
+                Tables\Columns\TextColumn::make('status_code')->label('Code')->badge()
                     ->color(fn (int $state): string => in_array($state, Redirect::GONE, true) ? 'danger' : ($state === 301 || $state === 308 ? 'success' : 'warning')),
-                Tables\Columns\TextColumn::make('match_type')->label('تطبیق')->badge()
+                Tables\Columns\TextColumn::make('match_type')->label('Match')->badge()
                     ->formatStateUsing(fn (string $state): string => $state === 'regex' ? 'Regex' : 'Exact'),
-                Tables\Columns\TextColumn::make('origin')->label('منبع')->badge()->toggleable()
-                    ->formatStateUsing(fn (string $state): string => ['manual' => 'دستی', 'auto' => 'خودکار (تغییر نامک)', 'import' => 'درون‌ریزی', '404' => 'از ۴۰۴', '403' => 'از ۴۰۳'][$state] ?? $state),
-                Tables\Columns\TextColumn::make('hits')->label('بازدید (Hits)')->numeric()->sortable(),
-                Tables\Columns\TextColumn::make('last_hit_at')->label('آخرین بازدید')->since()->sortable()->placeholder('—'),
-                Tables\Columns\ToggleColumn::make('is_active')->label('فعال')
+                Tables\Columns\TextColumn::make('origin')->label('Origin')->badge()->toggleable()
+                    ->formatStateUsing(fn (string $state): string => ['manual' => 'Manual', 'auto' => 'Automatic (slug change)', 'import' => 'Imported', '404' => 'From 404', '403' => 'From 403'][$state] ?? $state),
+                Tables\Columns\TextColumn::make('hits')->label('Hits')->numeric()->sortable(),
+                Tables\Columns\TextColumn::make('last_hit_at')->label('Last hit')->since()->sortable()->placeholder('—'),
+                Tables\Columns\ToggleColumn::make('is_active')->label('Active')
                     ->disabled(fn (Redirect $record): bool => ! (auth()->user()?->can('update', $record) ?? false)),
             ])
             ->filters([
-                Tables\Filters\TernaryFilter::make('is_active')->label('فعال'),
-                Tables\Filters\SelectFilter::make('status_code')->label('کد')->options(Redirect::STATUSES),
-                Tables\Filters\SelectFilter::make('origin')->label('منبع')
-                    ->options(['manual' => 'دستی', 'auto' => 'خودکار', 'import' => 'درون‌ریزی', '404' => 'از ۴۰۴', '403' => 'از ۴۰۳']),
+                Tables\Filters\TernaryFilter::make('is_active')->label('Active'),
+                Tables\Filters\SelectFilter::make('status_code')->label('Code')->options(Redirect::STATUSES),
+                Tables\Filters\SelectFilter::make('origin')->label('Origin')
+                    ->options(['manual' => 'Manual', 'auto' => 'Automatic', 'import' => 'Imported', '404' => 'From 404', '403' => 'From 403']),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
-                Tables\Actions\BulkAction::make('deactivate')->label('غیرفعال کردن')->icon('heroicon-o-pause')
+                Tables\Actions\BulkAction::make('deactivate')->label('Deactivate')->icon('heroicon-o-pause')
                     ->action(fn ($records) => $records->each->update(['is_active' => false])),
                 Tables\Actions\DeleteBulkAction::make(),
             ]);

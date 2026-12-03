@@ -40,12 +40,12 @@ final class PostController extends Controller
      * Category archive — same listing, scoped, with the category's own
      * heading and SEO meta (CollectionPage).
      */
-    public function category(Request $request, string $locale, PostCategory $category): PublicPage
+    public function category(Request $request, PostCategory $category): PublicPage
     {
         return $this->listing($request, $category);
     }
 
-    public function tag(Request $request, string $locale, PostTag $tag): PublicPage
+    public function tag(Request $request, PostTag $tag): PublicPage
     {
         return $this->listing($request, null, $tag);
     }
@@ -171,7 +171,7 @@ final class PostController extends Controller
         ]);
     }
 
-    public function show(string $locale, Post $post): PublicPage
+    public function show(Post $post): PublicPage
     {
         $post->loadMissing([
             'category.translations',

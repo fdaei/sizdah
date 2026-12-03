@@ -15,13 +15,13 @@ final class ListForbiddenLogs extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return 'خطاهای ۴۰۳ صفحات عمومی از زمان فعال‌شدن این گزارش ثبت می‌شوند. آدرس‌ها را انتخاب کنید و برای ساخت ریدایرکت فعال، مقصد را مشخص کنید.';
+        return 'This log records public URLs that returned 403 since monitoring began. Select URLs and enter a destination to create active redirects.';
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            Actions\Action::make('clear')->label('پاک کردن گزارش')->color('danger')
+            Actions\Action::make('clear')->label('Clear log')->color('danger')
                 ->icon('heroicon-o-trash')->requiresConfirmation()
                 ->action(fn () => ForbiddenLog::query()->delete()),
         ];

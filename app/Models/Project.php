@@ -122,8 +122,7 @@ final class Project extends Model implements HasLocalisedSlugs
     /* -------------------------------------------------------------- routing */
 
     /**
-     * Bind by the slug of the ACTIVE locale, so /fa/work/{slug} only matches a
-     * Persian slug. Prevents an English URL silently resolving under /fa/.
+     * Bind /work/{slug} using the active locale's translation.
      */
     public function resolveRouteBinding($value, $field = null)
     {
@@ -145,7 +144,6 @@ final class Project extends Model implements HasLocalisedSlugs
         $locale ??= app()->getLocale();
 
         return route('work.show', [
-            'locale' => $locale,
             'project' => $this->slugForLocale($locale),
         ], absolute: $absolute);
     }

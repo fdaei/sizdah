@@ -21,7 +21,7 @@ final class RevisionsRelationManager extends RelationManager
 {
     protected static string $relationship = 'revisions';
 
-    protected static ?string $title = 'نسخه‌ها (Revisions)';
+    protected static ?string $title = 'Revisions';
 
     protected static ?string $icon = 'heroicon-o-clock';
 
@@ -42,32 +42,32 @@ final class RevisionsRelationManager extends RelationManager
         return $table
             ->defaultSort('id', 'desc')
             ->columns([
-                Tables\Columns\TextColumn::make('created_at')->label('زمان (Date)')->dateTime('Y-m-d H:i')->description(fn (ContentRevision $r): string => $r->created_at->diffForHumans()),
-                Tables\Columns\TextColumn::make('user.name')->label('ویرایشگر (Author)')->placeholder('—'),
-                Tables\Columns\TextColumn::make('locale')->label('زبان')->badge(),
-                Tables\Columns\TextColumn::make('data.title')->label('عنوان در آن نسخه')->limit(60),
-                Tables\Columns\TextColumn::make('words')->label('کلمات')
+                Tables\Columns\TextColumn::make('created_at')->label('Date')->dateTime('Y-m-d H:i')->description(fn (ContentRevision $r): string => $r->created_at->diffForHumans()),
+                Tables\Columns\TextColumn::make('user.name')->label('Author')->placeholder('—'),
+                Tables\Columns\TextColumn::make('locale')->label('Language')->badge(),
+                Tables\Columns\TextColumn::make('data.title')->label('Revision title')->limit(60),
+                Tables\Columns\TextColumn::make('words')->label('Word count')
                     ->state(fn (ContentRevision $r): int => count(SeoAnalyzer::words(SeoAnalyzer::plain((string) ($r->data['content'] ?? ''))))),
             ])
             ->headerActions([])
             ->actions([
                 Tables\Actions\Action::make('view')
-                    ->label('مشاهده')
+                    ->label('View')
                     ->icon('heroicon-o-eye')
                     ->color('gray')
                     ->modalWidth('5xl')
                     ->modalSubmitAction(false)
                     ->modalContent(fn (ContentRevision $record) => view('filament.revisions.preview', ['revision' => $record])),
                 Tables\Actions\Action::make('restore')
-                    ->label('بازگردانی (Restore)')
+                    ->label('Restore')
                     ->icon('heroicon-o-arrow-uturn-left')
                     ->color('warning')
                     ->requiresConfirmation()
-                    ->modalHeading('بازگردانی این نسخه؟')
-                    ->modalDescription('متن فعلی هم به‌عنوان یک نسخه ذخیره می‌شود، پس چیزی از دست نمی‌رود.')
+                    ->modalHeading('Restore this revision?')
+                    ->modalDescription('The current text will be saved as a separate revision.')
                     ->action(function (ContentRevision $record): void {
                         $record->restore();
-                        Notification::make()->success()->title('نسخه بازگردانی شد — صفحه را رفرش کنید')->send();
+                        Notification::make()->success()->title('Revision restored. Refresh the page to see it.')->send();
                     }),
             ])
             ->bulkActions([]);

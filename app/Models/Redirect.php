@@ -26,13 +26,13 @@ final class Redirect extends Model
     public const CACHE_KEY = 'redirects.map';
 
     public const STATUSES = [
-        301 => '301 — دائمی (Permanent)',
-        302 => '302 — موقت (Temporary)',
+        301 => '301 — Permanent',
+        302 => '302 — Temporary',
         303 => '303 — See Other',
-        307 => '307 — موقت، حفظ متد (Temporary Redirect)',
-        308 => '308 — دائمی، حفظ متد (Permanent Redirect)',
-        410 => '410 — حذف‌شده (Content deleted)',
-        451 => '451 — حذف به دلیل قانونی (Unavailable for legal reasons)',
+        307 => '307 — Temporary redirect (preserves method)',
+        308 => '308 — Permanent redirect (preserves method)',
+        410 => '410 — Gone',
+        451 => '451 — Unavailable for legal reasons',
     ];
 
     /** Codes that answer without a destination. */

@@ -19,13 +19,13 @@ final class PreviewAction
     public static function make(): Action
     {
         return Action::make('preview')
-            ->label('پیش‌نمایش')
+            ->label('Preview')
             ->icon('heroicon-o-eye')
             ->color('gray')
-            ->modalHeading('پیش‌نمایش (آخرین نسخه‌ی ذخیره‌شده)')
+            ->modalHeading('Preview last saved version')
             ->modalWidth(MaxWidth::Screen)
             ->modalSubmitAction(false)
-            ->modalCancelActionLabel('بستن')
+            ->modalCancelActionLabel('Close')
             ->modalContent(fn (Model $record) => view('filament.preview.device-frame', [
                 'url' => Preview::url($record),
             ]))

@@ -13,7 +13,7 @@ final class SetAdminLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        App::setLocale('fa');
+        App::setLocale('en');
 
         return $next($request);
     }

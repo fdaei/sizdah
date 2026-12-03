@@ -56,12 +56,12 @@ final class WordPressLinkAction extends Action
                     'rel_flags' => array_values(array_intersect($rel, self::REL_FLAGS)),
                 ]);
             })
-            ->modalHeading(fn (array $arguments): string => blank($arguments['href'] ?? '') ? 'افزودن لینک (Insert link)' : 'ویرایش لینک (Edit link)')
+            ->modalHeading(fn (array $arguments): string => blank($arguments['href'] ?? '') ? 'Insert link' : 'Edit link')
             ->form([
                 Grid::make(1)->schema([
                     Select::make('internal')
-                        ->label('جستجو در محتوای سایت (Link to existing content)')
-                        ->placeholder('نام مقاله، پروژه یا صفحه را تایپ کنید…')
+                        ->label('Link to existing content')
+                        ->placeholder('Search by article, project, or page title…')
                         ->searchable()
                         ->getSearchResultsUsing(fn (string $search): array => self::search($search))
                         ->live()
@@ -69,36 +69,36 @@ final class WordPressLinkAction extends Action
                         ->dehydrated(false),
 
                     TextInput::make('href')
-                        ->label('آدرس (URL)')
+                        ->label('URL')
                         ->extraInputAttributes(['dir' => 'ltr'])
                         ->requiredWithout('id')
                         ->validationAttribute('URL'),
 
                     Toggle::make('new_tab')
-                        ->label('باز شدن در زبانه جدید (Open in new tab)'),
+                        ->label('Open in new tab'),
 
                     Radio::make('follow')
-                        ->label('دنبال‌کردن لینک توسط موتور جستجو (follow / nofollow)')
+                        ->label('follow / nofollow')
                         ->options([
-                            'follow' => 'follow — گوگل این لینک را دنبال کند و اعتبار منتقل شود',
-                            'nofollow' => 'nofollow — گوگل این لینک را دنبال نکند',
+                            'follow' => 'Follow',
+                            'nofollow' => 'Nofollow',
                         ])
                         ->default('follow')
                         ->inline()
                         ->required(),
 
                     CheckboxList::make('rel_flags')
-                        ->label('ویژگی‌های دیگر rel (Other rel attributes)')
+                        ->label('Other rel attributes')
                         ->options([
-                            'sponsored' => 'sponsored — لینک تبلیغاتی / رپورتاژ',
-                            'ugc' => 'ugc — محتوای تولیدشده توسط کاربر',
+                            'sponsored' => 'Sponsored (paid placement)',
+                            'ugc' => 'UGC (user-generated content)',
                         ])
-                        ->helperText('برای لینک‌های داخلی سایت معمولاً هیچ‌کدام لازم نیست.'),
+                        ->helperText('Internal links usually need neither attribute.'),
 
                     TextInput::make('id')
-                        ->label('شناسه لنگر (Anchor ID)')
+                        ->label('Anchor ID')
                         ->extraInputAttributes(['dir' => 'ltr'])
-                        ->helperText('اختیاری؛ برای لینک به بخشی از همین صفحه.'),
+                        ->helperText('Optional. Links to a section of the current page.'),
                 ]),
             ])
             ->action(function (TiptapEditor $component, array $data, array $arguments): void {
@@ -130,7 +130,7 @@ final class WordPressLinkAction extends Action
             })
             ->extraModalFooterActions(fn (Action $action): array => ($action->getArguments()['href'] ?? '') !== '' ? [
                 $action->makeModalSubmitAction('remove_link', [])
-                    ->label('حذف لینک (Remove link)')
+                    ->label('Remove link')
                     ->color('danger')
                     ->extraAttributes(fn (): array => [
                         'x-on:click' => new HtmlString("\$dispatch('unset-link', {'statePath': '{$action->getComponent()->getStatePath()}'}); close()"),
@@ -150,12 +150,12 @@ final class WordPressLinkAction extends Action
         $results = [];
 
         $pages = [
-            'home' => 'صفحه اصلی', 'about' => 'درباره ما', 'services' => 'خدمات', 'work.index' => 'نمونه‌کارها',
-            'insights.index' => 'مقالات', 'contact' => 'تماس با ما',
+            'home' => 'Home', 'about' => 'About', 'services' => 'Services', 'work.index' => 'Projects',
+            'insights.index' => 'Articles', 'contact' => 'Contact',
         ];
         foreach ($pages as $route => $label) {
-            if ($term === '' || str_contains($label, $term)) {
-                $results[route($route, ['locale' => config('locales.default')], false)] = "صفحه: {$label}";
+            if ($term === '' || stripos($label, $term) !== false) {
+                $results[route($route, absolute: false)] = "Page: {$label}";
             }
         }
 
@@ -163,12 +163,12 @@ final class WordPressLinkAction extends Action
 
         Post::query()->with('translations')->whereHas('translations', $byTitle)->limit(10)->get()
             ->each(function (Post $p) use (&$results): void {
-                $results[$p->url(config('locales.default'), false)] = 'مقاله: '.$p->getTranslation('title');
+                $results[$p->url(config('locales.default'), false)] = 'Article: '.$p->getTranslation('title');
             });
 
         Project::query()->with('translations')->whereHas('translations', $byTitle)->limit(10)->get()
             ->each(function (Project $p) use (&$results): void {
-                $results[$p->url(config('locales.default'), false)] = 'پروژه: '.$p->getTranslation('title');
+                $results[$p->url(config('locales.default'), false)] = 'Project: '.$p->getTranslation('title');
             });
 
         return array_slice($results, 0, 25, true);

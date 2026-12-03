@@ -29,11 +29,11 @@ final class SeoGuide extends Page
 
     public static function getNavigationLabel(): string
     {
-        return 'راهنمای سئو (SEO guide)';
+        return 'SEO guide';
     }
 
     public function getTitle(): string
     {
-        return 'راهنمای سئو (SEO guide)';
+        return 'SEO guide';
     }
 }

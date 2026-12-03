@@ -6,7 +6,6 @@ use App\Http\Middleware\ApplyRedirects;
 use App\Http\Middleware\CachePublicPages;
 use App\Http\Middleware\MinifyHtml;
 use App\Http\Middleware\RedirectToCanonicalHost;
-use App\Http\Middleware\RedirectToLocalisedRoute;
 use App\Http\Middleware\ResolvePreview;
 use App\Http\Middleware\SetLocale;
 use App\Models\NotFoundLog;
@@ -18,7 +17,6 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\App as AppFacade;
-use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -42,7 +40,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'locale' => SetLocale::class,
-            'locale.redirect' => RedirectToLocalisedRoute::class,
             'preview' => ResolvePreview::class,
         ]);
 
@@ -52,10 +49,8 @@ return Application::configure(basePath: dirname(__DIR__))
          | Route-model binding for the localised slug routes resolves through
          | Model::resolveRouteBinding() -> scopeWhereSlug(), which matches the
          | slug against app()->getLocale(). As a route alias, SetLocale would
-         | otherwise run *after* SubstituteBindings (a `web` group middleware),
-         | so a Persian or Arabic slug was looked up among the English
-         | translations and every /fa|ar/work/{slug} and /fa|ar/insights/{slug}
-         | URL 404'd while the /en ones resolved.
+         | otherwise run after SubstituteBindings, which can run with a
+         | different application locale.
          */
         $middleware->prependToPriorityList(
             before: SubstituteBindings::class,
@@ -103,31 +98,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return back()->with('error', __('errors.session_expired'));
             }
 
-            /*
-             | A genuine 404 matches no route at all, so SetLocale — a route
-             | middleware — never ran and never called URL::defaults(). The
-             | Blade root view still renders the right lang/dir because it
-             | falls back independently, but Ziggy's client-side route()
-             | ships an empty `defaults` object, and CtaButton's
-             | route('home') then throws client-side ("'locale' parameter is
-             | required"), blanking the whole page. Resolve and set it here
-             | too — idempotent when SetLocale already ran on a matched route.
-             */
-            $locale = (new SetLocale)->resolve($request);
-            AppFacade::setLocale($locale);
-            URL::defaults(['locale' => $locale]);
-
-            /*
-             | Share the full prop set (locale, flash, navigation, ziggy, …)
-             | here too. A missing /fa/work/{slug} 404s inside
-             | SubstituteBindings, which runs before HandleInertiaRequests, so
-             | those props were never shared — and the SSR render of the Error
-             | page then threw on `locale.current` / `flash.success`, killing
-             | the Node SSR process. Every later request was served as an
-             | empty app shell until it was restarted (SEO audit SEO-DEV-02).
-             */
-
-
+            AppFacade::setLocale(config('locales.default'));
             $errorResponse = \App\View\PublicPage::render('Error', ['status' => $status])->toResponse($request);
 
             // Old open tabs must complete their full-page upgrade even when

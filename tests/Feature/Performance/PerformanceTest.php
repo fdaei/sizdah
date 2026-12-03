@@ -47,10 +47,10 @@ it('minifies HTML without touching pre, textarea, script, style or Vue SSR ancho
 });
 
 it('leaves HTML untouched when minify is off and minifies when on', function (): void {
-    $plain = $this->get('/fa')->getContent();
+    $plain = $this->get('/')->getContent();
 
     perf(['perf_minify_html' => true]);
-    $min = $this->get('/fa')->getContent();
+    $min = $this->get('/')->getContent();
 
     expect(strlen($min))->toBeLessThan(strlen($plain))
         ->and($min)->toContain('application/ld+json');
@@ -59,36 +59,36 @@ it('leaves HTML untouched when minify is off and minifies when on', function ():
 it('serves anonymous pages from the page cache and busts it when content changes', function (): void {
     perf(['perf_page_cache' => true]);
 
-    $this->get('/fa')->assertHeader('X-Page-Cache', 'MISS');
-    $this->get('/fa')->assertHeader('X-Page-Cache', 'HIT');
+    $this->get('/')->assertHeader('X-Page-Cache', 'MISS');
+    $this->get('/')->assertHeader('X-Page-Cache', 'HIT');
 
     Page::query()->first()->touch();
 
-    $this->get('/fa')->assertHeader('X-Page-Cache', 'MISS');
+    $this->get('/')->assertHeader('X-Page-Cache', 'MISS');
 });
 
 it('does not cache pages rendered from changes that are rolled back', function (): void {
     perf(['perf_page_cache' => true]);
     $page = Page::query()->first();
     $page->setTranslations(['fa' => ['title' => 'عنوان اصلی']]);
-    $this->get('/fa')->assertSee('عنوان اصلی');
+    $this->get('/')->assertSee('عنوان اصلی');
 
     DB::beginTransaction();
     $page->setTranslations(['fa' => ['title' => 'عنوان موقت']]);
-    $this->get('/fa')->assertSee('عنوان موقت')->assertHeaderMissing('X-Page-Cache');
+    $this->get('/')->assertSee('عنوان موقت')->assertHeaderMissing('X-Page-Cache');
     DB::rollBack();
 
-    $this->get('/fa')->assertSee('عنوان اصلی')->assertDontSee('عنوان موقت');
+    $this->get('/')->assertSee('عنوان اصلی')->assertDontSee('عنوان موقت');
 });
 
 it('never shares a CSRF token through the page cache', function (): void {
     perf(['perf_page_cache' => true]);
 
-    $first = $this->get('/fa')->getContent();
+    $first = $this->get('/')->getContent();
     preg_match('#name="csrf-token" content="([^"]+)"#', $first, $a);
 
     $this->flushSession();
-    $second = $this->get('/fa');
+    $second = $this->get('/');
     preg_match('#name="csrf-token" content="([^"]+)"#', $second->getContent(), $b);
 
     $second->assertHeader('X-Page-Cache', 'HIT');
@@ -99,7 +99,7 @@ it('never shares a CSRF token through the page cache', function (): void {
 it('does not cache for logged-in users', function (): void {
     perf(['perf_page_cache' => true]);
 
-    $this->actingAs(User::factory()->create())->get('/fa')->assertHeaderMissing('X-Page-Cache');
+    $this->actingAs(User::factory()->create())->get('/')->assertHeaderMissing('X-Page-Cache');
 });
 
 it('renders admin resource hints and drops unsafe URLs', function (): void {
@@ -109,10 +109,10 @@ it('renders admin resource hints and drops unsafe URLs', function (): void {
         'perf_prefetch' => ['/fa/contact'],
     ]);
 
-    expect($this->get('/fa')->getContent())
+    expect($this->get('/')->getContent())
         ->toContain('<link rel="preconnect" href="https://cdn.example.com" crossorigin>')
         ->toContain('<link rel="preload" href="/img/hero.avif" as="image" type="image/avif"')
-        ->toContain('<link rel="prefetch" href="/fa/contact">')
+        ->toContain('<link rel="prefetch" href="/contact">')
         ->not->toContain('javascript:alert');
 });
 
@@ -131,7 +131,7 @@ it('lets an admin save performance settings and purge the cache', function (): v
 });
 
 it('renders Persian UI on the server without sending a translation dictionary', function (): void {
-    $this->get('/fa')->assertOk()->assertViewHas('page', fn ($page) => ! isset($page['props']['translations']) && $page['props']['locale']['current'] === 'fa');
+    $this->get('/')->assertOk()->assertViewHas('page', fn ($page) => ! isset($page['props']['translations']) && $page['props']['locale']['current'] === 'fa');
 });
 
 it('loads only listing fields for article translations', function (): void {
@@ -147,7 +147,7 @@ it('loads only listing fields for article translations', function (): void {
 
 it('discovers the native enhancement module and responsive hero in the initial HTML', function (): void {
     $vite = app(Vite::class);
-    $html = $this->get('/fa')->assertOk()->getContent();
+    $html = $this->get('/')->assertOk()->getContent();
     $module = $vite->asset('resources/js/site.ts');
     $art = json_decode(file_get_contents(resource_path('views/site/assets.json')), true);
     expect($html)->toContain($module)
@@ -160,12 +160,12 @@ it('preloads CMS hero overrides with the same responsive precedence as Vue', fun
     foreach (['top_home_mobile' => 'mobile.avif', 'top_home_tablet' => 'tablet.avif', 'top_home_desktop' => 'desktop.avif'] as $key => $file) {
         Setting::query()->create(['key' => 'image_'.$key, 'group' => 'images', 'is_translatable' => true, 'value' => ['fa' => $file]]);
     }
-    $html = $this->get('/fa')->assertOk()->getContent();
+    $html = $this->get('/')->assertOk()->getContent();
     foreach (['mobile', 'tablet', 'desktop'] as $size) {
         $url = url(Storage::disk('public')->url($size.'.avif'));
         expect($html)->toContain('as="image" href="'.$url.'"');
     }
-    $this->get('/fa')->assertHeader('X-Page-Cache', 'HIT');
+    $this->get('/')->assertHeader('X-Page-Cache', 'HIT');
 });
 
 it('does not send broken client upload URLs to the browser', function (): void {

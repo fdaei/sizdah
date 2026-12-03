@@ -74,23 +74,9 @@ php artisan sizdah:verify-assets
 
 ## Locale status — read before touching anything locale-related
 
-The site is **Persian-only in practice**, even though the multilingual
-machinery (translation tables, `HasTranslations`, the `{locale}` route
-prefix, `lang/en` and `lang/ar`) is fully intact and untouched.
-[config/locales.php](config/locales.php) is the single source of truth:
-only `fa` is listed under `supported` (English and Arabic sit under
-`inactive`, same shape, ready to be moved back). This was a deliberate user
-decision (2026-08-21) because the Figma file itself contains no English or
-Arabic frame. Consequences:
-
-- `/en/*` and `/ar/*` no longer resolve; the language switcher collapses to
-  nothing.
-- README.md and `docs/` still describe the site as EN/FA/AR multilingual —
-  that description predates the fa-only decision and is stale.
-- The Filament **admin panel UI** locale is separate from public content
-  locales — see `locales.admin` (`en`, `fa`) in the same config file.
-- Re-enabling a locale is a one-line move: cut its block from `inactive`
-  back into `supported`. No other code changes needed.
+The public site serves Persian. [config/locales.php](config/locales.php)
+sets `fa` as the public locale. Translated records still use translation
+tables and `HasTranslations`. Filament handles its UI locale separately.
 
 ## Documentation layout — several overlapping doc trees, different ages
 
@@ -119,14 +105,11 @@ in doubt about which source to trust.
 
 ## Architecture
 
-**Locale-prefixed routing.** Every public route lives under
-`Route::prefix('{locale}')` in [routes/web.php](routes/web.php), constrained
-to `config('locales.supported')`. `SetLocale` middleware resolves the
-segment and calls `URL::defaults()`, so `route('work.show', $project)` stays
-in the current locale without passing it explicitly — route names themselves
-are locale-agnostic (`home`, `work.show`, ...). A catch-all `locale.redirect`
-group (registered last, so it never shadows a real route) sends bare paths
-like `/about` to `/{default-locale}/about`.
+**Public routing.** Named routes in [routes/web.php](routes/web.php) generate
+unprefixed URLs. `SetLocale` applies Persian before translated slug lookup.
+Legacy `/fa` page URLs redirect to their unprefixed paths with status 301.
+Legacy form URLs use 308 to preserve the method and submission body, and
+previously signed downloads are checked against their original paths.
 
 **Translation tables.** Every translatable entity (`Post`, `Project`, `Page`,
 `Service`, ...) has a sibling `{entity}_translations` table keyed on

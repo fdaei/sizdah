@@ -163,7 +163,6 @@ final class PostCategory extends Model implements HasLocalisedSlugs
         $locale ??= app()->getLocale();
 
         return route('insights.category', [
-            'locale' => $locale,
             'category' => $this->slugForLocale($locale),
         ], $absolute);
     }

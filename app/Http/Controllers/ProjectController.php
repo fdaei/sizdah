@@ -24,7 +24,7 @@ final class ProjectController extends Controller
         return $this->listing($request);
     }
 
-    public function industry(Request $request, string $locale, Industry $industry): PublicPage
+    public function industry(Request $request, Industry $industry): PublicPage
     {
         return $this->listing($request, $industry);
     }
@@ -89,7 +89,7 @@ final class ProjectController extends Controller
         ]);
     }
 
-    public function show(string $locale, Project $project): PublicPage
+    public function show(Project $project): PublicPage
     {
         // Route-model binding already filtered to published + active locale.
         $project->loadMissing([

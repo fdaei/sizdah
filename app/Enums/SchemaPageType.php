@@ -26,11 +26,11 @@ enum SchemaPageType: string
     public static function options(): array
     {
         $fa = [
-            'WebPage' => 'صفحه وب', 'ItemPage' => 'صفحه آیتم', 'AboutPage' => 'درباره ما',
-            'FAQPage' => 'پرسش‌های متداول', 'QAPage' => 'پرسش و پاسخ', 'ProfilePage' => 'صفحه پروفایل',
-            'ContactPage' => 'تماس با ما', 'MedicalWebPage' => 'صفحه پزشکی', 'CollectionPage' => 'صفحه مجموعه / آرشیو',
-            'CheckoutPage' => 'صفحه پرداخت', 'RealEstateListing' => 'آگهی ملک', 'SearchResultsPage' => 'نتایج جستجو',
-            'Service' => 'خدمت', 'CreativeWork' => 'نمونه‌کار',
+            'WebPage' => 'Web page', 'ItemPage' => 'Item page', 'AboutPage' => 'About page',
+            'FAQPage' => 'FAQ page', 'QAPage' => 'Q&A page', 'ProfilePage' => 'Profile page',
+            'ContactPage' => 'Contact page', 'MedicalWebPage' => 'Medical web page', 'CollectionPage' => 'Collection or archive page',
+            'CheckoutPage' => 'Checkout page', 'RealEstateListing' => 'Real estate listing', 'SearchResultsPage' => 'Search results',
+            'Service' => 'Service', 'CreativeWork' => 'Creative work',
         ];
 
         return collect(self::cases())->mapWithKeys(fn (self $c): array => [$c->value => "{$fa[$c->value]} ({$c->value})"])->all();

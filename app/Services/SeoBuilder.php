@@ -17,6 +17,7 @@ use App\Models\ServiceRating;
 use App\Services\Seo\SchemaNodes;
 use App\Services\Seo\SeoAnalyzer;
 use App\Services\Seo\SeoTitle;
+use App\Support\PublicUrl;
 use App\Support\RichContent;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\Route;
@@ -135,7 +136,7 @@ final class SeoBuilder
             meta: $meta,
             extra: array_filter(['aggregateRating' => ServiceRating::aggregateNode($service)]),
             extraNodes: ($detailContent['faq']['enabled'] ?? false)
-                ? SchemaNodes::faqPageFromItems($detailContent['faq']['items'], $meta?->canonical_url ?: $canonical)
+                ? SchemaNodes::faqPageFromItems($detailContent['faq']['items'], PublicUrl::withoutLegacyPrefix($meta?->canonical_url ?: $canonical))
                 : [],
             modifiedAt: $service->updated_at?->toIso8601String(),
             bodyHtml: SchemaNodes::bodyHtml([], [
@@ -277,7 +278,7 @@ final class SeoBuilder
         $image = self::absoluteUrl($image ?: SiteSettings::forFrontend($locale)['seo']['defaultImage']);
 
         if ($meta?->canonical_url) {
-            $canonical = $meta->canonical_url;
+            $canonical = PublicUrl::withoutLegacyPrefix($meta->canonical_url);
         }
         if ($meta?->robots_index === false) {
             $noindex = true;
@@ -474,7 +475,7 @@ final class SeoBuilder
         $locale = app()->getLocale();
         $settings = SiteSettings::forFrontend($locale);
         $root = rtrim(url('/'), '/');
-        $home = route('home', ['locale' => $locale]);
+        $home = route('home');
         $inLanguage = config("locales.supported.{$locale}.html_lang");
 
         $organizationId = "{$root}/#organization";
@@ -494,7 +495,7 @@ final class SeoBuilder
                 '@type' => 'SearchAction',
                 'target' => [
                     '@type' => 'EntryPoint',
-                    'urlTemplate' => route('insights.index', ['locale' => $locale]).'?q={search_term_string}',
+                    'urlTemplate' => route('insights.index').'?q={search_term_string}',
                 ],
                 'query-input' => 'required name=search_term_string',
             ],

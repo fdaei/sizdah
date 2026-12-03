@@ -29,29 +29,29 @@ final class InternalLinkResource extends Resource
 
     protected static ?string $navigationGroup = 'SEO';
 
-    protected static ?string $navigationLabel = 'لینک‌سازی داخلی خودکار';
+    protected static ?string $navigationLabel = 'Automatic internal linking';
 
-    protected static ?string $modelLabel = 'قانون لینک';
+    protected static ?string $modelLabel = 'link rule';
 
-    protected static ?string $pluralModelLabel = 'لینک‌سازی داخلی خودکار';
+    protected static ?string $pluralModelLabel = 'Automatic internal linking';
 
     protected static ?int $navigationSort = 5;
 
     public static function form(Form $form): Form
     {
-        $locales = collect(config('locales.supported'))->map(fn (array $c): string => $c['native'])->all();
+        $locales = collect(config('locales.supported'))->map(fn (array $c): string => $c['name'])->all();
 
         return $form->schema([
             Section::make()->columns(2)->schema([
-                TextInput::make('keyword')->label('کلمه کلیدی')->required()->maxLength(190)
-                    ->helperText('تطبیق بدون حساسیت به حروف بزرگ/کوچک، ی/ک عربی، نیم‌فاصله و اعراب.')
+                TextInput::make('keyword')->label('Keyword')->required()->maxLength(190)
+                    ->helperText('Matching ignores case, zero-width non-joiners, and diacritics, and treats Arabic and Persian variants of Yeh and Kaf as equivalent.')
                     ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get) => $rule->where('locale', $get('locale'))),
-                TextInput::make('url')->label('آدرس مقصد')->required()->maxLength(500)
+                TextInput::make('url')->label('Destination URL')->required()->maxLength(500)
                     ->regex('#^(/|https?://)#i')->extraInputAttributes(['dir' => 'ltr'])
-                    ->placeholder('/fa/services/seo یا https://…'),
-                Select::make('locale')->label('زبان')->options($locales)->default(config('locales.default'))->required()->native(false),
-                TextInput::make('max_per_page')->label('حداکثر لینک در هر صفحه')->numeric()->minValue(1)->maxValue(10)->default(1)->required(),
-                Toggle::make('is_active')->label('فعال')->default(true),
+                    ->placeholder('/services/seo or https://…'),
+                Select::make('locale')->label('Language')->options($locales)->default(config('locales.default'))->required()->native(false),
+                TextInput::make('max_per_page')->label('Maximum links per page')->numeric()->minValue(1)->maxValue(10)->default(1)->required(),
+                Toggle::make('is_active')->label('Active')->default(true),
             ]),
         ]);
     }
@@ -61,13 +61,13 @@ final class InternalLinkResource extends Resource
         return $table
             ->defaultSort('keyword')
             ->columns([
-                Tables\Columns\TextColumn::make('keyword')->label('کلمه کلیدی')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('url')->label('مقصد')->limit(50)->extraAttributes(['dir' => 'ltr']),
-                Tables\Columns\TextColumn::make('locale')->label('زبان')->badge(),
-                Tables\Columns\TextColumn::make('max_per_page')->label('حداکثر'),
-                Tables\Columns\ToggleColumn::make('is_active')->label('فعال'),
+                Tables\Columns\TextColumn::make('keyword')->label('Keyword')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('url')->label('Destination')->limit(50)->extraAttributes(['dir' => 'ltr']),
+                Tables\Columns\TextColumn::make('locale')->label('Language')->badge(),
+                Tables\Columns\TextColumn::make('max_per_page')->label('Maximum'),
+                Tables\Columns\ToggleColumn::make('is_active')->label('Active'),
             ])
-            ->filters([Tables\Filters\TernaryFilter::make('is_active')->label('وضعیت')])
+            ->filters([Tables\Filters\TernaryFilter::make('is_active')->label('Status')])
             ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
             ->bulkActions([Tables\Actions\DeleteBulkAction::make()]);
     }

@@ -25,7 +25,7 @@ function aboutWithMeta(array $meta): Page
 it('prefers seo_meta title (template) and description over legacy columns', function (): void {
     aboutWithMeta(['title' => 'درباره سیزده %sep% %sitename%', 'description' => 'توضیح جدید']);
 
-    $html = $this->get('/fa/about')->getContent();
+    $html = $this->get('/about')->getContent();
 
     expect($html)
         ->toContain('<title inertia>درباره سیزده — ')
@@ -35,24 +35,24 @@ it('prefers seo_meta title (template) and description over legacy columns', func
 it('renders noindex, nofollow and advanced robots flags', function (): void {
     aboutWithMeta(['robots_index' => false, 'robots_follow' => false, 'robots_advanced' => ['flags' => ['noarchive']]]);
 
-    expect($this->get('/fa/about')->getContent())
+    expect($this->get('/about')->getContent())
         ->toContain('<meta name="robots" content="noindex, nofollow, noarchive" inertia="robots">');
 });
 
 it('uses a canonical override and strips tracking params from self-canonicals', function (): void {
     seoPage('contact', 'تماس');
-    expect($this->get('/fa/contact?utm_source=x&gclid=y')->getContent())
-        ->toContain('<link rel="canonical" href="'.url('/fa/contact').'" inertia="canonical">');
+    expect($this->get('/contact?utm_source=x&gclid=y')->getContent())
+        ->toContain('<link rel="canonical" href="'.url('/contact').'" inertia="canonical">');
 
     aboutWithMeta(['canonical_url' => 'https://example.com/elsewhere']);
-    expect($this->get('/fa/about')->getContent())
+    expect($this->get('/about')->getContent())
         ->toContain('<link rel="canonical" href="https://example.com/elsewhere" inertia="canonical">');
 });
 
 it('uses the cleaned canonical consistently in metadata and structured data', function (): void {
     aboutWithMeta(['canonical_url' => url('/fa/about').'?utm_source=test&ref=kept']);
-    $html = $this->get('/fa/about')->getContent();
-    $expected = url('/fa/about').'?ref=kept';
+    $html = $this->get('/about')->getContent();
+    $expected = url('/about').'?ref=kept';
     $graph = jsonLd($html)['@graph'];
 
     expect($html)->toContain('href="'.e($expected).'" inertia="canonical"')
@@ -69,7 +69,7 @@ it('outputs social overrides and merges valid custom JSON-LD into the graph', fu
         'custom_schema' => '{"@context":"https://schema.org","@type":"Event","name":"وبینار"}',
     ]);
 
-    $html = $this->get('/fa/about')->getContent();
+    $html = $this->get('/about')->getContent();
     $graph = jsonLd($html)['@graph'];
 
     expect($html)
@@ -83,7 +83,7 @@ it('outputs social overrides and merges valid custom JSON-LD into the graph', fu
 it('ignores invalid custom JSON-LD instead of breaking the page', function (): void {
     aboutWithMeta(['custom_schema' => '{not json']);
 
-    expect(jsonLd($this->get('/fa/about')->getContent())['@graph'])->not->toBeEmpty();
+    expect(jsonLd($this->get('/about')->getContent())['@graph'])->not->toBeEmpty();
 });
 
 it('keeps one seo_meta row per locale and deletes it with the model', function (): void {

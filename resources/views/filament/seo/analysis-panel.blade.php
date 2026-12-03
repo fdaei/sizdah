@@ -1,9 +1,9 @@
 @php
     $rating = \App\Models\SeoMeta::rating($score);
     $dot = ['good' => '#16a34a', 'ok' => '#ea580c', 'bad' => '#dc2626', 'none' => '#9ca3af'];
-    $groups = ['bad' => 'مشکلات (Problems)', 'ok' => 'پیشنهادها (Improvements)', 'good' => 'نتایج خوب (Good results)'];
+    $groups = ['bad' => 'Problems', 'ok' => 'Improvements', 'good' => 'Good results'];
 @endphp
-<div dir="rtl" style="border:1px solid rgba(156,163,175,.35); border-radius:10px; padding:16px">
+<div style="border:1px solid rgba(156,163,175,.35); border-radius:10px; padding:16px">
     <div style="display:flex; align-items:center; gap:8px; font-weight:600; margin-bottom:12px">
         <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:{{ $dot[$rating] }}"></span>
         {{ $heading }}

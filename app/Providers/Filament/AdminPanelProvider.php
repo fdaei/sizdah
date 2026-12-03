@@ -25,8 +25,8 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 /**
  * Admin panel at /admin.
  *
- * Deliberately NOT locale-prefixed. The panel language is stored separately
- * by the Persian-only site configuration.
+ * The panel uses English at its unprefixed URL. Site content uses the
+ * locales configured for the public site.
  *
  * Access is gated by User::canAccessPanel() (admin | editor) and then
  * per-resource by the policies in app/Policies.

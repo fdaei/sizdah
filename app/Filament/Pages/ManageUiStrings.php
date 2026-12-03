@@ -38,15 +38,15 @@ final class ManageUiStrings extends Page implements HasForms
 
     /** Readable Persian names for the lang groups. */
     private const GROUP_LABELS = [
-        'blog' => 'وبلاگ و مقالات',
-        'common' => 'عمومی، دکمه‌ها و CTAها',
-        'errors' => 'صفحات خطا',
-        'footer' => 'فوتر',
-        'forms' => 'فرم‌ها',
-        'home' => 'صفحه اصلی',
-        'seo' => 'سئو',
-        'web_design' => 'طراحی و توسعه وب‌سایت',
-        'work' => 'نمونه‌کارها',
+        'blog' => 'Blog and articles',
+        'common' => 'Common text, buttons, and calls to action',
+        'errors' => 'Error pages',
+        'footer' => 'Footer',
+        'forms' => 'Forms',
+        'home' => 'Home',
+        'seo' => 'SEO',
+        'web_design' => 'Web design and development',
+        'work' => 'Projects',
     ];
 
     public static function canAccess(): bool
@@ -61,12 +61,12 @@ final class ManageUiStrings extends Page implements HasForms
 
     public static function getNavigationLabel(): string
     {
-        return 'متن‌های سایت';
+        return 'Website text';
     }
 
     public function getTitle(): string
     {
-        return 'متن‌ها، دکمه‌ها و برچسب‌های سایت';
+        return 'Website text, buttons, and labels';
     }
 
     public function mount(): void
@@ -103,7 +103,11 @@ final class ManageUiStrings extends Page implements HasForms
                     return $field
                         ->label($key)
                         ->placeholder($default)
-                        ->helperText(str_contains($default, ':') ? 'متغیرهایی مثل :name یا :year را نگه دارید.' : null);
+                        ->extraInputAttributes([
+                            'dir' => config("locales.supported.{$locale}.direction"),
+                            'lang' => config("locales.supported.{$locale}.html_lang"),
+                        ])
+                        ->helperText(str_contains($default, ':') ? 'Keep placeholders such as :name and :year.' : null);
                 })->values()->all()))
             ->values()
             ->all();
@@ -111,12 +115,12 @@ final class ManageUiStrings extends Page implements HasForms
         $schema = count($locales) === 1
             ? $perLocale((string) array_key_first($locales))
             : [Tabs::make('locales')->tabs(collect($locales)
-                ->map(fn (array $c, string $locale): Tabs\Tab => Tabs\Tab::make($c['native'])->schema($perLocale($locale)))
+                ->map(fn (array $c, string $locale): Tabs\Tab => Tabs\Tab::make($c['name'])->schema($perLocale($locale)))
                 ->values()->all())];
 
         return $form->schema([
             Section::make()
-                ->description('خالی گذاشتن هر فیلد یعنی استفاده از متن پیش‌فرض (نمایش داده‌شده به رنگ کم‌رنگ).')
+                ->description('Leave a field blank to use its default, shown as a placeholder.')
                 ->schema($schema),
         ])->statePath('data');
     }
@@ -133,7 +137,7 @@ final class ManageUiStrings extends Page implements HasForms
             UiStrings::save($locale, $values);
         }
 
-        Notification::make()->title('متن‌ها ذخیره شد')->success()->send();
+        Notification::make()->title('Website text saved')->success()->send();
     }
 
     /** Livewire state paths treat dots as nesting, so dot-keys are encoded. */

@@ -111,59 +111,59 @@ final class SectionSeoAnalyzer
         // Heading
         $titleLen = mb_strlen($title);
         $c[] = match (true) {
-            $title === '' => self::check('bad', 'title', 'عنوان بخش (Section heading): این بخش عنوان ندارد؛ موتورهای جستجو ساختار صفحه را از زیرعنوان‌ها (H2) می‌فهمند.'),
-            $titleLen > 70 => self::check('ok', 'title', "طول عنوان بخش: {$titleLen} نویسه — کوتاه‌تر از ۷۰ نویسه خواناتر است."),
-            default => self::check('good', 'title', "عنوان بخش: {$titleLen} نویسه — مناسب است."),
+            $title === '' => self::check('bad', 'title', 'Add a section heading to clarify the page structure.'),
+            $titleLen > 70 => self::check('ok', 'title', "Section heading: {$titleLen} characters. Aim for 70 or fewer."),
+            default => self::check('good', 'title', "Section heading: {$titleLen} characters."),
         };
 
         // Keyphrase
         if ($kw === '') {
-            $c[] = self::check('bad', 'keyphrase', 'کلمه کلیدی بخش: نه این بخش و نه صفحه کلمه کلیدی ندارند. یک کلمه کلیدی برای این بخش یا در تب سئوی صفحه وارد کنید.');
+            $c[] = self::check('bad', 'keyphrase', 'Add a focus keyphrase for this section or use the page’s SEO tab to set a page-level keyphrase.');
         } else {
             $c[] = $own === ''
-                ? self::check('ok', 'keyphrase', "کلمه کلیدی بخش: از کلمه کلیدی صفحه («{$keyword}») استفاده می‌شود. برای پوشش بهتر، یک کلمه کلیدی مرتبط مخصوص این بخش تعیین کنید.")
-                : self::check('good', 'keyphrase', "کلمه کلیدی بخش: «{$keyword}».");
+                ? self::check('ok', 'keyphrase', "This section uses the page keyphrase “{$keyword}”. Consider choosing a related phrase specific to this section.")
+                : self::check('good', 'keyphrase', "Section keyphrase: “{$keyword}”.");
 
             $c[] = SeoAnalyzer::contains($titleN, $kw)
-                ? self::check('good', 'keyphrase_title', 'کلمه کلیدی در عنوان بخش آمده است.')
-                : self::check($own === '' ? 'ok' : 'bad', 'keyphrase_title', 'کلمه کلیدی در عنوان بخش نیامده است.');
+                ? self::check('good', 'keyphrase_title', 'The section heading includes the keyphrase.')
+                : self::check($own === '' ? 'ok' : 'bad', 'keyphrase_title', 'Include the keyphrase in the section heading.');
 
             $body = SeoAnalyzer::normalize(SeoAnalyzer::plain(self::html(array_diff_key($t, ['title' => 1]), $items, $locale)));
             $c[] = SeoAnalyzer::contains($body, $kw)
-                ? self::check('good', 'keyphrase_body', 'کلمه کلیدی در متن بخش آمده است.')
-                : self::check('ok', 'keyphrase_body', 'کلمه کلیدی در متن بخش (توضیحات، محتوا یا کارت‌ها) نیامده است.');
+                ? self::check('good', 'keyphrase_body', 'The section text includes the keyphrase.')
+                : self::check('ok', 'keyphrase_body', 'Include the keyphrase where it fits in the section description, body, or cards.');
 
             $occ = $textN === '' ? 0 : preg_match_all('/(^|\s)'.preg_quote($kw, '/').'/u', $textN);
             if ($wordCount >= 30 && $occ * count(SeoAnalyzer::words($kw)) / $wordCount > 0.05) {
-                $c[] = self::check('bad', 'keyphrase_stuffing', "تکرار بیش از حد کلمه کلیدی در این بخش ({$occ} بار) — طبیعی‌تر بنویسید.");
+                $c[] = self::check('bad', 'keyphrase_stuffing', "The keyphrase appears {$occ} times in this section. Reduce repetition.");
             }
         }
 
         // Length
         $c[] = match (true) {
-            $wordCount >= 40 => self::check('good', 'length', "طول متن بخش: {$wordCount} کلمه."),
-            $wordCount >= 15 => self::check('ok', 'length', "طول متن بخش: {$wordCount} کلمه — متن کوتاه است؛ در صورت امکان توضیح بیشتری بدهید."),
-            default => self::check('bad', 'length', "طول متن بخش: {$wordCount} کلمه — محتوای متنی این بخش برای موتورهای جستجو بسیار کم است."),
+            $wordCount >= 40 => self::check('good', 'length', "Section length: {$wordCount} words."),
+            $wordCount >= 15 => self::check('ok', 'length', "Section length: {$wordCount} words. Add more detail where helpful."),
+            default => self::check('bad', 'length', "Section length: {$wordCount} words. Add descriptive text to give search engines more context."),
         };
 
         // Image alt
         if ($imagePath) {
             $alt = trim((string) ($t['image_alt'] ?? ''));
             $c[] = match (true) {
-                $alt === '' => self::check('bad', 'image_alt', 'تصویر بخش متن جایگزین (alt) ندارد.'),
-                $kw !== '' && ! SeoAnalyzer::contains(SeoAnalyzer::normalize($alt), $kw) => self::check('ok', 'image_alt', 'متن جایگزین تصویر وجود دارد اما شامل کلمه کلیدی نیست.'),
-                default => self::check('good', 'image_alt', 'تصویر بخش متن جایگزین (alt) مناسب دارد.'),
+                $alt === '' => self::check('bad', 'image_alt', 'Add alt text to the section image.'),
+                $kw !== '' && ! SeoAnalyzer::contains(SeoAnalyzer::normalize($alt), $kw) => self::check('ok', 'image_alt', 'Include the keyphrase in the alt text if it describes the image.'),
+                default => self::check('good', 'image_alt', 'The section image has alt text.'),
             };
         }
 
         // Buttons
-        foreach (['primary' => 'اول', 'secondary' => 'دوم'] as $k => $fa) {
+        foreach (['primary' => 'Primary', 'secondary' => 'Secondary'] as $k => $button) {
             $label = trim((string) ($t["{$k}_cta_label"] ?? ''));
             $url = trim((string) ($t["{$k}_cta_url"] ?? ''));
             if ($label !== '' xor $url !== '') {
-                $c[] = self::check('bad', "{$k}_cta", "دکمه {$fa}: ".($label === '' ? 'لینک دارد اما متن ندارد.' : 'متن دارد اما لینک ندارد.'));
+                $c[] = self::check('bad', "{$k}_cta", "{$button} button: ".($label === '' ? 'add a label for this link.' : 'add a destination URL.'));
             } elseif ($label !== '' && in_array(SeoAnalyzer::normalize($label), ['اینجا', 'کلیک کنید', 'بیشتر', 'click here', 'here', 'more'], true)) {
-                $c[] = self::check('ok', "{$k}_cta", "دکمه {$fa}: متن «{$label}» توصیفی نیست؛ متنی بنویسید که مقصد لینک را بگوید.");
+                $c[] = self::check('ok', "{$k}_cta", "{$button} button: replace “{$label}” with a label that describes the destination.");
             }
         }
 
@@ -171,7 +171,7 @@ final class SectionSeoAnalyzer
         $untitled = count(array_filter($items, fn (array $i): bool => trim((string) ($i['translations'][$locale]['title'] ?? '')) === ''
             && trim((string) ($i['translations'][$locale]['value'] ?? '')) === ''));
         if ($untitled > 0) {
-            $c[] = self::check('ok', 'items', "{$untitled} کارت بدون عنوان است.");
+            $c[] = self::check('ok', 'items', "Cards missing titles: {$untitled}.");
         }
 
         return SeoAnalyzer::score($c) + ['keyword' => $keyword, 'inherited' => $own === '' && $keyword !== ''];

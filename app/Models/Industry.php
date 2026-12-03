@@ -57,7 +57,7 @@ final class Industry extends Model implements HasLocalisedSlugs
     {
         $locale ??= app()->getLocale();
 
-        return route('work.industry', ['locale' => $locale, 'industry' => $this->slugForLocale($locale)], $absolute);
+        return route('work.industry', ['industry' => $this->slugForLocale($locale)], $absolute);
     }
 
     public function scopeOrdered($query)

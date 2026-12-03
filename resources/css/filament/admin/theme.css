@@ -3,3 +3,8 @@
 @import '../../../../vendor/awcodes/filament-tiptap-editor/resources/css/plugin.css';
 
 @config 'tailwind.config.js';
+
+/* Apply the content direction to text fields while the surrounding form stays LTR. */
+[data-content-direction='rtl'] :is(input.fi-input[type='text'], textarea):not([dir]) {
+    direction: rtl;
+}

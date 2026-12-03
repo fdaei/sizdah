@@ -49,6 +49,6 @@ final class PostTag extends Model implements HasLocalisedSlugs
     {
         $locale ??= app()->getLocale();
 
-        return route('insights.tag', ['locale' => $locale, 'tag' => $this->slugForLocale($locale)], $absolute);
+        return route('insights.tag', ['tag' => $this->slugForLocale($locale)], $absolute);
     }
 }

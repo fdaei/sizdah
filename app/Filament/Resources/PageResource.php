@@ -48,7 +48,7 @@ final class PageResource extends Resource
     {
         return $form->schema([
             Tabs::make('editor')->columnSpanFull()->tabs([
-            Tabs\Tab::make('اطلاعات و انتشار (Details)')->schema([
+            Tabs\Tab::make('Details')->schema([
             Section::make()
                 ->columns(2)
                 ->schema([
@@ -63,7 +63,7 @@ final class PageResource extends Resource
             PublicationFields::section(),
 
             ]),
-            Tabs\Tab::make('محتوا (Content)')->schema([
+            Tabs\Tab::make('Content')->schema([
             TranslatableForm::tabs(fn (string $locale): array => [
                 TextInput::make("translations.{$locale}.title")
                     ->label('Title')
@@ -84,7 +84,7 @@ final class PageResource extends Resource
             ]),
 
             ]),
-            Tabs\Tab::make('سئو (SEO)')->schema([
+            Tabs\Tab::make('SEO')->schema([
             SeoSection::make(self::seoContext()),
             ]),
             ]),

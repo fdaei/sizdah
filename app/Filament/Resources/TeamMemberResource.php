@@ -69,8 +69,8 @@ final class TeamMemberResource extends Resource
                 ]),
 
             Placeholder::make('team_seo_info')
-                ->label('سئو')
-                ->content('اعضای فعال در صفحه درباره ما نمایش داده می‌شوند و اطلاعات نام، نقش و تصویر آن‌ها در اسکیمای Person همان صفحه قرار می‌گیرد. تنظیمات سئو از بخش صفحات، صفحه درباره ما مدیریت می‌شود.'),
+                ->label('SEO')
+                ->content('Active team members appear on the About page. Their names, roles, and images are included in its Person schema. Manage these SEO settings under Main pages → About.'),
         ]);
     }
 

@@ -32,14 +32,14 @@ it('serves only published projects of the selected category with its seo', funct
     $other = Project::factory()->published()->create(['industry_id' => null]);
     $other->setTranslations(['fa' => ['title' => 'پروژه دیگر', 'slug' => 'other-project']]);
 
-    $this->get('/fa/work/industry/example')->assertOk()->assertInertia(fn (Assert $page) => $page
+    $this->get('/work/industry/example')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Work/Index')->where('heading.title', 'صنعت نمونه')
         ->has('projects', 1)->where('projects.0.title', 'پروژه منتشر')
-        ->where('seo.canonical', url('/fa/work/industry/example')));
-    expect($this->get('/fa/work/industry/example')->getContent())->toContain('عنوان دسته پروژه')->toContain('توضیحات دسته پروژه');
-    expect($this->get('/fa/work/published-project')->assertOk()->getContent())->toContain('href="/fa/work/industry/example"');
-    expect($this->get('/sitemap-industries-1.xml')->assertOk()->getContent())->toContain('/fa/work/industry/example');
-    $this->get('/fa/work/industry/missing')->assertNotFound();
+        ->where('seo.canonical', url('/work/industry/example')));
+    expect($this->get('/work/industry/example')->getContent())->toContain('عنوان دسته پروژه')->toContain('توضیحات دسته پروژه');
+    expect($this->get('/work/published-project')->assertOk()->getContent())->toContain('href="/work/industry/example"');
+    expect($this->get('/sitemap-industries-1.xml')->assertOk()->getContent())->toContain('/work/industry/example');
+    $this->get('/work/industry/missing')->assertNotFound();
 });
 
 it('applies the admin seo and redirects a renamed project category', function (): void {
@@ -53,8 +53,8 @@ it('applies the admin seo and redirects a renamed project category', function ()
         ->fillForm(['translations' => ['fa' => ['slug' => 'new-industry']], 'seo' => ['fa' => ['title' => 'عنوان جدید', 'robots_index' => '0']]])
         ->call('save')->assertHasNoFormErrors();
 
-    $this->get('/fa/work/industry/old-industry')->assertRedirect('/fa/work/industry/new-industry')->assertStatus(301);
-    $this->get('/fa/work/industry/new-industry')->assertOk()->assertSee('عنوان جدید')->assertSee('noindex, follow');
+    $this->get('/work/industry/old-industry')->assertRedirect('/work/industry/new-industry')->assertStatus(301);
+    $this->get('/work/industry/new-industry')->assertOk()->assertSee('عنوان جدید')->assertSee('noindex, follow');
 });
 
 it('explains team seo without offering page fields that cannot affect a team member', function (): void {

@@ -40,7 +40,7 @@ it('serves an index of per-type sitemaps with lastmod', function (): void {
 
 it('omits missing legal pages and lists images from published legal content', function (): void {
     $empty = $this->get('/sitemap-pages-1.xml')->getContent();
-    expect($empty)->not->toContain('/fa/privacy-policy')->not->toContain('/fa/terms');
+    expect($empty)->not->toContain('/privacy-policy')->not->toContain('/terms');
 
     $page = Page::factory()->create(['key' => 'privacy-policy']);
     $page->setTranslations(['fa' => [
@@ -49,8 +49,8 @@ it('omits missing legal pages and lists images from published legal content', fu
     ]]);
     $xml = $this->get('/sitemap-pages-1.xml')->getContent();
 
-    expect($xml)->toContain('/fa/privacy-policy')->toContain(url('/storage/legal/policy.webp'))
-        ->not->toContain('/fa/terms');
+    expect($xml)->toContain('/privacy-policy')->toContain(url('/storage/legal/policy.webp'))
+        ->not->toContain('/terms');
 });
 
 it('lists published posts with alternates, x-default and absolute images', function (): void {
@@ -60,7 +60,7 @@ it('lists published posts with alternates, x-default and absolute images', funct
     $xml = $this->get('/sitemap-posts-1.xml')->assertOk()->getContent();
 
     // Sitemap URLs are percent-encoded, as the protocol requires.
-    expect($xml)->toContain('/fa/insights/'.rawurlencode('منتشر'))
+    expect($xml)->toContain('/insights/'.rawurlencode('منتشر'))
         ->not->toContain(rawurlencode('پیش-نویس'))
         ->toContain('hreflang="fa-IR"')
         ->toContain('hreflang="x-default"')
@@ -80,8 +80,8 @@ it('uses the matching language content and decodes image URLs for each locale', 
     $xml = simplexml_load_string($this->get('/sitemap-posts-1.xml')->getContent());
     $xml->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
     $xml->registerXPathNamespace('img', 'http://www.google.com/schemas/sitemap-image/1.1');
-    $fa = $xml->xpath('//s:url[contains(s:loc, "/fa/insights/farsi")]/img:image/img:loc');
-    $en = $xml->xpath('//s:url[contains(s:loc, "/en/insights/english")]/img:image/img:loc');
+    $fa = $xml->xpath('//s:url[contains(s:loc, "/insights/farsi")]/img:image/img:loc');
+    $en = $xml->xpath('//s:url[contains(s:loc, "/insights/english")]/img:image/img:loc');
 
     expect(array_map('strval', $fa))->toBe([url('/fa-image.webp').'?a=1&b=2'])
         ->and(array_map('strval', $en))->toBe(['https://cdn.example.com/en.webp']);
@@ -119,11 +119,11 @@ it('applies the category noindex setting to the page and sitemap', function (): 
     $category->setTranslations(['fa' => ['name' => 'سئو', 'slug' => 'seo']]);
     Post::factory()->published()->create(['post_category_id' => $category->id]);
 
-    expect($this->get('/sitemap-categories-1.xml')->getContent())->toContain('/fa/insights/category/seo');
+    expect($this->get('/sitemap-categories-1.xml')->getContent())->toContain('/insights/category/seo');
     Setting::updateOrCreate(['key' => 'seo_noindex_post_category'], ['group' => 'seo', 'value' => ['value' => true], 'is_translatable' => false]);
     SiteSettings::flush();
 
-    expect($this->get('/fa/insights/category/seo')->getContent())->toContain('content="noindex, follow" inertia="robots"')
+    expect($this->get('/insights/category/seo')->getContent())->toContain('content="noindex, follow" inertia="robots"')
         ->and($this->get('/sitemap.xml')->getContent())->not->toContain('sitemap-categories-1.xml');
 });
 
@@ -132,7 +132,7 @@ it('does not list categories containing only draft posts', function (): void {
     $category->setTranslations(['fa' => ['name' => 'پیش نویس', 'slug' => 'drafts']]);
     Post::factory()->create(['post_category_id' => $category->id]);
 
-    expect($this->get('/sitemap-categories-1.xml')->getContent())->not->toContain('/fa/insights/category/drafts');
+    expect($this->get('/sitemap-categories-1.xml')->getContent())->not->toContain('/insights/category/drafts');
 });
 
 it('includes parent categories with published posts in their descendants', function (): void {
@@ -143,14 +143,15 @@ it('includes parent categories with published posts in their descendants', funct
     Post::factory()->published()->create(['post_category_id' => $child->id]);
 
     expect($this->get('/sitemap-categories-1.xml')->getContent())
-        ->toContain('/fa/insights/category/parent')
-        ->toContain('/fa/insights/category/child');
+        ->toContain('/insights/category/parent')
+        ->toContain('/insights/category/child');
 });
 
-it('keeps a self canonical in the sitemap', function (): void {
+it('keeps a self canonical in the sitemap even when its stored URL has the old prefix', function (): void {
     sitemapPost('self', ['canonical_url' => url('/fa/insights/self')]);
 
-    expect($this->get('/sitemap-posts-1.xml')->getContent())->toContain('/fa/insights/self');
+    expect($this->get('/sitemap-posts-1.xml')->getContent())
+        ->toContain('/insights/self')->not->toContain('/fa/insights/self');
 });
 
 it('does not advertise a noindex translation as a sitemap alternate', function (): void {
@@ -160,8 +161,8 @@ it('does not advertise a noindex translation as a sitemap alternate', function (
     $post->saveSeo(['en' => ['robots_index' => false]]);
 
     $xml = $this->get('/sitemap-posts-1.xml')->getContent();
-    expect($xml)->toContain('/fa/insights/persian')
-        ->not->toContain('/en/insights/english')
+    expect($xml)->toContain('/insights/persian')
+        ->not->toContain('/insights/english')
         ->not->toContain('hreflang="en"');
 });
 
@@ -175,7 +176,7 @@ it('refreshes the cache when content changes', function (): void {
     $this->get('/sitemap-posts-1.xml');
     sitemapPost('تازه');
 
-    expect($this->get('/sitemap-posts-1.xml')->getContent())->toContain('/fa/insights/'.rawurlencode('تازه'));
+    expect($this->get('/sitemap-posts-1.xml')->getContent())->toContain('/insights/'.rawurlencode('تازه'));
 });
 
 it('updates lastmod when translated content or seo changes', function (): void {
@@ -236,7 +237,7 @@ it('invalidates settings repopulated by another request before commit', function
 it('paginates at 1000 URLs and 404s pages past the end', function (): void {
     expect(SitemapBuilder::PER_PAGE)->toBe(1000);
     $this->get('/sitemap-posts-2.xml')->assertNotFound();
-    $this->get('/sitemap-nope-1.xml')->assertStatus(302); // not a sitemap route: bare-path locale redirect
+    $this->get('/sitemap-nope-1.xml')->assertNotFound();
 });
 
 it('empties the sitemap index when the whole site is noindex', function (): void {
@@ -251,7 +252,7 @@ it('outputs absolute og:image URLs', function (): void {
     config(['inertia.ssr.enabled' => false]);
     sitemapPost('تصویر');
 
-    expect($this->get('/fa/insights/تصویر')->getContent())
+    expect($this->get('/insights/تصویر')->getContent())
         ->toContain('<meta property="og:image" content="'.url('/storage/posts/c.webp').'"');
 });
 

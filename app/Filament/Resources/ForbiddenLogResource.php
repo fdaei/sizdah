@@ -12,11 +12,11 @@ final class ForbiddenLogResource extends NotFoundLogResource
 {
     protected static ?string $model = ForbiddenLog::class;
 
-    protected static ?string $navigationLabel = 'گزارش ۴۰۳ (403 monitor)';
+    protected static ?string $navigationLabel = '403 monitor';
 
-    protected static ?string $modelLabel = 'خطای ۴۰۳';
+    protected static ?string $modelLabel = '403 error';
 
-    protected static ?string $pluralModelLabel = 'گزارش ۴۰۳ (403 monitor)';
+    protected static ?string $pluralModelLabel = '403 monitor';
 
     protected static ?int $navigationSort = 4;
 

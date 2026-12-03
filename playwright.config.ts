@@ -32,7 +32,7 @@ export default defineConfig({
    */
   webServer: {
     command: 'PHP_CLI_SERVER_WORKERS=8 php artisan serve --port=8000',
-    url: 'http://localhost:8000/fa',
+    url: 'http://localhost:8000/',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

@@ -25,7 +25,7 @@ it('delivers all editable services-page content to the frontend', function (): v
     $cta->setTranslations(['fa' => [
         'title' => 'دعوت به اقدام ویرایش‌شده',
         'primary_cta_label' => 'شروع تازه',
-        'primary_cta_url' => '/fa/contact',
+        'primary_cta_url' => '/contact',
         'image_alt' => 'تصویر اختصاصی دعوت به اقدام',
     ]]);
     $cta->update(['image_path' => 'sections/custom-services-cta.jpg']);
@@ -37,7 +37,7 @@ it('delivers all editable services-page content to the frontend', function (): v
         'features' => ['ویژگی ویرایش‌شده'],
     ]]);
 
-    $this->get('/fa/services')
+    $this->get('/services')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $response) => $response
             ->component('Services')
@@ -49,7 +49,7 @@ it('delivers all editable services-page content to the frontend', function (): v
             ->where('services.0.features', ['ویژگی ویرایش‌شده'])
             ->where('sections.final_cta.title', 'دعوت به اقدام ویرایش‌شده')
             ->where('sections.final_cta.primaryCta.label', 'شروع تازه')
-            ->where('sections.final_cta.primaryCta.url', '/fa/contact')
+            ->where('sections.final_cta.primaryCta.url', '/contact')
             ->where('sections.final_cta.image.src', '/storage/sections/custom-services-cta.jpg')
             ->where('sections.final_cta.image.alt', 'تصویر اختصاصی دعوت به اقدام'));
 });

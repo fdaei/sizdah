@@ -167,12 +167,12 @@ final class SectionsRelationManager extends RelationManager
                     ->maxLength(300),
 
                 TextInput::make("translations.{$locale}.focus_keyword")
-                    ->label('عبارت کلیدی بخش')
+                    ->label('Section keyphrase')
                     ->maxLength(160)
                     ->live(onBlur: true),
 
                 Placeholder::make("section_seo_{$locale}")
-                    ->label('بررسی سئوی بخش')
+                    ->label('Section SEO analysis')
                     ->content(function (Get $get) use ($locale): string {
                         $analysis = SectionSeoAnalyzer::analyze(
                             $get("translations.{$locale}") ?? [],
@@ -182,7 +182,7 @@ final class SectionsRelationManager extends RelationManager
                             $this->getOwnerRecord()->seoFor($locale)?->focus_keyword,
                         );
 
-                        return $analysis['score'].' از ۱۰۰ · '.implode(' ', array_column(array_slice($analysis['checks'], 0, 3), 'text'));
+                        return $analysis['score'].' / 100 · '.implode(' ', array_column(array_slice($analysis['checks'], 0, 3), 'text'));
                     }),
             ]),
 

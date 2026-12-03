@@ -46,12 +46,12 @@ final class SlugRedirector
 
     /** Content types exposed to editors for automatic redirects. */
     public const CONTENT_TYPES = [
-        'post' => ['مقاله', PostTranslation::class],
-        'project' => ['پروژه', ProjectTranslation::class],
-        'service' => ['خدمت', ServiceTranslation::class],
-        'post_category' => ['دسته‌بندی مقالات', PostCategoryTranslation::class],
-        'post_tag' => ['برچسب مقالات', PostTagTranslation::class],
-        'industry' => ['دسته‌بندی پروژه‌ها', IndustryTranslation::class],
+        'post' => ['Article', PostTranslation::class],
+        'project' => ['Project', ProjectTranslation::class],
+        'service' => ['Service', ServiceTranslation::class],
+        'post_category' => ['Article category', PostCategoryTranslation::class],
+        'post_tag' => ['Article tag', PostTagTranslation::class],
+        'industry' => ['Project category', IndustryTranslation::class],
     ];
 
     public static function enabledForItem(string $type, int $id): bool
@@ -89,7 +89,8 @@ final class SlugRedirector
     public static function handle(Model $translation): void
     {
         $config = self::ROUTES[$translation::class] ?? null;
-        if ($config === null || ! $translation->isDirty('slug') || ! self::enabled()
+        if ($config === null || $translation->getAttribute('locale') !== config('locales.default')
+            || ! $translation->isDirty('slug') || ! self::enabled()
             || ! self::enabledForItem((string) self::typeFor($translation::class), (int) $translation->getAttribute($config[0]))) {
             return;
         }
@@ -108,15 +109,14 @@ final class SlugRedirector
             return;
         }
 
-        $locale = (string) $translation->getAttribute('locale');
-        $from = Redirect::normalize(route($route, ['locale' => $locale, $param => $old], false));
-        $to = Redirect::normalize(route($route, ['locale' => $locale, $param => $new], false));
+        $from = Redirect::normalize(route($route, [$param => $old], false));
+        $to = Redirect::normalize(route($route, [$param => $new], false));
 
         // The new URL must stay reachable: drop any rule that would capture it.
-        Redirect::query()->where('match_type', 'exact')->where('source_path', $to)->delete();
+        Redirect::query()->where('match_type', 'exact')->whereIn('source_path', [$to, 'fa/'.$to])->delete();
 
         // Collapse chains: anything that pointed at the old URL now points at the new one.
-        Redirect::query()->where('destination_path', $from)->update(['destination_path' => $to]);
+        Redirect::query()->whereIn('destination_path', [$from, 'fa/'.$from])->update(['destination_path' => $to]);
 
         Redirect::query()->updateOrCreate(
             ['source_path' => $from],
@@ -126,7 +126,7 @@ final class SlugRedirector
                 'status_code' => self::status(),
                 'is_active' => true,
                 'origin' => 'auto',
-                'notes' => 'ساخته‌شده خودکار پس از تغییر نامک (Auto: slug changed)',
+                'notes' => 'Automatically created after a slug change',
             ],
         );
 

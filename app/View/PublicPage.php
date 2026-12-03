@@ -23,7 +23,7 @@ final class PublicPage implements Responsable
     {
         $manifest = public_path('build/manifest.json');
 
-        return 'blade-v1-'.(is_file($manifest) ? md5_file($manifest) : 'dev');
+        return 'blade-v2-'.(is_file($manifest) ? md5_file($manifest) : 'dev');
     }
 
     public function toResponse($request): Response

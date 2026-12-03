@@ -47,14 +47,12 @@ final class TranslatableForm
             ->columnSpanFull()
             ->tabs(
                 collect($locales)
-                    ->map(fn (array $config, string $locale): Tabs\Tab => Tabs\Tab::make($config['native'])
+                    ->map(fn (array $config, string $locale): Tabs\Tab => Tabs\Tab::make($config['name'])
                         ->badge($locale === config('locales.fallback') ? 'default' : null)
                         ->schema($fields($locale))
-                        // RTL locales get RTL inputs so editors see the real
-                        // reading order while typing.
+                        // Keep localized inputs in their reading direction.
                         ->extraAttributes([
-                            'dir' => $config['direction'],
-                            'lang' => $config['html_lang'],
+                            'data-content-direction' => $config['direction'],
                         ]))
                     ->values()
                     ->all(),

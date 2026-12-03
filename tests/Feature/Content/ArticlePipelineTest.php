@@ -58,32 +58,32 @@ it('links keywords across ZWNJ, Arabic letters and case, respecting per-keyword 
     $fragment = new HtmlFragment('<p>بهینه سازی سایت مهم است. بهینه‌سازی سايت را جدی بگیرید. SEO Tips و seo tips</p>');
 
     $count = AutoLinker::apply($fragment, [
-        ['keyword' => 'بهینه‌سازی سایت', 'url' => '/fa/services/seo', 'max' => 2],
-        ['keyword' => 'seo tips', 'url' => '/fa/insights/tips', 'max' => 1],
+        ['keyword' => 'بهینه‌سازی سایت', 'url' => '/services/seo', 'max' => 2],
+        ['keyword' => 'seo tips', 'url' => '/insights/tips', 'max' => 1],
     ], null, 10);
 
     $html = $fragment->html();
 
     expect($count)->toBe(3)
-        ->and(substr_count($html, 'href="/fa/services/seo"'))->toBe(2)
-        ->and($html)->toContain('<a href="/fa/insights/tips" class="auto-link">SEO Tips</a>')
-        ->and(substr_count($html, '/fa/insights/tips'))->toBe(1);
+        ->and(substr_count($html, 'href="/services/seo"'))->toBe(2)
+        ->and($html)->toContain('<a href="/insights/tips" class="auto-link">SEO Tips</a>')
+        ->and(substr_count($html, '/insights/tips'))->toBe(1);
 });
 
 it('never links inside headings, existing links, code, or to the page itself', function (): void {
     $fragment = new HtmlFragment('<h2>سئو</h2><a href="/x">سئو</a><code>سئو</code><pre>سئو</pre><p>سئوکار و سئو</p>');
 
-    AutoLinker::apply($fragment, [['keyword' => 'سئو', 'url' => '/fa/seo', 'max' => 5]], null, 10);
+    AutoLinker::apply($fragment, [['keyword' => 'سئو', 'url' => '/seo', 'max' => 5]], null, 10);
     $html = $fragment->html();
 
     expect($html)->toContain('<h2>سئو</h2>')
         ->toContain('<a href="/x">سئو</a>')
         ->toContain('<code>سئو</code>')
         // Whole-word only: "سئوکار" is not linked, the standalone word is.
-        ->toContain('<p>سئوکار و <a href="/fa/seo" class="auto-link">سئو</a></p>');
+        ->toContain('<p>سئوکار و <a href="/seo" class="auto-link">سئو</a></p>');
 
     $self = new HtmlFragment('<p>سئو</p>');
-    expect(AutoLinker::apply($self, [['keyword' => 'سئو', 'url' => 'https://site.test/fa/seo/', 'max' => 1]], '/fa/seo', 10))->toBe(0);
+    expect(AutoLinker::apply($self, [['keyword' => 'سئو', 'url' => 'https://site.test/seo/', 'max' => 1]], '/seo', 10))->toBe(0);
 });
 
 it('caps the total number of automatic links per article', function (): void {
@@ -122,11 +122,11 @@ it('ships TOC and auto links on the article page without touching stored content
     $post->setTranslations(['fa' => ['title' => 'مقاله', 'slug' => 'pipeline-article', 'content' => $stored]]);
     InternalLink::create(['locale' => 'fa', 'keyword' => 'برندینگ', 'url' => '/fa/services/branding', 'max_per_page' => 1]);
 
-    $this->get('/fa/insights/pipeline-article')->assertOk()
+    $this->get('/insights/pipeline-article')->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('post.toc.0.id', 'اول')
             ->where('post.toc', fn ($toc) => count($toc) === 3)
-            ->where('post.content', fn (string $html) => str_contains($html, '<a href="/fa/services/branding" class="auto-link">برندینگ</a>')));
+            ->where('post.content', fn (string $html) => str_contains($html, '<a href="/services/branding" class="auto-link">برندینگ</a>')));
 
     expect($post->fresh()->getTranslation('content', 'fa'))->toBe($stored);
 });
@@ -134,9 +134,9 @@ it('ships TOC and auto links on the article page without touching stored content
 it('picks up a new link rule without a manual cache clear', function (): void {
     expect(ArticlePipeline::render('<p>طراحی سایت</p>', 'fa', null, null)['html'])->not->toContain('auto-link');
 
-    InternalLink::create(['locale' => 'fa', 'keyword' => 'طراحی سایت', 'url' => '/fa/web', 'max_per_page' => 1]);
+    InternalLink::create(['locale' => 'fa', 'keyword' => 'طراحی سایت', 'url' => '/web', 'max_per_page' => 1]);
 
-    expect(ArticlePipeline::render('<p>طراحی سایت</p>', 'fa', null, null)['html'])->toContain('href="/fa/web"');
+    expect(ArticlePipeline::render('<p>طراحی سایت</p>', 'fa', null, null)['html'])->toContain('href="/web"');
 });
 
 it('renders the new admin screens for an admin', function (): void {
@@ -153,7 +153,7 @@ it('renders the new admin screens for an admin', function (): void {
     }
 
     \Livewire\Livewire::test(\App\Filament\Resources\InternalLinkResource\Pages\CreateInternalLink::class)
-        ->fillForm(['keyword' => 'سئو', 'url' => '/fa/seo', 'locale' => 'fa', 'max_per_page' => 1, 'is_active' => true])
+        ->fillForm(['keyword' => 'سئو', 'url' => '/seo', 'locale' => 'fa', 'max_per_page' => 1, 'is_active' => true])
         ->call('create')
         ->assertHasNoFormErrors();
 

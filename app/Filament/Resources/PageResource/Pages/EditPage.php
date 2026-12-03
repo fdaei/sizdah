@@ -22,7 +22,7 @@ final class EditPage extends EditRecord
         return [
             PreviewAction::make(),
             Actions\Action::make('pageBackgrounds')
-                ->label(app()->getLocale() === 'fa' ? 'پس‌زمینه موبایل، تبلت و دسکتاپ' : 'Mobile, tablet and desktop backgrounds')
+                ->label('Mobile, tablet and desktop backgrounds')
                 ->icon('heroicon-o-photo')
                 ->url(fn (): string => ManageSettings::getUrl(['settings-tab' => '-page-backgrounds-tab']))
                 ->visible(fn (): bool => ManageSettings::canAccess() && in_array($this->record->key, ['home', 'work', 'services', 'insights', 'about'], true)),

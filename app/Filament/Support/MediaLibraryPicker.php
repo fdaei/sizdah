@@ -30,14 +30,14 @@ final class MediaLibraryPicker
     public static function action(): Action
     {
         return Action::make('fromMediaLibrary')
-            ->label('انتخاب از کتابخانه (Media library)')
+            ->label('Media library')
             ->icon('heroicon-o-photo')
             ->visible(fn (FileUpload $component): bool => self::appliesTo($component))
-            ->modalHeading('کتابخانه رسانه (Media library)')
-            ->modalSubmitActionLabel('استفاده از این تصویر')
+            ->modalHeading('Media library')
+            ->modalSubmitActionLabel('Use this image')
             ->form([
                 Select::make('media')
-                    ->label('تصویر')
+                    ->label('Image')
                     ->required()
                     ->searchable()
                     ->allowHtml()

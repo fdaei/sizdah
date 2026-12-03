@@ -187,7 +187,7 @@ try {
         if (!@rename($archive, $runDir.'/release.zip')) echo '<p>فایل ZIP آپلودشده را از public_html حذف کنید.</p>';
     }
     if (@unlink(__FILE__)) echo '<p>فایل نصب حذف شد.</p>'; else echo '<p>این فایل نصب را از public_html حذف کنید.</p>';
-    echo '<p><a href="/fa">مشاهدهٔ سایت</a> — <a href="/admin">ورود به پنل</a></p>';
+    echo '<p><a href="/">مشاهدهٔ سایت</a> — <a href="/admin">ورود به پنل</a></p>';
 } catch (Throwable $error) {
     http_response_code(500);
     $restored = !$written || ($backupPath && restoreFiles($written, $backupPath, $modes));

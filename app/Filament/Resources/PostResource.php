@@ -52,7 +52,7 @@ final class PostResource extends Resource
     {
         return $form->schema([
             Tabs::make('editor')->columnSpanFull()->tabs([
-            Tabs\Tab::make('محتوا (Content)')->schema([
+            Tabs\Tab::make('Content')->schema([
             TranslatableForm::tabs(fn (string $locale): array => [
                 TextInput::make("translations.{$locale}.title")
                     ->label('Title')
@@ -80,13 +80,13 @@ final class PostResource extends Resource
                     ->helperText('Insert [[lead_magnet]] on its own line wherever the Content Direction Checklist should appear.'),
 
                 TextInput::make("translations.{$locale}.cover_alt")
-                    ->label('متن جایگزین تصویر کاور (Cover alt text)')
+                    ->label('Cover alt text')
                     ->maxLength(300)
-                    ->helperText('توضیح تصویر برای صفحه‌خوان‌ها و Google Images. اگر خالی بماند، alt همان فایل در کتابخانه رسانه استفاده می‌شود.'),
+                    ->helperText('Describe the image for screen readers and Google Images. Leave blank to use the file’s alt text from the media library.'),
             ]),
 
             ]),
-            Tabs\Tab::make('جزئیات و تصاویر (Details & media)')->schema([
+            Tabs\Tab::make('Details & media')->schema([
             Grid::make(3)->schema([
                 Section::make('Details')
                     ->columnSpan(2)
@@ -128,11 +128,11 @@ final class PostResource extends Resource
                             ->helperText('Displays this article as the large card at the top of the Insights page.'),
 
                         Select::make('toc_enabled')
-                            ->label('فهرست مطالب (Table of contents)')
+                            ->label('Table of contents')
                             ->native(false)
-                            ->placeholder('طبق تنظیمات سراسری')
-                            ->options([1 => 'نمایش داده شود', 0 => 'نمایش داده نشود'])
-                            ->helperText('خالی = طبق «محتوا ← فهرست مطالب و لینک‌سازی».'),
+                            ->placeholder('Use site settings')
+                            ->options([1 => 'Show', 0 => 'Hide'])
+                            ->helperText('Use Content → Table of contents and linking to manage the site-wide default.'),
                     ]),
 
                 Grid::make(1)->columnSpan(1)->schema([
@@ -189,7 +189,7 @@ final class PostResource extends Resource
             ]),
 
             ]),
-            Tabs\Tab::make('سئو (SEO)')->schema([
+            Tabs\Tab::make('SEO')->schema([
             SeoSection::make(self::seoContext()),
             ]),
             ]),

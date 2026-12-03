@@ -169,7 +169,7 @@ app/
   Support/               SiteSettings, NavigationBuilder, LocaleAlternates
   Traits/                HasTranslations, Publishable
 
-config/locales.php        Single source of truth for en/fa/ar
+config/locales.php        Public Persian locale settings
 
 database/
   migrations/             20 migrations, chronological
@@ -196,7 +196,7 @@ resources/
   views/                  app.blade.php (Inertia root), sitemap/*, filament/pages/*
 
 routes/
-  web.php                 Locale-prefixed routes + bare-path redirect
+  web.php                 Public routes and redirects for old /fa URLs
   console.php             Scheduled commands
 
 tests/

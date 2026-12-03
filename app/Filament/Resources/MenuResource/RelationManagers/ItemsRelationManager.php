@@ -56,7 +56,7 @@ final class ItemsRelationManager extends RelationManager
                         ->helperText('Preferred — automatically carries the active locale.'),
 
                     Select::make('route_params.service_id')
-                        ->label('خدمت')
+                        ->label('Service')
                         ->options(fn (): array => Service::query()->withTranslations()->orderBy('sort_order')->get()
                             ->mapWithKeys(fn (Service $service): array => [$service->id => $service->getTranslation('title')])
                             ->all())
@@ -88,11 +88,11 @@ final class ItemsRelationManager extends RelationManager
                         ->helperText('Nest under any item to build categories and sub-categories (unlimited depth).'),
 
                     Select::make('children_source')
-                        ->label('ساخت خودکار زیرمنو از (Generate submenu from)')
+                        ->label('Generate submenu from')
                         ->options(MenuItem::CHILDREN_SOURCES)
-                        ->placeholder('هیچ — فقط آیتم‌های زیرمجموعه')
+                        ->placeholder('None (use manually added child items)')
                         ->native(false)
-                        ->helperText('مثلاً روی «مقالات»: همهٔ دسته‌ها و زیردسته‌ها خودکار در زیرمنو می‌آیند و با هر تغییر به‌روز می‌شوند.'),
+                        ->helperText('For example, add article categories to the Articles submenu to keep its categories and subcategories up to date automatically.'),
                 ]),
 
             Section::make()
@@ -290,7 +290,7 @@ final class ItemsRelationManager extends RelationManager
             'home' => 'Home',
             'work.index' => 'Work',
             'services' => 'Services',
-            'services.show' => 'صفحهٔ یک خدمت',
+            'services.show' => 'Individual service page',
             'about' => 'About',
             'insights.index' => 'Insights',
             'contact' => 'Contact',

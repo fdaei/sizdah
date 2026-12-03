@@ -7,99 +7,95 @@
     $dot = fn ($c) => "display:inline-block; width:10px; height:10px; border-radius:50%; background:$c; margin-inline-end:6px";
 @endphp
 <x-filament-panels::page>
-<div dir="rtl" style="max-width:900px; font-size:14px">
+<div style="max-width:900px; font-size:14px">
 
     <div style="{{ $card }}; background:rgba(37,99,235,.06)">
-        <p style="{{ $p }}"><b>اگر با Yoast یا Rank Math در وردپرس کار کرده‌اید، همه‌چیز آشناست.</b>
-            پایین فرم ویرایش مقاله، صفحه، خدمت، پروژه، دسته‌بندی مقاله، برچسب و دسته‌بندی پروژه، باکس
-            <b>«سئو (Yoast SEO)»</b> قرار دارد. اعضای تیم در صفحه «درباره ما» نمایش داده می‌شوند و صفحه سئوی مستقلی ندارند.</p>
-        <p style="{{ $p }}">تحلیل‌ها زنده‌اند: هر چیزی تایپ کنید، چند لحظه بعد امتیاز و پیشنهادها به‌روز می‌شوند. امتیاز نهایی بعد از <b>ذخیره (Save)</b> در لیست هم نمایش داده می‌شود.</p>
+        <p style="{{ $p }}">Open the <b>Yoast SEO</b> section when editing a page, article, service, project, category, or tag. Team members appear on the About page, which carries their structured data.</p>
+        <p style="{{ $p }}">Scores and suggestions update while you edit. Save the record to update the scores in the list.</p>
     </div>
 
     <div style="{{ $card }}">
-        <h2 style="{{ $h }}">رنگ‌ها چه معنی دارند؟</h2>
-        <p style="{{ $p }}"><span style="{{ $dot('#16a34a') }}"></span><b>سبز (۷۰ به بالا)</b> — بیشتر بررسی‌ها نتیجه خوبی دارند.</p>
-        <p style="{{ $p }}"><span style="{{ $dot('#ea580c') }}"></span><b>نارنجی (۴۰ تا ۶۹)</b> — قابل قبول، ولی بهتر می‌شود.</p>
-        <p style="{{ $p }}"><span style="{{ $dot('#dc2626') }}"></span><b>قرمز (زیر ۴۰)</b> — مشکل دارد؛ موارد «مشکلات (Problems)» را اول درست کنید.</p>
-        <p style="{{ $p }}">این امتیازها راهنمای ویرایش هستند و رتبه یا ایندکس را تضمین نمی‌کنند. متن را برای خواننده بنویسید، نه صرفاً برای امتیاز.</p>
+        <h2 style="{{ $h }}">Score colors</h2>
+        <p style="{{ $p }}"><span style="{{ $dot('#16a34a') }}"></span><b>Green (70 and above)</b> · Most checks passed.</p>
+        <p style="{{ $p }}"><span style="{{ $dot('#ea580c') }}"></span><b>Orange (40–69)</b> · Review the suggestions.</p>
+        <p style="{{ $p }}"><span style="{{ $dot('#dc2626') }}"></span><b>Red (below 40)</b> · Start with the items under Problems.</p>
+        <p style="{{ $p }}">Use scores to guide edits that help readers.</p>
     </div>
 
     <div style="{{ $card }}">
-        <h2 style="{{ $h }}">۱. تب «سئو (SEO)» — همان Snippet editor</h2>
-        <p style="{{ $p }}"><b>پیش‌نمایش گوگل (Google preview):</b> نمایی تقریبی از نتیجه جستجو است؛ نمایش واقعی را موتور جستجو تعیین می‌کند. دکمه‌ی دسکتاپ/موبایل را بزنید. دو نوار زیرش طول تقریبی عنوان و توضیحات را نشان می‌دهند.</p>
-        <p style="{{ $p }}"><b>عنوان سئو (SEO title):</b> خالی بماند = قالب پیش‌فرض <span dir="ltr" style="{{ $tag }}">%title% %sep% %sitename%</span> یعنی «عنوان محتوا — سیزده». متغیرها مثل Yoast کار می‌کنند:
-            <span dir="ltr" style="{{ $tag }}">%title%</span> عنوان محتوا،
-            <span dir="ltr" style="{{ $tag }}">%sep%</span> جداکننده،
-            <span dir="ltr" style="{{ $tag }}">%sitename%</span> نام سایت،
-            <span dir="ltr" style="{{ $tag }}">%tagline%</span> شعار،
-            <span dir="ltr" style="{{ $tag }}">%page%</span> شماره صفحه.</p>
-        <p style="{{ $p }}"><b>نامک (Slug):</b> بخش آخر آدرس. حروف فارسی مجاز است؛ فاصله‌ها به خط‌تیره تبدیل می‌شوند و تکراری بودن بررسی می‌شود. تغییر نامک محتوای منتشرشده با تنظیم پیش‌فرض یک ریدایرکت از آدرس قبلی می‌سازد؛ بهتر است آدرس‌ها را بدون نیاز تغییر ندهید.</p>
-        <p style="{{ $p }}"><b>توضیحات متا (Meta description):</b> توضیح کوتاه و مرتبط بنویسید. اگر خالی باشد، تنظیم قدیمی، خلاصه محتوا یا توضیح پیش‌فرض سایت به‌ترتیب استفاده می‌شود.</p>
-        <p style="{{ $p }}"><b>کلمه کلیدی کانونی (Focus keyphrase):</b> عبارت اصلی که می‌خواهید با آن دیده شوید. بدون آن، بررسی‌های مربوط به حضور عبارت انجام نمی‌شوند؛ سایر بررسی‌ها و امتیاز همچنان محاسبه می‌شوند. به هم‌پوشانی محتوای صفحات برای یک عبارت توجه کنید.</p>
-        <p style="{{ $p }}"><b>کلمات کلیدی مرتبط (Related keyphrases):</b> مترادف‌ها و عبارات فرعی؛ هر کدام را تایپ و Enter بزنید. (در Yoast این امکان نسخه‌ی پولی است.)</p>
-        <p style="{{ $p }}"><b>محتوای ستون (Cornerstone content):</b> برای مهم‌ترین و جامع‌ترین مقالات سایت روشن کنید؛ حداقل طول متن از ۳۰۰ به ۹۰۰ کلمه می‌رسد.</p>
+        <h2 style="{{ $h }}">SEO tab</h2>
+        <p style="{{ $p }}"><b>Google preview</b> shows how a result might look on desktop and mobile. The bars estimate the displayed width of the title and description.</p>
+        <p style="{{ $p }}"><b>SEO title</b> uses <span style="{{ $tag }}">%title% %sep% %sitename%</span> by default. Available variables include
+            <span style="{{ $tag }}">%title%</span> content title,
+            <span style="{{ $tag }}">%sep%</span> separator,
+            <span style="{{ $tag }}">%sitename%</span> site name,
+            <span style="{{ $tag }}">%tagline%</span> tagline, and
+            <span style="{{ $tag }}">%page%</span> page number.</p>
+        <p style="{{ $p }}"><b>Slug</b> is the final part of the URL. It accepts Persian letters, converts spaces to hyphens, and checks for duplicates. With automatic redirects enabled, changing a published slug redirects the old URL.</p>
+        <p style="{{ $p }}"><b>Meta description</b> summarizes the content. Leave it blank to use the previous SEO description, the content summary, or the site default in that order.</p>
+        <p style="{{ $p }}"><b>Focus keyphrase</b> is the main phrase the page targets. Add it to enable phrase-specific checks and avoid using the same phrase on multiple pages with overlapping content.</p>
+        <p style="{{ $p }}"><b>Related keyphrases</b> include synonyms and secondary phrases. Type each phrase and press Enter.</p>
+        <p style="{{ $p }}"><b>Cornerstone content</b> marks the site's most comprehensive resources and raises the recommended word count from 300 to 900.</p>
     </div>
 
     <div style="{{ $card }}">
-        <h2 style="{{ $h }}">بررسی‌های تحلیل سئو (SEO analysis)</h2>
-        <p style="{{ $p }}">همان چک‌های Yoast: کلمه کلیدی در عنوان (بهتر: ابتدای عنوان)، در پاراگراف اول، در توضیحات متا، در نامک، در زیرعنوان‌ها (H2/H3)، چگالی ۰٫۵٪ تا ۳٪، تکراری نبودن، طول متن، لینک داخلی، لینک خروجی، alt تصاویر، طول عنوان و طول توضیحات.</p>
-        <p style="{{ $p }}"><b>فارسی را درست می‌فهمد:</b> «ي/ك» عربی با «ی/ک» فارسی یکی حساب می‌شود، اعراب نادیده گرفته می‌شود و نیم‌فاصله با فاصله یکی است؛ پس «بازاریابی‌دیجیتال» و «بازاریابی دیجیتال» یک کلمه کلیدی‌اند.</p>
+        <h2 style="{{ $h }}">SEO analysis</h2>
+        <p style="{{ $p }}">Checks cover the keyphrase in the title, opening paragraph, description, slug, subheadings, and image alt text. They also assess keyphrase density (0.5%–3%), reuse, content length, links, alt text, and title and description length.</p>
+        <p style="{{ $p }}">For Persian content, the analyzer treats Arabic and Persian variants of Yeh and Kaf as equivalent, ignores diacritics, and handles half-spaces.</p>
     </div>
 
     <div style="{{ $card }}">
-        <h2 style="{{ $h }}">۲. تب «خوانایی (Readability)»</h2>
-        <p style="{{ $p }}">طول جمله‌ها (حداکثر ۲۵٪ بیش از ۲۰ کلمه)، طول پاراگراف (حداکثر ۱۵۰ کلمه)، توزیع زیرعنوان (هر ۳۰۰ کلمه یک زیرعنوان)، کلمات ربط فارسی (مثل «بنابراین، همچنین، اما، در نتیجه» — حداقل ۳۰٪ جمله‌ها) و شروع تکراری جمله‌ها.</p>
-        <p style="{{ $p }}">چک «جمله‌ی مجهول (Passive voice)» Yoast عمداً حذف شده؛ تشخیص آن در فارسی قابل اعتماد نیست.</p>
+        <h2 style="{{ $h }}">Readability tab</h2>
+        <p style="{{ $p }}">Aim for no more than 25% of sentences over 20 words, paragraphs of up to 150 words, and a subheading about every 300 words. The analyzer also checks Persian transition words and repeated sentence openings.</p>
     </div>
 
     <div style="{{ $card }}">
-        <h2 style="{{ $h }}">۳. تب «شبکه‌های اجتماعی (Social)»</h2>
-        <p style="{{ $p }}">ظاهر لینک در فیسبوک، لینکدین، تلگرام، واتساپ (Open Graph) و ایکس. همه اختیاری‌اند: خالی = عنوان و توضیحات سئو. اگر عنوان ایکس خالی باشد، عنوان فیسبوک استفاده می‌شود. تصویر پیشنهادی ۱۲۰۰×۶۳۰ پیکسل؛ خالی = تصویر شاخص یا تصویر پیش‌فرض سایت.</p>
+        <h2 style="{{ $h }}">Social tab</h2>
+        <p style="{{ $p }}">Preview links on Facebook, LinkedIn, Telegram, WhatsApp, and X. Social titles and descriptions fall back to the SEO fields. The X title uses the Facebook title when available. Use a 1200 × 630 image or leave it blank to use the featured image or site default.</p>
     </div>
 
     <div style="{{ $card }}">
-        <h2 style="{{ $h }}">۴. تب «اسکیما (Schema)»</h2>
-        <p style="{{ $p }}">داده‌ی ساختاریافته برای ریچ‌اسنیپت گوگل. پیش‌فرض‌ها خودکار درست‌اند (مقاله = BlogPosting، درباره ما = AboutPage، تماس = ContactPage، خدمت = Service، پروژه = CreativeWork)؛ فقط اگر دلیل دارید عوض کنید.</p>
-        <p style="{{ $p }}"><b>اسکیمای سفارشی (Custom JSON-LD):</b> برای حرفه‌ای‌ها. فقط JSON بنویسید، بدون تگ <span dir="ltr" style="{{ $tag }}">&lt;script&gt;</span>. JSON نامعتبر هنگام ذخیره خطا می‌دهد و هرگز صفحه را خراب نمی‌کند. بعد از انتشار با <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener" style="text-decoration:underline">Rich Results Test</a> بررسی کنید.</p>
+        <h2 style="{{ $h }}">Schema tab</h2>
+        <p style="{{ $p }}">Structured data uses the appropriate type by default, such as BlogPosting for articles, Service for services, and CreativeWork for projects.</p>
+        <p style="{{ $p }}"><b>Custom JSON-LD</b> accepts JSON without a <span style="{{ $tag }}">&lt;script&gt;</span> tag. Invalid JSON triggers a validation error. Check the published page with the <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener" style="text-decoration:underline">Rich Results Test</a>.</p>
     </div>
 
     <div style="{{ $card }}">
-        <h2 style="{{ $h }}">۵. تب «پیشرفته (Advanced)» — با احتیاط</h2>
-        <p style="{{ $p }}"><b>نمایش در نتایج جستجو (index / noindex):</b> «خیر» یعنی گوگل این صفحه را ایندکس نکند. برای صفحات تشکر، صفحات کم‌ارزش و تکراری. <b>اشتباه در این گزینه صفحه را از گوگل حذف می‌کند.</b></p>
-        <p style="{{ $p }}"><b>دنبال کردن لینک‌ها (follow / nofollow):</b> تقریباً همیشه پیش‌فرض بماند.</p>
-        <p style="{{ $p }}"><b>روبات پیشرفته:</b> noarchive، nosnippet، noimageindex و max-snippet / max-image-preview / max-video-preview — همان گزینه‌های Rank Math.</p>
-        <p style="{{ $p }}"><b>آدرس کنونیکال (Canonical URL):</b> خالی = خود صفحه (درست برای ۹۹٪ موارد). فقط وقتی محتوا تکراریِ صفحه‌ی دیگری است، آدرس کامل آن صفحه را بگذارید. پارامترهای <span dir="ltr" style="{{ $tag }}">utm_*</span> خودکار از کنونیکال حذف می‌شوند.</p>
-        <p style="{{ $p }}"><b>عنوان بردکرامب (Breadcrumbs title):</b> عنوان کوتاه‌تر برای مسیر راهنما در گوگل.</p>
-        <p style="{{ $p }}"><b>نقشه سایت (Sitemap):</b> حذف از نقشه سایت، اولویت و تناوب تغییر. خالی = خودکار.</p>
+        <h2 style="{{ $h }}">Advanced tab</h2>
+        <p style="{{ $p }}"><b>Search visibility</b> can exclude a page from search results. Use noindex for pages such as confirmation pages that should stay out of search.</p>
+        <p style="{{ $p }}"><b>Follow links</b> controls whether crawlers should follow links on this page. The default is follow.</p>
+        <p style="{{ $p }}"><b>Advanced robots settings</b> control archiving, snippets, image indexing, and preview limits.</p>
+        <p style="{{ $p }}"><b>Canonical URL</b> defaults to the current page. For duplicate content, enter the full URL of the preferred page. Tracking parameters such as <span style="{{ $tag }}">utm_*</span> are removed automatically.</p>
+        <p style="{{ $p }}"><b>Breadcrumbs title</b> sets a shorter label for the breadcrumb trail.</p>
+        <p style="{{ $p }}"><b>Sitemap</b> lets you exclude this page or specify its priority and change frequency. Leave values blank for automatic settings.</p>
     </div>
 
     <div style="{{ $card }}">
-        <h2 style="{{ $h }}">لیست‌ها: پیدا کردن محتوای ضعیف</h2>
-        <p style="{{ $p }}">در لیست مقالات، صفحات و… دو ستون <b>سئو</b> و <b>خوانایی</b> هست (اگر دیده نمی‌شوند، از آیکون ستون‌ها بالای جدول روشنشان کنید). با فیلتر امتیاز، محتوای ضعیف یا تحلیل‌نشده را پیدا کنید؛ فیلتر «تحلیل‌نشده» به‌تنهایی وجود یا نبود کلمه کلیدی را تعیین نمی‌کند.</p>
+        <h2 style="{{ $h }}">Find content to review</h2>
+        <p style="{{ $p }}">Use the SEO and Readability columns in content lists. If the columns are hidden, enable them with the column picker. Use the score filters to find items that need work or have yet to be analyzed.</p>
     </div>
 
     <div style="{{ $card }}">
-        <h2 style="{{ $h }}">تفاوت‌ها با وردپرس</h2>
-        <p style="{{ $p }}">• سایت فعلاً فقط فارسی است؛ اگر زبان دیگری فعال شود، داخل باکس سئو برای هر زبان یک زبانه‌ی جدا ظاهر می‌شود.</p>
-        <p style="{{ $p }}">• دسته‌بندی‌ها و برچسب‌های مقاله و دسته‌بندی‌های پروژه آرشیو عمومی دارند و تنظیمات سئوی خودشان روی همان آرشیو اعمال می‌شود. اطلاعات اعضای فعال تیم در اسکیمای صفحه «درباره ما» استفاده می‌شود.</p>
-        <p style="{{ $p }}">• خدمت هم صفحه عمومی دارد. نامک آن در باکس سئو ویرایش می‌شود و برای لنگر بخش خدمات نیز استفاده می‌شود.</p>
-        <p style="{{ $p }}">• تنظیمات کلی در منوی <b>سئو ← تنظیمات سئو</b> است: قالب عنوان، تصویر پیش‌فرض، اطلاعات سازمان یا شخص، کدهای تأیید، تنظیمات ایندکس، بردکرامب، robots.txt و کدهای سفارشی.</p>
-        <p style="{{ $p }}">• <b>ریدایرکت‌ها (Redirections)</b> در منوی سئو قرار دارند: 301/302/303/307/308، 410 و 451، تطبیق دقیق یا Regex، شمارنده‌ی بازدید و درون‌ریزی/خروجی CSV. زنجیره‌ها کوتاه و حلقه‌ها بررسی می‌شوند.</p>
-        <p style="{{ $p }}">• تغییر نامک مقاله، پروژه یا خدمت منتشرشده و نیز دسته‌بندی‌ها و برچسب‌ها به‌طور پیش‌فرض ریدایرکت می‌سازد. فعال بودن و کد آن در تنظیمات سئو قابل تغییر است.</p>
-        <p style="{{ $p }}">• <b>گزارش ۴۰۴ (404 monitor)</b> آدرس‌های پیدانشده را با تعداد و ارجاع‌دهنده نشان می‌دهد؛ با دکمه‌ی «ساخت ریدایرکت» مستقیم اصلاحشان کنید. ردیف‌های بدون بازدید در ۹۰ روز خودکار پاک می‌شوند.</p>
-        <p style="{{ $p }}">• <b>نقشه سایت (XML Sitemap)</b> از منوی سئو کنترل می‌شود: <span dir="ltr" style="{{ $tag }}">/sitemap.xml</span> می‌تواند صفحات، خدمات، پروژه‌ها، مقالات، دسته‌بندی‌های آن‌ها و برچسب‌ها را فهرست کند. موارد پیش‌نویس، noindex، مستثناشده یا دارای canonical به نشانی دیگر حذف می‌شوند. نوع محتوا و تصاویر را در تنظیمات نقشه انتخاب و آدرس آن را در Search Console ثبت کنید.</p>
-        <p style="{{ $p }}">• <b>IndexNow:</b> در تنظیمات سئو فعال می‌شود و در محیط production تغییرات مقاله، پروژه و خدمت را پس از ذخیره موفق اطلاع می‌دهد. از صفحه نقشه سایت می‌توانید نشانی‌های موجود را نیز برای ارسال آماده کنید؛ موفقیت تحویل را در ابزار موتور جستجو بررسی کنید.</p>
-        <p style="{{ $p }}">• <b>اسکیمای خودکار:</b> سازمان/کسب‌وکار محلی، WebSite، نوع صفحه، بردکرامب، مقاله، خدمت، نمونه‌کار، FAQPage (پرسش‌های صفحه اصلی)، Person (اعضای تیم در درباره ما) و VideoObject (ویدیوهای یوتیوب/آپارات داخل مقاله). نظرات مشتریان فقط با روشن کردن گزینه‌اش در تنظیمات سئو.</p>
+        <h2 style="{{ $h }}">Site-wide SEO</h2>
+        <ul style="list-style:disc; padding-inline-start:1.5rem; line-height:1.9">
+            <li>Article categories and tags, project categories, and services each have a public page with their own SEO settings. Service slugs also identify the matching section anchors.</li>
+            <li><b>SEO settings</b> controls title templates, the default image, organization or person details, verification codes, index settings, breadcrumbs, robots.txt, and custom code.</li>
+            <li><b>Redirections</b> supports 301, 302, 303, 307, 308, 410, and 451, with exact or regex matching, hit counts, and CSV import and export. The panel detects loops and shortens chains.</li>
+            <li><b>404 monitor</b> shows missing URLs, hit counts, and referrers. Create redirects from the log when there is a relevant destination. Entries without hits in 90 days are removed.</li>
+            <li><b>Sitemap</b> controls which content types and images appear in <span style="{{ $tag }}">/sitemap.xml</span>. Drafts, excluded or noindex pages, and pages with a different canonical URL are omitted.</li>
+            <li><b>IndexNow</b> submits changed article, project, and service URLs after saving in production. Submit existing URLs from the sitemap page and check delivery with the search engine.</li>
+            <li><b>Automatic schema</b> covers site and business information, breadcrumbs, pages, articles, services, projects, home page FAQs, team members, and supported article videos. Enable testimonial schema in SEO settings if needed.</li>
+        </ul>
     </div>
 
     <div style="{{ $card }}; background:rgba(22,163,74,.06)">
-        <h2 style="{{ $h }}">چک‌لیست سریع قبل از انتشار</h2>
-        <p style="{{ $p }}">☐ کلمه کلیدی کانونی تعیین شد و تکراری نیست<br>
-            ☐ کلمه کلیدی در عنوان، پاراگراف اول، نامک و توضیحات متا آمده<br>
-            ☐ نوار عنوان و توضیحات در پیش‌نمایش گوگل سبز است<br>
-            ☐ حداقل یک لینک داخلی و همه‌ی تصاویر alt دارند<br>
-            ☐ امتیاز سئو و خوانایی سبز یا نارنجی است<br>
-            ☐ در تب پیشرفته چیزی بی‌دلیل روی noindex نیست</p>
+        <h2 style="{{ $h }}">Before publishing</h2>
+        <ul style="list-style:disc; padding-inline-start:1.5rem; line-height:1.9">
+            <li>Choose a distinct focus keyphrase and check its placement in the title, opening paragraph, slug, and description.</li>
+            <li>Review title and description widths in the Google preview.</li>
+            <li>Include a relevant internal link and add alt text to images.</li>
+            <li>Review the SEO and readability scores and confirm the intended search visibility.</li>
+        </ul>
     </div>
 </div>
 </x-filament-panels::page>

@@ -55,12 +55,10 @@ final class Preview
     }
 
     /** Public route for a page-builder key, without preview parameters. */
-    public static function pageUrl(?string $key, ?string $locale = null): ?string
+    public static function pageUrl(?string $key): ?string
     {
-        $locale ??= (string) config('locales.fallback');
-
         return $key !== null && isset(self::PAGE_ROUTES[$key])
-            ? route(self::PAGE_ROUTES[$key], ['locale' => $locale])
+            ? route(self::PAGE_ROUTES[$key])
             : null;
     }
 
@@ -136,9 +134,9 @@ final class Preview
                 ? $record->url($locale)
                 : null,
             $record instanceof Service => filled($record->anchor($locale))
-                ? route('services.show', ['locale' => $locale, 'service' => $record->anchor($locale)])
+                ? route('services.show', ['service' => $record->anchor($locale)])
                 : null,
-            $record instanceof Page => self::pageUrl($record->key, $locale),
+            $record instanceof Page => self::pageUrl($record->key),
             default => null,
         };
     }

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-// Sizdah is Persian-only. Keep /fa URLs and existing content tables intact.
+// Sizdah serves Persian content at the root of the site.
 return [
     'default' => 'fa',
     'fallback' => 'fa',
-    'admin' => ['fa'],
+    'admin' => ['en'],
     'supported' => [
         'fa' => [
             'name' => 'Persian',

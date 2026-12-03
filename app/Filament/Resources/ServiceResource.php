@@ -89,7 +89,7 @@ final class ServiceResource extends Resource
     {
         return $form->schema([
             Tabs::make('editor')->id(self::EDITOR_TABS_ID)->persistTabInQueryString()->columnSpanFull()->tabs([
-            Tabs\Tab::make('محتوا (Content)')->schema([
+            Tabs\Tab::make('Content')->schema([
             TranslatableForm::tabs(fn (string $locale): array => [
                 TextInput::make("translations.{$locale}.title")
                     ->label('Title')
@@ -125,7 +125,7 @@ final class ServiceResource extends Resource
             ]),
 
             ]),
-            Tabs\Tab::make('جزئیات و تصاویر (Details & media)')->schema([
+            Tabs\Tab::make('Details & media')->schema([
             Grid::make(3)->schema([
                 Section::make('Display')
                     ->columnSpan(2)
@@ -136,9 +136,9 @@ final class ServiceResource extends Resource
                             ->default(true),
 
                         Select::make('detail_layout')
-                            ->label('قالب صفحهٔ خدمت')
-                            ->placeholder('صفحهٔ سادهٔ خدمت')
-                            ->options([Service::WEB_DESIGN_LAYOUT => 'صفحهٔ چندبخشی طراحی وب'])
+                            ->label('Service page layout')
+                            ->placeholder('Standard service page')
+                            ->options([Service::WEB_DESIGN_LAYOUT => 'Multi-section web design page'])
                             ->native(false)
                             ->live()
                             ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
@@ -185,11 +185,11 @@ final class ServiceResource extends Resource
             ]),
 
             ]),
-            Tabs\Tab::make('بخش‌های صفحه')
+            Tabs\Tab::make('Page sections')
                 ->id(self::SECTIONS_TAB_ID)
                 ->visible(fn (Get $get): bool => $get('detail_layout') === Service::WEB_DESIGN_LAYOUT)
-                ->schema([TranslatableForm::tabs(WebDesignForm::fields(...), 'ترجمهٔ بخش‌های صفحه')]),
-            Tabs\Tab::make('سئو (SEO)')->schema([
+                ->schema([TranslatableForm::tabs(WebDesignForm::fields(...), 'Page section translations')]),
+            Tabs\Tab::make('SEO')->schema([
             SeoSection::make(self::seoContext()),
             ]),
             ]),

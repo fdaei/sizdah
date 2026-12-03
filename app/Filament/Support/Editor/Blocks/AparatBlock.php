@@ -19,7 +19,7 @@ final class AparatBlock extends TiptapBlock
 
     public ?string $identifier = 'aparat';
 
-    public ?string $label = 'ویدیو آپارات (Aparat video)';
+    public ?string $label = 'Aparat video';
 
     public string $width = 'lg';
 
@@ -29,18 +29,18 @@ final class AparatBlock extends TiptapBlock
     {
         return [
             TextInput::make('url')
-                ->label('آدرس ویدیو آپارات (Aparat URL)')
+                ->label('Aparat URL')
                 ->placeholder('https://www.aparat.com/v/abc123')
                 ->extraInputAttributes(['dir' => 'ltr'])
                 ->required()
                 ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail): void {
                     if (self::hash((string) $value) === null) {
-                        $fail('آدرس آپارات معتبر نیست.');
+                        $fail('Enter a valid Aparat URL.');
                     }
                 }),
             TextInput::make('title')
-                ->label('عنوان ویدیو (Title)')
-                ->helperText('برای دسترس‌پذیری و سئو.'),
+                ->label('Title')
+                ->helperText('Used by screen readers and search engines.'),
         ];
     }
 

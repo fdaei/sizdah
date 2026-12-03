@@ -14,9 +14,10 @@ use App\Models\SeoMeta;
 use App\Models\Service;
 use App\Services\MediaTransformer;
 use App\Services\SeoBuilder;
+use App\Support\PublicUrl;
+use App\Support\RichContent;
 use App\Support\SiteSettings;
 use App\Support\TransactionalCache;
-use App\Support\RichContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -48,7 +49,7 @@ final class SitemapBuilder
     ];
 
     /** Persian labels for the admin page. */
-    public const LABELS = ['pages' => 'صفحات اصلی', 'services' => 'خدمات', 'projects' => 'پروژه‌ها', 'posts' => 'مقالات', 'categories' => 'دسته‌بندی مقالات', 'tags' => 'برچسب‌های مقالات', 'industries' => 'دسته‌بندی پروژه‌ها'];
+    public const LABELS = ['pages' => 'Main pages', 'services' => 'Services', 'projects' => 'Projects', 'posts' => 'Articles', 'categories' => 'Article categories', 'tags' => 'Article tags', 'industries' => 'Project categories'];
 
     /** @return list<string> content types switched on in the Sitemap admin page */
     public static function enabledTypes(): array
@@ -184,7 +185,7 @@ final class SitemapBuilder
             if ($page !== null && method_exists($page, 'isPublished') && ! $page->isPublished()) {
                 continue;
             }
-            $hrefs = $this->locales(fn (string $l): string => route($route, ['locale' => $l]));
+            $hrefs = $this->locales(fn (): string => route($route));
             $images = $page !== null && in_array($route, ['legal.privacy', 'legal.terms'], true)
                 ? fn (string $locale): array => self::contentImages(RichContent::render($page->getTranslation('content', $locale)))
                 : [];
@@ -201,7 +202,7 @@ final class SitemapBuilder
             $hrefs = $this->locales(function (string $l) use ($s): ?string {
                 $slug = (string) $s->getTranslation('slug', $l, false);
 
-                return $slug === '' ? null : route('services.show', ['locale' => $l, 'service' => $slug]);
+                return $slug === '' ? null : route('services.show', ['service' => $slug]);
             });
             $images = $s->image_path ? [self::absolute(MediaTransformer::url($s->image_path))] : [];
             array_push($out, ...$this->perLocale($hrefs, $s, $s->updated_at?->toAtomString(), 0.6, 'monthly', $images));
@@ -344,7 +345,7 @@ final class SitemapBuilder
     private static function indexable(?SeoMeta $meta, string $href): bool
     {
         return $meta === null || ($meta->robots_index !== false && ! $meta->exclude_from_sitemap
-            && (blank($meta->canonical_url) || rtrim($meta->canonical_url, '/') === rtrim($href, '/')));
+            && (blank($meta->canonical_url) || rtrim(PublicUrl::withoutLegacyPrefix($meta->canonical_url), '/') === rtrim($href, '/')));
     }
 
     /**
@@ -399,6 +400,6 @@ final class SitemapBuilder
 
         $version = (int) Cache::get('sitemap.version', 0);
 
-        return Cache::remember("sitemap.v{$version}.{$key}", now()->addDay(), $build);
+        return Cache::remember("sitemap.v2.{$version}.{$key}", now()->addDay(), $build);
     }
 }

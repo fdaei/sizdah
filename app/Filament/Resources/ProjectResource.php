@@ -55,7 +55,7 @@ final class ProjectResource extends Resource
     {
         return $form->schema([
             Tabs::make('editor')->columnSpanFull()->tabs([
-            Tabs\Tab::make('محتوا (Content)')->schema([
+            Tabs\Tab::make('Content')->schema([
             TranslatableForm::tabs(fn (string $locale): array => [
                 TextInput::make("translations.{$locale}.title")
                     ->label('Title')
@@ -90,27 +90,27 @@ final class ProjectResource extends Resource
                     ->label('Results summary')
                     ->rows(3),
 
-                \Filament\Forms\Components\Section::make('متن جایگزین تصاویر (Image alt text)')
-                    ->description('برای صفحه‌خوان‌ها و سئو. اگر خالی بماند، alt همان فایل در کتابخانه رسانه استفاده می‌شود.')
+                \Filament\Forms\Components\Section::make('Image alt text')
+                    ->description('Used by screen readers and search engines. Leave blank to use the file’s alt text from the media library.')
                     ->columns(2)
                     ->schema([
                         TextInput::make("translations.{$locale}.cover_alt")
-                            ->label('تصویر کاور (Cover)')
+                            ->label('Cover')
                             ->maxLength(300),
                         TextInput::make("translations.{$locale}.banner_alt")
-                            ->label('بنر نمونه‌کار (Banner)')
+                            ->label('Banner')
                             ->maxLength(300),
                         TextInput::make("translations.{$locale}.before_alt")
-                            ->label('تصویر قبل (Before)')
+                            ->label('Before')
                             ->maxLength(300),
                         TextInput::make("translations.{$locale}.after_alt")
-                            ->label('تصویر بعد (After)')
+                            ->label('After')
                             ->maxLength(300),
                     ]),
             ]),
 
             ]),
-            Tabs\Tab::make('جزئیات و تصاویر (Details & media)')->schema([
+            Tabs\Tab::make('Details & media')->schema([
             Grid::make(3)->schema([
                 Section::make('Details')
                     ->columnSpan(2)
@@ -191,7 +191,7 @@ final class ProjectResource extends Resource
             ]),
 
             ]),
-            Tabs\Tab::make('سئو (SEO)')->schema([
+            Tabs\Tab::make('SEO')->schema([
             SeoSection::make(self::seoContext()),
             ]),
             ]),

@@ -16,7 +16,7 @@ it('lets GTM own GA4 when both IDs are configured and defers its download', func
         'services.google.analytics_id' => 'G-2P5DDJGQH3',
     ]);
 
-    $html = $this->get('/fa')->assertOk()->getContent();
+    $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)
         ->toContain('googletagmanager.com/gtm.js?id=\' + "GTM-TPQ229H9"')
@@ -37,7 +37,7 @@ it('loads standalone GA4 when no GTM container is configured', function (): void
         'services.google.analytics_id' => 'G-TEST123',
     ]);
 
-    expect($this->get('/fa')->assertOk()->getContent())
+    expect($this->get('/')->assertOk()->getContent())
         ->toContain('googletagmanager.com/gtag/js?id=\' + "G-TEST123"')
         ->toContain('window.gtag(\'config\', "G-TEST123")')
         ->not->toContain('gtm.js')->not->toContain('ns.html');
@@ -46,7 +46,7 @@ it('loads standalone GA4 when no GTM container is configured', function (): void
 it('renders no tracking snippets when analytics is disabled', function (): void {
     config(['services.google.analytics_enabled' => false]);
 
-    expect($this->get('/fa')->assertOk()->getContent())
+    expect($this->get('/')->assertOk()->getContent())
         ->not->toContain('googletagmanager.com');
 });
 
@@ -56,7 +56,7 @@ it('drops the gtag snippet when the GA4 id is empty', function (): void {
         'services.google.analytics_id' => null,
     ]);
 
-    expect($this->get('/fa')->assertOk()->getContent())
+    expect($this->get('/')->assertOk()->getContent())
         ->toContain('gtm.js')
         ->not->toContain('gtag/js');
 });
@@ -64,6 +64,6 @@ it('drops the gtag snippet when the GA4 id is empty', function (): void {
 it('renders the Google Search Console ownership token when configured', function (): void {
     config(['services.google.search_console_verification' => 'search-console-token']);
 
-    expect($this->get('/fa')->assertOk()->getContent())
+    expect($this->get('/')->assertOk()->getContent())
         ->toContain('<meta name="google-site-verification" content="search-console-token">');
 });

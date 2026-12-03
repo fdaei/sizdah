@@ -30,8 +30,8 @@ it('edits a service slug and seo in the panel and redirects the old public addre
         ->fillForm(['translations' => ['fa' => ['slug' => 'new-service']], 'seo' => ['fa' => ['title' => 'عنوان خدمت']]])
         ->call('save')->assertHasNoFormErrors();
 
-    $this->get('/fa/services/old-service')->assertRedirect('/fa/services/new-service')->assertStatus(301);
-    $this->get('/fa/services/new-service')->assertOk()->assertSee('عنوان خدمت');
+    $this->get('/services/old-service')->assertRedirect('/services/new-service')->assertStatus(301);
+    $this->get('/services/new-service')->assertOk()->assertSee('عنوان خدمت');
 });
 
 it('analyzes titles using the same type-specific templates as the public site', function (): void {
@@ -55,7 +55,8 @@ it('shows the public page path in the SEO snippet preview', function (): void {
     $page->setTranslations(['fa' => ['title' => 'درباره ما']]);
 
     Livewire::test(EditPage::class, ['record' => $page->id])
-        ->assertSee('fa › about');
+        ->assertSee(' › about')
+        ->assertDontSee('fa › about');
 });
 
 it('uses the public fallback title, description and image in social previews', function (): void {
@@ -72,6 +73,8 @@ it('uses the public fallback title, description and image in social previews', f
     ]]);
 
     Livewire::test(EditPost::class, ['record' => $post->id])
+        ->assertSee('insights › social-preview')
+        ->assertDontSee('fa › insights')
         ->assertSee('عنوان قدیمی سئو')
         ->assertSee('توضیح قدیمی سئو')
         ->assertSee('/storage/posts/preview.webp');

@@ -18,11 +18,7 @@ use Illuminate\Support\Facades\Route;
  *   1. the language switcher in the header
  *   2. the <link rel="alternate" hreflang="..."> tags
  *
- * Slug-bearing routes are the interesting case: a post has a *different* slug
- * per locale, so /en/insights/content-direction must map to
- * /fa/insights/جهت-محتوا rather than reusing the English slug. Models that
- * implement HasLocalisedSlugs are asked for their translated slug; everything
- * else just swaps the locale segment.
+ * Models with translated slugs supply the slug for each language.
  */
 final class LocaleAlternates
 {
@@ -73,7 +69,7 @@ final class LocaleAlternates
             if ($page !== null && (blank($page->getTranslation('title', $locale, false))
                 || $page->seoFor($locale)?->robots_index === false
                 || (filled($canonical = $page->seoFor($locale)?->canonical_url)
-                    && SeoBuilder::stripTracking($canonical) !== $url))) {
+                    && SeoBuilder::stripTracking(PublicUrl::withoutLegacyPrefix($canonical)) !== $url))) {
                 continue;
             }
             if ($url !== null) {
@@ -93,12 +89,8 @@ final class LocaleAlternates
         string $locale,
         Request $request,
     ): ?string {
-        // Unnamed route (rare — fallback pages): swap the first segment.
         if ($name === null || ! Route::has($name)) {
-            $segments = $request->segments();
-            $segments[0] = $locale;
-
-            return url(implode('/', $segments));
+            return $request->url();
         }
 
         $translated = $params;
@@ -120,13 +112,11 @@ final class LocaleAlternates
             }
         }
 
-        $translated['locale'] = $locale;
-
         $url = route($name, $translated, absolute: true);
         foreach ($params as $value) {
             if (($value instanceof HasLocalisedSlugs || $value instanceof Service)
                 && filled($canonical = $value->seoFor($locale)?->canonical_url)
-                && rtrim(SeoBuilder::stripTracking($canonical), '/') !== rtrim($url, '/')) {
+                && rtrim(SeoBuilder::stripTracking(PublicUrl::withoutLegacyPrefix($canonical)), '/') !== rtrim($url, '/')) {
                 return null;
             }
         }

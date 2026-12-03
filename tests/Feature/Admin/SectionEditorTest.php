@@ -58,7 +58,7 @@ it('delivers hero copy and text colours saved in the admin to the home page', fu
         ->callMountedTableAction()
         ->assertHasNoTableActionErrors();
 
-    $this->get('/fa')
+    $this->get('/')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Home')
@@ -67,7 +67,7 @@ it('delivers hero copy and text colours saved in the admin to the home page', fu
 });
 
 it('delivers hero button presentation, icon placement, order and note saved in the admin to the home page', function (): void {
-    $this->get('/fa')
+    $this->get('/')
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sections.hero.primaryCta.variant', null)
             ->where('sections.hero.primaryCta.icon', null)
@@ -93,7 +93,7 @@ it('delivers hero button presentation, icon placement, order and note saved in t
         ->callMountedTableAction()
         ->assertHasNoTableActionErrors();
 
-    $this->get('/fa')
+    $this->get('/')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sections.hero.primaryCta.variant', 'solid')
@@ -122,8 +122,8 @@ it('saves section keyphrases and renders edited headings on the home and project
     $goals->items()->create(['is_visible' => true])->setTranslations(['fa' => ['title' => 'هدف نمونه']]);
 
     foreach ([
-        [$this->home, EditPage::class, $why, '/fa'],
-        [$project, EditProject::class, $goals, '/fa/work/section-edit-test'],
+        [$this->home, EditPage::class, $why, '/'],
+        [$project, EditProject::class, $goals, '/work/section-edit-test'],
     ] as [$owner, $editPage, $section, $path]) {
         Livewire::test(SectionsRelationManager::class, ['ownerRecord' => $owner, 'pageClass' => $editPage])
             ->mountTableAction(EditAction::class, $section)

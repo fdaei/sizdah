@@ -25,12 +25,7 @@ use Illuminate\Http\Request;
  */
 final class ServiceController extends Controller
 {
-    /**
-     * `$locale` must be declared: scalar route parameters are passed
-     * positionally, so without it `$service` received the {locale} segment
-     * ("fa") and every service detail URL 404'd.
-     */
-    public function show(Request $request, string $locale, string $service): PublicPage
+    public function show(Request $request, string $service): PublicPage
     {
         $record = Service::query()->forDisplay()->whereHas('translations', fn ($query) => $query->where('locale', app()->getLocale())->where('slug', $service)
         )->firstOrFail();
@@ -45,6 +40,7 @@ final class ServiceController extends Controller
             return PublicPage::render('Services/Show', $props + ['seo' => SeoBuilder::forService($record, $request->url())]);
         }
 
+        $locale = app()->getLocale();
         $sharedCta = WebDesignContent::sharedCta($locale);
         $content = WebDesignContent::resolve($record->getTranslation('detail_content'), $locale, $sharedCta);
         $audio = $content['audio'];
@@ -66,7 +62,7 @@ final class ServiceController extends Controller
         ]);
     }
 
-    public function rate(Request $request, string $locale, string $service, RecordServiceRating $record): RedirectResponse
+    public function rate(Request $request, string $service, RecordServiceRating $record): RedirectResponse
     {
         $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5']]);
         $model = Service::query()->forDisplay()->whereHas('translations', fn ($query) => $query->where('locale', app()->getLocale())->where('slug', $service)

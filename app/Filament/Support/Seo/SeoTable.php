@@ -26,13 +26,13 @@ final class SeoTable
     /** @return list<TextColumn> */
     public static function columns(): array
     {
-        return [self::column('seo_score', 'سئو (SEO)'), self::column('readability_score', 'خوانایی (Readability)')];
+        return [self::column('seo_score', 'SEO'), self::column('readability_score', 'Readability')];
     }
 
     /** @return list<SelectFilter> */
     public static function filters(): array
     {
-        return [self::filter('seo_score', 'امتیاز سئو (SEO score)'), self::filter('readability_score', 'امتیاز خوانایی (Readability score)')];
+        return [self::filter('seo_score', 'SEO score'), self::filter('readability_score', 'Readability score')];
     }
 
     private static function column(string $field, string $label): TextColumn
@@ -50,10 +50,10 @@ final class SeoTable
         return SelectFilter::make("seo_{$field}")
             ->label($label)
             ->options([
-                'good' => 'خوب (Good)',
-                'ok' => 'متوسط (OK)',
-                'bad' => 'ضعیف (Needs improvement)',
-                'none' => 'بدون کلمه کلیدی / تحلیل نشده (Not analyzed)',
+                'good' => 'Good',
+                'ok' => 'OK',
+                'bad' => 'Needs improvement',
+                'none' => 'Not analyzed',
             ])
             ->query(function (Builder $query, array $data) use ($field): Builder {
                 $value = $data['value'] ?? null;

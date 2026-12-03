@@ -11,6 +11,12 @@ beforeEach(function (): void {
 
 it('blocks guests from the admin panel', function (): void {
     $this->get('/admin')->assertRedirect('/admin/login');
+
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('lang="en"', false)
+        ->assertSee('dir="ltr"', false)
+        ->assertSeeText('Sign in');
 });
 
 it('blocks an authenticated user without a panel role', function (): void {
@@ -30,5 +36,13 @@ it('allows an admin into the panel', function (): void {
     $user = User::factory()->create();
     $user->assignRole('admin');
 
-    $this->actingAs($user)->get('/admin')->assertOk();
+    $this->actingAs($user)
+        ->withSession(['admin_locale' => 'fa'])
+        ->get('/admin')
+        ->assertOk()
+        ->assertSee('lang="en"', false)
+        ->assertSee('dir="ltr"', false)
+        ->assertSeeText('Dashboard')
+        ->assertSeeText('Media library')
+        ->assertSeeText('SEO guide');
 });

@@ -46,94 +46,94 @@ final class WebDesignForm
         $prefix = "translations.{$locale}.detail_content";
 
         return [
-            self::section($prefix, $locale, 'hero', 'معرفی و دکمه‌های اصلی', [
-                self::text('eyebrow', 'برچسب بالای عنوان'),
-                self::link('consultation', 'درخواست مشاوره'),
-                self::link('projects', 'مشاهدهٔ نمونه‌کارها'),
+            self::section($prefix, $locale, 'hero', 'Introduction and primary buttons', [
+                self::text('eyebrow', 'Text above the heading'),
+                self::link('consultation', 'Consultation'),
+                self::link('projects', 'View projects'),
             ]),
-            self::section($prefix, $locale, 'audio', 'معرفی صوتی', [
-                self::text('title', 'عنوان بخش'),
-                FileUpload::make('file_path')->label('فایل صوتی')->disk('public')->directory('services/audio')
+            self::section($prefix, $locale, 'audio', 'Audio introduction', [
+                self::text('title', 'Section title'),
+                FileUpload::make('file_path')->label('Audio file')->disk('public')->directory('services/audio')
                     ->acceptedFileTypes(['audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/webm', 'audio/aac']),
-                TextInput::make('url')->label('نشانی مستقیم فایل صوتی')->url()->maxLength(500)
-                    ->helperText('اگر فایل بارگذاری شده باشد، همان فایل پخش می‌شود.'),
+                TextInput::make('url')->label('Direct audio URL')->url()->maxLength(500)
+                    ->helperText('An uploaded file takes precedence.'),
             ]),
-            self::section($prefix, $locale, 'overview', 'متن معرفی و تصویر', [
-                self::list('entries', 'بخش‌های متنی', 'title', [
-                    self::text('title', 'عنوان')->required(),
+            self::section($prefix, $locale, 'overview', 'Overview text and image', [
+                self::list('entries', 'Text sections', 'title', [
+                    self::text('title', 'Title')->required(),
                     self::paragraphs('paragraphs'),
                 ]),
-                self::text('feature_title', 'عنوان بخش تصویری'),
+                self::text('feature_title', 'Image section title'),
                 self::paragraphs('feature_paragraphs'),
-                Grid::make(2)->schema([self::image('image_path', 'تصویر همراه متن'), self::text('image_alt', 'متن جایگزین تصویر')]),
-                self::link('link', 'دکمهٔ ادامه'),
+                Grid::make(2)->schema([self::image('image_path', 'Supporting image'), self::text('image_alt', 'Image alt text')]),
+                self::link('link', 'Continue button'),
             ]),
-            self::section($prefix, $locale, 'packages', 'پکیج‌ها و جدول مقایسه', [
+            self::section($prefix, $locale, 'packages', 'Packages and comparison table', [
                 ...self::heading(),
-                self::text('tag', 'برچسب پکیج‌ها'),
-                Grid::make(2)->schema([self::text('starting_price', 'توضیح قیمت'), self::text('price_unit', 'واحد قیمت')]),
-                self::link('contact', 'دکمهٔ مشاورهٔ پکیج‌ها'),
-                self::list('columns', 'سه ستون جدول', 'name', [
-                    self::text('name', 'نام پکیج')->required(),
-                    self::text('price', 'قیمت', 60)->required(),
-                    Textarea::make('description')->label('توضیح پکیج')->rows(2),
-                    Toggle::make('featured')->label('برجسته کردن دکمهٔ این پکیج'),
+                self::text('tag', 'Packages label'),
+                Grid::make(2)->schema([self::text('starting_price', 'Price description'), self::text('price_unit', 'Price unit')]),
+                self::link('contact', 'Package consultation button'),
+                self::list('columns', 'Comparison table columns', 'name', [
+                    self::text('name', 'Package name')->required(),
+                    self::text('price', 'Price', 60)->required(),
+                    Textarea::make('description')->label('Package description')->rows(2),
+                    Toggle::make('featured')->label('Highlight this package button'),
                 ])->minItems(3)->maxItems(3)->addable(false)->deletable(false)->reorderable(false),
-                self::list('comparison', 'گروه‌های مقایسه', 'name', [
-                    self::text('name', 'عنوان گروه')->required(),
-                    self::list('rows', 'ردیف‌ها', 'label', [
-                        self::text('label', 'عنوان ویژگی')->required(),
-                        Grid::make(3)->schema(array_map(fn (int $number) => self::text("column_{$number}", "ستون {$number}", 50)
-                            ->placeholder('✓، — یا مقدار دلخواه'), range(1, 3))),
+                self::list('comparison', 'Comparison groups', 'name', [
+                    self::text('name', 'Group title')->required(),
+                    self::list('rows', 'Rows', 'label', [
+                        self::text('label', 'Feature name')->required(),
+                        Grid::make(3)->schema(array_map(fn (int $number) => self::text("column_{$number}", "Column {$number}", 50)
+                            ->placeholder('✓, —, or a custom value'), range(1, 3))),
                     ]),
                 ]),
             ]),
-            self::section($prefix, $locale, 'projects', 'نمونه‌کارها', [
+            self::section($prefix, $locale, 'projects', 'Projects', [
                 ...self::heading(),
-                self::list('items', 'تصاویر نمونه‌کار', 'alt', [
-                    Select::make('asset')->label('تصویر پیش‌فرض طرح')->options(WebDesignContent::PROJECT_ART)->native(false),
-                    self::image('image_path', 'تصویر نمونه‌کار'),
-                    self::text('alt', 'نام و متن جایگزین تصویر')->required(),
-                    self::url('url', 'پیوند نمونه‌کار'),
+                self::list('items', 'Project images', 'alt', [
+                    Select::make('asset')->label('Default artwork')->options(WebDesignContent::PROJECT_ART)->native(false),
+                    self::image('image_path', 'Project image'),
+                    self::text('alt', 'Image name and alt text')->required(),
+                    self::url('url', 'Project link'),
                 ]),
-                self::link('link', 'دکمهٔ نمونه‌کارهای بیشتر'),
+                self::link('link', 'More projects button'),
             ]),
-            self::section($prefix, $locale, 'offerings', 'خدمات و هویت بصری', [
+            self::section($prefix, $locale, 'offerings', 'Services and visual identity', [
                 ...self::heading(),
-                self::list('items', 'کارت‌های خدمات', 'title', [
-                    self::text('title', 'عنوان کارت')->required(),
-                    Textarea::make('description')->label('توضیح کارت')->rows(2),
-                    Repeater::make('items')->label('ویژگی‌های کارت')->simple(self::text('item', 'ویژگی')->required())->defaultItems(0),
-                ]),
-            ]),
-            self::section($prefix, $locale, 'faq', 'پرسش‌های متداول', [
-                ...self::heading(),
-                self::list('items', 'پرسش و پاسخ', 'question', [
-                    self::text('question', 'پرسش')->required(),
-                    Textarea::make('answer')->label('پاسخ')->required()->rows(3),
+                self::list('items', 'Service cards', 'title', [
+                    self::text('title', 'Card title')->required(),
+                    Textarea::make('description')->label('Card description')->rows(2),
+                    Repeater::make('items')->label('Card features')->simple(self::text('item', 'Feature')->required())->defaultItems(0),
                 ]),
             ]),
-            self::section($prefix, $locale, 'reviews', 'نظرهای مشتریان و فرم ثبت نظر', [
+            self::section($prefix, $locale, 'faq', 'FAQ', [
                 ...self::heading(),
-                self::text('form_title', 'عنوان فرم'),
-                Textarea::make('form_description')->label('توضیح فرم')->rows(2),
+                self::list('items', 'Questions and answers', 'question', [
+                    self::text('question', 'Question')->required(),
+                    Textarea::make('answer')->label('Answer')->required()->rows(3),
+                ]),
+            ]),
+            self::section($prefix, $locale, 'reviews', 'Customer reviews and submission form', [
+                ...self::heading(),
+                self::text('form_title', 'Form title'),
+                Textarea::make('form_description')->label('Form description')->rows(2),
                 Grid::make(2)->schema([
-                    self::text('rating_label', 'برچسب امتیاز'),
-                    self::text('name_label', 'برچسب نام'),
-                    self::text('brand_label', 'برچسب نام برند'),
-                    self::text('message_label', 'برچسب پیام'),
-                    self::text('submit_label', 'متن دکمهٔ ثبت نظر'),
-                    self::text('more_label', 'متن مشاهدهٔ نظرهای بیشتر'),
-                    self::text('moderation', 'پیام بررسی پیش از انتشار'),
-                    self::text('empty_label', 'پیام حالت بدون نظر'),
+                    self::text('rating_label', 'Rating label'),
+                    self::text('name_label', 'Name label'),
+                    self::text('brand_label', 'Brand name label'),
+                    self::text('message_label', 'Message label'),
+                    self::text('submit_label', 'Submit review button text'),
+                    self::text('more_label', 'More reviews button text'),
+                    self::text('moderation', 'Moderation message'),
+                    self::text('empty_label', 'No reviews message'),
                 ]),
-            ])->description('تأیید و انتشار نظرهای ثبت‌شده از بخش «امتیاز خدمات» انجام می‌شود.'),
-            self::section($prefix, $locale, 'final_cta', 'دعوت به همکاری', [
+            ])->description('Approve reviews for publication under Service ratings.'),
+            self::section($prefix, $locale, 'final_cta', 'Final call to action', [
                 ...self::heading(),
-                self::text('subtitle', 'متن زیر دکمه‌ها'),
-                self::link('button', 'دکمهٔ اصلی'),
-                self::link('secondary', 'دکمهٔ دوم'),
-                Grid::make(2)->schema([self::image('image_path', 'تصویر دعوت به همکاری'), self::text('image_alt', 'متن جایگزین تصویر')]),
+                self::text('subtitle', 'Text below the buttons'),
+                self::link('button', 'Primary button'),
+                self::link('secondary', 'Secondary button'),
+                Grid::make(2)->schema([self::image('image_path', 'Call-to-action image'), self::text('image_alt', 'Image alt text')]),
             ]),
         ];
     }
@@ -144,23 +144,23 @@ final class WebDesignForm
 
         return Section::make($label)->collapsible()->collapsed()->schema([
             ...($key === 'hero' ? [] : [
-                Toggle::make("{$path}.enabled")->label('نمایش در سایت')->default($key !== 'final_cta')->live(),
+                Toggle::make("{$path}.enabled")->label('Show on website')->default($key !== 'final_cta')->live(),
             ]),
             Grid::make(1)->statePath($path)->schema([
                 ...$fields,
-                self::text('focus_keyword', 'عبارت کلیدی بخش', 160)
-                    ->helperText('برای بررسی عنوان، متن و تصویر همین بخش استفاده می‌شود.')
+                self::text('focus_keyword', 'Section keyphrase', 160)
+                    ->helperText('Used to assess the title, text, and image for this section.')
                     ->live(onBlur: true),
             ]),
             Placeholder::make("{$locale}_{$key}_seo_feedback")
-                ->label('بررسی سئوی بخش')
+                ->label('Section SEO analysis')
                 ->content(function (Get $get) use ($path, $locale, $key): string {
                     $section = $get($path) ?? [];
                     $translation = $get("translations.{$locale}") ?? [];
                     [$heading, $items, $image] = WebDesignContent::seoInput($key, $section, $locale, $translation);
                     $result = SectionSeoAnalyzer::analyze($heading, $items, $locale, $image, $get("seo.{$locale}.focus_keyword"));
 
-                    return $result['score'].' از ۱۰۰ · '.implode(' ', array_column(array_slice($result['checks'], 0, 3), 'text'));
+                    return $result['score'].' / 100 · '.implode(' ', array_column(array_slice($result['checks'], 0, 3), 'text'));
                 }),
         ]);
     }
@@ -168,9 +168,9 @@ final class WebDesignForm
     private static function heading(): array
     {
         return [
-            self::text('eyebrow', 'برچسب بالای عنوان'),
-            self::text('title', 'عنوان بخش'),
-            Textarea::make('description')->label('توضیح بخش')->rows(2),
+            self::text('eyebrow', 'Text above the heading'),
+            self::text('title', 'Section title'),
+            Textarea::make('description')->label('Section description')->rows(2),
         ];
     }
 
@@ -183,14 +183,14 @@ final class WebDesignForm
     {
         return self::text($name, $label, 500)
             ->rule('regex:~^(?:https?://[^\s]+|/(?!/)[^\s]*|#[^\s]*)$~iu')
-            ->helperText('نشانی کامل، مسیر داخلی با / یا شناسهٔ بخش با #.');
+            ->helperText('Enter an absolute URL, an internal path starting with /, or an anchor starting with #.');
     }
 
     private static function link(string $key, string $label): Grid
     {
         return Grid::make(2)->schema([
-            self::text($key.'_label', 'متن '.$label, 100),
-            self::url($key.'_url', 'پیوند '.$label),
+            self::text($key.'_label', 'Text for '.$label, 100),
+            self::url($key.'_url', 'URL for '.$label),
         ]);
     }
 
@@ -202,8 +202,8 @@ final class WebDesignForm
 
     private static function paragraphs(string $name): Repeater
     {
-        return Repeater::make($name)->label('بندهای متن')->defaultItems(0)
-            ->simple(Textarea::make('paragraph')->label('یک بند')->rows(3)->required());
+        return Repeater::make($name)->label('Paragraphs')->defaultItems(0)
+            ->simple(Textarea::make('paragraph')->label('Paragraph')->rows(3)->required());
     }
 
     private static function image(string $name, string $label): FileUpload

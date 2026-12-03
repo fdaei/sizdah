@@ -80,7 +80,7 @@ final class Performance
             'preconnect' => $urls('perf_preconnect'),
             'dnsPrefetch' => $urls('perf_dns_prefetch'),
             'preload' => $preload,
-            'prefetch' => $urls('perf_prefetch'),
+            'prefetch' => array_map(PublicUrl::withoutLegacyPrefix(...), $urls('perf_prefetch')),
         ];
     }
 

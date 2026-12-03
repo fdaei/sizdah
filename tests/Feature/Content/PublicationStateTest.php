@@ -26,7 +26,7 @@ it('does not resolve a draft project via route model binding', function (): void
     $draft = Project::factory()->create();
     $draft->setTranslations(['fa' => ['title' => 'Hidden', 'slug' => 'hidden-project', 'excerpt' => 'x']]);
 
-    $this->get('/fa/work/hidden-project')->assertNotFound();
+    $this->get('/work/hidden-project')->assertNotFound();
 });
 
 it('resolves a published project only under its own locale slug', function (): void {
@@ -40,9 +40,9 @@ it('resolves a published project only under its own locale slug', function (): v
     ]);
 
     // The English slug must not resolve under the Persian prefix.
-    $this->get('/fa/work/english-slug')->assertNotFound();
+    $this->get('/work/english-slug')->assertNotFound();
 
-    $this->get('/fa/work/عنوان-فارسی')->assertOk();
+    $this->get('/work/عنوان-فارسی')->assertOk();
 });
 
 it('promotes a due scheduled project via the publish command', function (): void {

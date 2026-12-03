@@ -40,7 +40,7 @@ it('pings IndexNow when a published post is saved in production', function (): v
     app()->terminate();
 
     Http::assertSent(fn ($r): bool => $r->url() === IndexNow::ENDPOINT
-        && str_contains(json_encode($r->data(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), '/fa/insights/'));
+        && str_contains(json_encode($r->data(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), '/insights/'));
 });
 
 it('never pings outside production, for drafts, or when disabled', function (): void {
@@ -75,7 +75,7 @@ it('notifies IndexNow about published service URLs on translation changes', func
     $service->setTranslations(['fa' => ['title' => 'خدمت', 'slug' => 'indexnow-service']]);
 
     app()->terminate();
-    Http::assertSent(fn ($request): bool => in_array(url('/fa/services/indexnow-service'), $request->data()['urlList'] ?? [], true));
+    Http::assertSent(fn ($request): bool => in_array(url('/services/indexnow-service'), $request->data()['urlList'] ?? [], true));
 });
 
 it('records unsuccessful IndexNow responses without interrupting the editor', function (): void {
@@ -84,7 +84,7 @@ it('records unsuccessful IndexNow responses without interrupting the editor', fu
     enableIndexNow();
     app()->detectEnvironment(fn (): string => 'production');
 
-    IndexNow::submit([url('/fa/services/test')]);
+    IndexNow::submit([url('/services/test')]);
     app()->terminate();
 });
 
@@ -101,8 +101,8 @@ it('notifies IndexNow when published content is unpublished or deleted', functio
     $deleted->delete();
     app()->terminate();
 
-    Http::assertSent(fn ($r): bool => in_array(url('/fa/insights/unpublished-post'), $r->data()['urlList'] ?? [], true));
-    Http::assertSent(fn ($r): bool => in_array(url('/fa/insights/deleted-post'), $r->data()['urlList'] ?? [], true));
+    Http::assertSent(fn ($r): bool => in_array(url('/insights/unpublished-post'), $r->data()['urlList'] ?? [], true));
+    Http::assertSent(fn ($r): bool => in_array(url('/insights/deleted-post'), $r->data()['urlList'] ?? [], true));
 });
 
 it('does not notify IndexNow when an unpublished draft is edited', function (): void {
@@ -130,7 +130,7 @@ it('notifies the old address when a published item is permanently deleted', func
     $post->forceDelete();
     app()->terminate();
 
-    Http::assertSent(fn ($r): bool => in_array(url('/fa/insights/permanently-removed'), $r->data()['urlList'] ?? [], true));
+    Http::assertSent(fn ($r): bool => in_array(url('/insights/permanently-removed'), $r->data()['urlList'] ?? [], true));
 });
 
 it('does not notify IndexNow about rolled back changes', function (): void {
@@ -158,7 +158,7 @@ it('notifies IndexNow after a successful transaction commits', function (): void
     });
     app()->terminate();
 
-    Http::assertSent(fn ($r): bool => in_array(url('/fa/insights/committed-post'), $r->data()['urlList'] ?? [], true));
+    Http::assertSent(fn ($r): bool => in_array(url('/insights/committed-post'), $r->data()['urlList'] ?? [], true));
 });
 
 it('notifies both old and new URLs after renaming published content', function (): void {
@@ -172,8 +172,8 @@ it('notifies both old and new URLs after renaming published content', function (
     $post->setTranslations(['fa' => ['slug' => 'new-slug']]);
     app()->terminate();
 
-    Http::assertSent(fn ($r): bool => in_array(url('/fa/insights/old-slug'), $r->data()['urlList'] ?? [], true));
-    Http::assertSent(fn ($r): bool => in_array(url('/fa/insights/new-slug'), $r->data()['urlList'] ?? [], true));
+    Http::assertSent(fn ($r): bool => in_array(url('/insights/old-slug'), $r->data()['urlList'] ?? [], true));
+    Http::assertSent(fn ($r): bool => in_array(url('/insights/new-slug'), $r->data()['urlList'] ?? [], true));
 });
 
 it('does not notify either URL when a slug rename is rolled back', function (): void {
@@ -204,14 +204,14 @@ it('batches repeated content changes without submitting duplicate URLs', functio
     app()->terminate();
 
     Http::assertSentCount(1);
-    Http::assertSent(fn ($r): bool => $r->data()['urlList'] === [url('/fa/insights/batched')]);
+    Http::assertSent(fn ($r): bool => $r->data()['urlList'] === [url('/insights/batched')]);
 });
 
 it('splits large IndexNow submissions into batches of at most ten thousand', function (): void {
     Http::fake();
     enableIndexNow();
     app()->detectEnvironment(fn (): string => 'production');
-    $urls = array_map(fn (int $i): string => url('/fa/insights/post-'.$i), range(1, 10001));
+    $urls = array_map(fn (int $i): string => url('/insights/post-'.$i), range(1, 10001));
 
     IndexNow::submit($urls);
     app()->terminate();

@@ -45,7 +45,7 @@ final class MediaResource extends Resource
 
     protected static ?string $navigationGroup = 'Website content';
 
-    protected static ?string $navigationLabel = 'کتابخانه رسانه (Media)';
+    protected static ?string $navigationLabel = 'Media';
 
     protected static ?int $navigationSort = 99;
 
@@ -59,8 +59,8 @@ final class MediaResource extends Resource
                 ->columnSpan(fn (string $operation): int => $operation === 'create' ? 3 : 1)
                 ->schema([
                     FileUpload::make('path')
-                        ->label('فایل (File)')
-                        ->helperText('عکس، ویدیو، صوت، PDF یا فایل آفیس — تا ۲۵۶ مگابایت. خود فایل را بارگذاری کنید؛ لینک فایل پذیرفته نمی‌شود.')
+                        ->label('File')
+                        ->helperText('Upload an image, video, audio file, PDF, or Office document up to 256 MB.')
                         ->disk(Media::DISK)
                         ->directory(fn (): string => Media::LIBRARY_DIR.'/'.now()->format('Y/m'))
                         ->acceptedFileTypes(Media::allMimes())
@@ -77,18 +77,18 @@ final class MediaResource extends Resource
                         ->visibleOn('edit'),
 
                     Placeholder::make('info')
-                        ->label('مشخصات (Details)')
+                        ->label('Details')
                         ->content(fn (?Media $record): HtmlString => new HtmlString($record === null ? '' : collect([
-                            'نوع' => Media::TYPES[$record->type] ?? $record->type,
-                            'فرمت' => $record->mime,
-                            'حجم' => Number::fileSize($record->size),
-                            'ابعاد' => $record->width ? "{$record->width}×{$record->height}" : null,
-                            'مسیر' => $record->path,
+                            'Type' => Media::TYPES[$record->type] ?? $record->type,
+                            'Format' => $record->mime,
+                            'File size' => Number::fileSize($record->size),
+                            'Dimensions' => $record->width ? "{$record->width}×{$record->height}" : null,
+                            'Path' => $record->path,
                         ])->filter()->map(fn (string $v, string $k): string => '<div><strong>'.e($k).':</strong> <span style="word-break:break-all">'.e($v).'</span></div>')->implode('')))
                         ->visibleOn('edit'),
 
                     TextInput::make('url')
-                        ->label('آدرس عمومی (Public URL)')
+                        ->label('Public URL')
                         ->formatStateUsing(fn (?Media $record): ?string => $record?->url())
                         ->readOnly()
                         ->dehydrated(false)
@@ -99,68 +99,68 @@ final class MediaResource extends Resource
                         ->visibleOn('edit'),
                 ]),
 
-            Section::make('سئو (SEO)')
-                ->description('این اطلاعات را موتورهای جستجو می‌خوانند. alt برای دسترس‌پذیری تصویر لازم است؛ عنوان و توضیحات در اسکیما استفاده می‌شوند.')
+            Section::make('SEO')
+                ->description('Alt text makes images accessible. Search engines can read the title and description in structured data.')
                 ->columnSpan(fn (string $operation): int => $operation === 'create' ? 3 : 2)
                 ->schema([
                     TranslatableForm::tabs(fn (string $locale): array => [
                         TextInput::make("translations.{$locale}.title")
-                            ->label('عنوان سئو (SEO title)')
-                            ->helperText('نام فایل در نتایج جستجو و اسکیما.')
+                            ->label('SEO title')
+                            ->helperText('The name used for this file in search results and structured data.')
                             ->maxLength(300),
                         TextInput::make("translations.{$locale}.alt")
-                            ->label('متن جایگزین (Alt text)')
-                            ->helperText('آنچه تصویر نشان می‌دهد، در یک جمله. هرجا این فایل بدون alt خودش استفاده شود، همین نمایش داده می‌شود.')
+                            ->label('Alt text')
+                            ->helperText('Describe the image in one sentence. This is the fallback where the image has no separate alt text.')
                             ->maxLength(300),
                         TextInput::make("translations.{$locale}.caption")
-                            ->label('زیرنویس (Caption)')
+                            ->label('Caption')
                             ->maxLength(500),
                         Textarea::make("translations.{$locale}.description")
-                            ->label('توضیحات (Description)')
+                            ->label('Description')
                             ->rows(3)
                             ->maxLength(2000),
-                    ], 'اطلاعات سئو (SEO metadata)'),
+                    ], 'SEO metadata'),
 
-                    Section::make('اسکیما (Schema)')
+                    Section::make('Schema')
                         ->columns(2)
                         ->schema([
                             Toggle::make('schema_enabled')
-                                ->label('خروجی اسکیما schema.org')
+                                ->label('Schema.org output')
                                 ->default(true)
                                 ->live()
                                 ->columnSpanFull(),
                             Select::make('schema_type')
-                                ->label('نوع اسکیما (Schema type)')
+                                ->label('Schema type')
                                 ->options(Media::SCHEMA_TYPES)
-                                ->placeholder('خودکار بر اساس نوع فایل (Automatic)')
+                                ->placeholder('Automatic')
                                 ->native(false)
                                 ->visible(fn (Get $get): bool => (bool) $get('schema_enabled')),
                             TextInput::make('credit')
-                                ->label('منبع / صاحب اثر (Credit)')
+                                ->label('Credit')
                                 ->maxLength(255)
                                 ->visible(fn (Get $get): bool => (bool) $get('schema_enabled')),
                             Placeholder::make('schema_preview')
-                                ->label('JSON-LD تولیدشده')
+                                ->label('Generated JSON-LD')
                                 ->content(fn (?Media $record): HtmlString => new HtmlString($record?->schema() === null ? '—' :
                                     '<pre style="font-size:12px;white-space:pre-wrap;direction:ltr;text-align:left">'.e(json_encode($record->schema(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)).'</pre>'))
-                                ->helperText('بعد از ذخیره به‌روز می‌شود.')
+                                ->helperText('Updates after saving.')
                                 ->visibleOn('edit')
                                 ->columnSpanFull(),
                         ]),
 
-                    Section::make('ویدیو (Video)')
+                    Section::make('Video')
                         ->columns(2)
                         ->visible(fn (?Media $record): bool => $record?->isVideo() ?? false)
                         ->schema([
                             FileUpload::make('poster_path')
-                                ->label('پوستر / تصویر بندانگشتی (Poster)')
+                                ->label('Poster')
                                 ->image()
                                 ->disk(Media::DISK)
                                 ->directory(Media::LIBRARY_DIR.'/posters')
                                 ->maxSize(5120)
-                                ->helperText('پیش از پخش نمایش داده می‌شود؛ گوگل برای نتایج ویدیویی لازم دارد.'),
+                                ->helperText('Shown before playback. Google requires a thumbnail for video results.'),
                             TextInput::make('duration')
-                                ->label('مدت (ثانیه)')
+                                ->label('Duration (seconds)')
                                 ->numeric()
                                 ->minValue(0),
                         ]),
@@ -196,7 +196,7 @@ final class MediaResource extends Resource
                             .' · '.Number::fileSize($record->size)
                             .($record->width ? " · {$record->width}×{$record->height}" : '')),
                     Tables\Columns\TextColumn::make('alt_status')
-                        ->getStateUsing(fn (Media $record): ?string => $record->isImage() && blank($record->getTranslation('alt')) ? 'بدون alt' : null)
+                        ->getStateUsing(fn (Media $record): ?string => $record->isImage() && blank($record->getTranslation('alt', config('locales.default'))) ? 'Missing alt text' : null)
                         ->color('danger')
                         ->size('xs'),
                 ])->space(2),
@@ -204,9 +204,9 @@ final class MediaResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('type')->options(Media::TYPES),
                 Tables\Filters\Filter::make('missing_alt')
-                    ->label('تصاویر بدون alt')
+                    ->label('Images missing alt text')
                     ->query(fn (Builder $q): Builder => $q->where('type', 'image')
-                        ->whereDoesntHave('translations', fn (Builder $t) => $t->where('locale', app()->getLocale())->whereNotNull('alt')->where('alt', '!=', ''))),
+                        ->whereDoesntHave('translations', fn (Builder $t) => $t->where('locale', config('locales.default'))->whereNotNull('alt')->where('alt', '!=', ''))),
                 Tables\Filters\SelectFilter::make('folder')
                     ->options(fn (): array => collect(Storage::disk(Media::DISK)->directories())
                         ->reject(fn (string $d): bool => in_array($d, ['livewire-tmp', 'icons'], true))
@@ -234,7 +234,7 @@ final class MediaResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkAction::make('deleteUnused')
-                    ->label('حذف فایل‌های انتخاب‌شده')
+                    ->label('Delete selected files')
                     ->icon('heroicon-o-trash')
                     ->color('danger')
                     ->requiresConfirmation()
@@ -243,22 +243,22 @@ final class MediaResource extends Resource
                         $blocked = [];
                         foreach ($records as $media) {
                             if (! (auth()->user()?->can('delete', $media) ?? false)) {
-                                $blocked[] = $media->name.' — مجوز حذف ندارید';
+                                $blocked[] = $media->name.' — you do not have permission to delete this file';
                                 continue;
                             }
                             $uses = MediaUsage::find($media);
                             if ($uses !== []) {
-                                $blocked[] = $media->name.': '.implode(' ؛ ', $uses);
+                                $blocked[] = $media->name.': '.implode(', ', $uses);
                                 continue;
                             }
                             $media->delete();
                             self::deleteFiles($media);
                         }
                         if ($blocked !== []) {
-                            Notification::make()->danger()->persistent()->title('برخی فایل‌ها حذف نشدند')
+                            Notification::make()->danger()->persistent()->title('Some files could not be deleted')
                                 ->body(implode(' | ', $blocked))->send();
                         } else {
-                            Notification::make()->success()->title('فایل‌های انتخاب‌شده حذف شدند')->send();
+                            Notification::make()->success()->title('Selected files deleted')->send();
                         }
                     }),
             ]);
@@ -271,8 +271,8 @@ final class MediaResource extends Resource
             return true;
         }
 
-        Notification::make()->danger()->persistent()->title('این فایل در حال استفاده است و حذف نشد')
-            ->body(implode(' ؛ ', $uses))->send();
+        Notification::make()->danger()->persistent()->title('This file is in use')
+            ->body(implode(', ', $uses))->send();
 
         return false;
     }

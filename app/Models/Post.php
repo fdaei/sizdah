@@ -140,7 +140,6 @@ final class Post extends Model implements HasLocalisedSlugs
         $locale ??= app()->getLocale();
 
         return route('insights.show', [
-            'locale' => $locale,
             'post' => $this->slugForLocale($locale),
         ], absolute: $absolute);
     }

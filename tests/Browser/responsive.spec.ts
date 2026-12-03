@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test'
  * Checks the invariants Phase 7 requires: no horizontal overflow, header and
  * primary CTA remain visible and reachable, mobile menu opens/closes cleanly.
  *
- * Paths are `/fa/*`. The site is Persian-only (config/locales.php, GAPS G15):
+ * Public paths are unprefixed. The site is Persian-only (config/locales.php, GAPS G15):
  * `/en/*` and `/ar/*` stopped resolving on 2026-08-21 and the language
  * switcher collapses to nothing, so the suite's old `/en` paths tested routes
  * that no longer exist.
@@ -27,14 +27,14 @@ async function visit(page: Page, path: string) {
 }
 
 const pages = [
-  '/fa',
-  '/fa/work',
-  '/fa/services',
-  '/fa/about',
-  '/fa/insights',
-  '/fa/contact',
-  '/fa/privacy-policy',
-  '/fa/terms',
+  '/',
+  '/work',
+  '/services',
+  '/about',
+  '/insights',
+  '/contact',
+  '/privacy-policy',
+  '/terms',
 ]
 
 for (const path of pages) {
@@ -51,7 +51,7 @@ for (const path of pages) {
 
 test('each project selection shows only its own image inside the showcase frame', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await visit(page, '/fa')
+  await visit(page, '/')
 
   const showcase = page.locator('[data-site="Components/ProjectShowcase"]')
   const frame = showcase.locator('[data-on-touchstart="startSwipe"]')
@@ -83,7 +83,7 @@ test('each project selection shows only its own image inside the showcase frame'
 })
 
 test('loads the compact Persian fonts and fetches extended glyphs on demand', async ({ page }) => {
-  await visit(page, '/fa')
+  await visit(page, '/')
 
   const fonts = await page.evaluate(async () => {
     await document.fonts.load('400 16px Lahzeh', '۱۴۰۲')
@@ -136,7 +136,7 @@ for (const path of pages) {
 test('mobile menu opens, traps focus, and closes on Escape', async ({ page, viewport }) => {
   test.skip(!viewport || viewport.width >= 1024, 'Desktop uses the inline nav, not the mobile menu')
 
-  await visit(page, '/fa')
+  await visit(page, '/')
 
   const trigger = page.getByRole('button', { name: /(open menu|باز کردن منو)/i })
   await trigger.click()
@@ -148,17 +148,15 @@ test('mobile menu opens, traps focus, and closes on Escape', async ({ page, view
   await expect(dialog).not.toBeVisible()
 })
 
-test('a bare path redirects into the default locale and renders RTL', async ({ page }) => {
+test('an unprefixed page renders in Persian with RTL direction', async ({ page }) => {
   await visit(page, '/about')
 
-  await expect(page).toHaveURL(/\/fa\/about$/)
+  await expect(page).toHaveURL(/\/about$/)
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa-IR')
 })
 
 test('a deactivated locale prefix does not resolve', async ({ page }) => {
-  // `en` sits under locales.inactive, so /en/about is not a route. It falls
-  // through to the bare-path catch-all, which treats "en/about" as a slug.
   const response = await page.goto('/en/about')
 
   expect(response?.status()).toBe(404)
@@ -176,7 +174,7 @@ test('a genuine 404 renders the Error page, not a blank screen', async ({ page }
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
 
-  const response = await page.goto('/fa/this-page-does-not-exist')
+  const response = await page.goto('/this-page-does-not-exist')
   expect(response?.status()).toBe(404)
 
   await expect(page.locator('main')).toBeAttached()
@@ -184,14 +182,14 @@ test('a genuine 404 renders the Error page, not a blank screen', async ({ page }
 
   const backHome = page.getByRole('link', { name: /بازگشت به خانه/ })
   await expect(backHome).toBeVisible()
-  await expect(backHome).toHaveAttribute('href', /\/fa$/)
+  expect(new URL((await backHome.getAttribute('href')) ?? '', page.url()).href).toBe(new URL('/', page.url()).href)
 
   expect(problems).toEqual([])
 })
 
 test('reduced motion disables marquee animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await visit(page, '/fa')
+  await visit(page, '/')
 
   const hasReducedClass = await page.evaluate(() =>
     document.documentElement.classList.contains('reduced-motion'),

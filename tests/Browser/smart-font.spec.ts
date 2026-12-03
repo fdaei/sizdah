@@ -126,7 +126,7 @@ test.describe('font delivery', () => {
   }
 
   test('the browser can load Lahzeh and Peyda', async ({ page }) => {
-    await page.goto('/fa')
+    await page.goto('/')
     await page.waitForLoadState('networkidle')
 
     const loaded = await page.evaluate(async () => {
@@ -156,7 +156,7 @@ test.describe('site-wide digits', () => {
    */
 
   test('Lahzeh draws the digits inside ordinary body copy', async ({ page }) => {
-    await page.goto('/fa')
+    await page.goto('/')
     await page.waitForLoadState('networkidle')
 
     const widths = await page.evaluate(async () => {
@@ -194,7 +194,7 @@ test.describe('site-wide digits', () => {
   })
 
   test('the digit range claims figures and nothing else', async ({ page }) => {
-    await page.goto('/fa')
+    await page.goto('/')
     await page.waitForLoadState('networkidle')
 
     const range = await page.evaluate(() => {
@@ -219,7 +219,7 @@ test.describe('site-wide digits', () => {
   })
 
   test('Lahzeh leads the Persian stacks, and only those', async ({ page }) => {
-    await page.goto('/fa')
+    await page.goto('/')
     await page.waitForLoadState('networkidle')
 
     const leads = await page.evaluate(() => {
@@ -276,7 +276,7 @@ test.describe('site-wide digits', () => {
 
     expect(stylesheet, 'no CSS in the Vite manifest — run npm run build').toBeTruthy()
 
-    await page.goto('/fa')
+    await page.goto('/')
     const tracking = await page.evaluate(async (href: string) => {
       const link = document.createElement('link')
       link.rel = 'stylesheet'
@@ -311,7 +311,7 @@ test.describe('site-wide digits', () => {
   })
 
   test('the document root renders through one of those stacks', async ({ page }) => {
-    await page.goto('/fa')
+    await page.goto('/')
     await page.waitForLoadState('networkidle')
 
     // app.blade.php puts font-arabic / font-sans on <html> from the locale.
@@ -328,7 +328,7 @@ test.describe('site-wide digits', () => {
 
 test.describe('face resolution in the browser', () => {
   test('the Tailwind tokens lead with the intended families', async ({ page }) => {
-    await page.goto('/fa')
+    await page.goto('/')
     await page.waitForLoadState('networkidle')
 
     const families = await page.evaluate(() => {
@@ -362,7 +362,7 @@ test.describe('face resolution in the browser', () => {
   })
 
   test('a numeric run inside RTL copy is bidi-isolated', async ({ page }) => {
-    await page.goto('/fa')
+    await page.goto('/')
     await page.waitForLoadState('networkidle')
 
     // The markup shape <SmartText> emits for mixed content.

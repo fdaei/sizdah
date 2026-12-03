@@ -35,7 +35,7 @@ final class Media extends Model
 
     public const LIBRARY_DIR = 'library';
 
-    public const TYPES = ['image' => 'تصویر', 'video' => 'ویدیو', 'audio' => 'صوت', 'document' => 'سند'];
+    public const TYPES = ['image' => 'Image', 'video' => 'Video', 'audio' => 'Audio', 'document' => 'Document'];
 
     /** Upload whitelist; also what sync() indexes. */
     public const MIMES = [

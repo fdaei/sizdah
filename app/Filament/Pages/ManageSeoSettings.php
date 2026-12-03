@@ -134,12 +134,12 @@ final class ManageSeoSettings extends Page implements HasForms
 
     public static function getNavigationLabel(): string
     {
-        return 'تنظیمات سئو (SEO settings)';
+        return 'SEO settings';
     }
 
     public function getTitle(): string
     {
-        return 'تنظیمات سئو (SEO settings)';
+        return 'SEO settings';
     }
 
     public function mount(): void
@@ -184,52 +184,52 @@ final class ManageSeoSettings extends Page implements HasForms
 
     private function generalTab(): Tabs\Tab
     {
-        return Tabs\Tab::make('عمومی (General)')
+        return Tabs\Tab::make('General')
             ->icon('heroicon-o-adjustments-horizontal')
             ->schema([
                 Select::make('seo_title_separator')
-                    ->label('جداکننده عنوان (Title separator)')
+                    ->label('Title separator')
                     ->native(false)
                     ->options(array_combine(SeoTitle::SEPARATORS, SeoTitle::SEPARATORS))
-                    ->helperText('مقدار متغیر %sep% در قالب‌های عنوان.'),
+                    ->helperText('Used for %sep% in title templates.'),
 
                 ...$this->perLocale('seo_title_template', fn (string $p) => TextInput::make($p)
-                    ->label('قالب عنوان پیش‌فرض (Default title template)')
+                    ->label('Default title template')
                     ->placeholder(SeoTitle::DEFAULT_TEMPLATE)
-                    ->helperText('متغیرها: %title% · %sep% · %sitename% · %tagline% · %page%')),
+                    ->helperText('Available variables: %title% · %sep% · %sitename% · %tagline% · %page%')),
 
                 ...$this->perLocale('seo_title_template_website', fn (string $p) => TextInput::make($p)
-                    ->label('قالب عنوان صفحات و خدمات و پروژه‌ها (Pages template)')
-                    ->placeholder('خالی = قالب پیش‌فرض')),
+                    ->label('Pages template')
+                    ->placeholder('Use the default template')),
 
                 ...$this->perLocale('seo_title_template_article', fn (string $p) => TextInput::make($p)
-                    ->label('قالب عنوان مقالات (Posts template)')
-                    ->placeholder('خالی = قالب پیش‌فرض')),
+                    ->label('Posts template')
+                    ->placeholder('Use the default template')),
 
                 ...$this->perLocale('seo_default_title', fn (string $p) => TextInput::make($p)
-                    ->label('عنوان پیش‌فرض (Default title)')
-                    ->helperText('وقتی محتوا عنوانی ندارد.')
+                    ->label('Default title')
+                    ->helperText('Used when the content has no title.')
                     ->maxLength(300)),
 
                 ...$this->perLocale('seo_default_description', fn (string $p) => Textarea::make($p)
-                    ->label('توضیحات متای پیش‌فرض (Default meta description)')
+                    ->label('Default meta description')
                     ->rows(2)
                     ->maxLength(500)),
 
                 Grid::make(2)->schema([
                     FileUpload::make('seo_default_image')
-                        ->label('تصویر اشتراک‌گذاری پیش‌فرض (Default OG image)')
+                        ->label('Default OG image')
                         ->image()
                         ->directory('seo')
                         ->disk('public')
-                        ->helperText('۱۲۰۰×۶۳۰ پیکسل. وقتی محتوا تصویری ندارد.'),
+                        ->helperText('1200 × 630 pixels. Used when the content has no image.'),
 
                     Select::make('seo_default_twitter_card')
-                        ->label('نوع کارت توییتر پیش‌فرض (Default X card)')
+                        ->label('Default X card')
                         ->native(false)
                         ->options([
-                            'summary_large_image' => 'تصویر بزرگ (summary_large_image)',
-                            'summary' => 'خلاصه (summary)',
+                            'summary_large_image' => 'summary_large_image',
+                            'summary' => 'summary',
                         ]),
                 ]),
             ]);
@@ -240,126 +240,126 @@ final class ManageSeoSettings extends Page implements HasForms
         $isOrg = fn (Get $get): bool => $get('seo_kg_type') !== 'Person';
         $isLocal = fn (Get $get): bool => $get('seo_kg_type') !== 'Person' && filled($get('seo_kg_business_type'));
 
-        return Tabs\Tab::make('نمودار دانش و سئوی محلی (Knowledge Graph & Local SEO)')
+        return Tabs\Tab::make('Knowledge Graph & Local SEO')
             ->icon('heroicon-o-building-storefront')
             ->schema([
                 Select::make('seo_kg_type')
-                    ->label('سایت نماینده‌ی کیست؟ (Organization or Person)')
+                    ->label('Organization or Person')
                     ->native(false)
                     ->live()
-                    ->options(['Organization' => 'سازمان / شرکت (Organization)', 'Person' => 'شخص (Person)']),
+                    ->options(['Organization' => 'Organization', 'Person' => 'Person']),
 
                 ...$this->perLocale('seo_organization_name', fn (string $p) => TextInput::make($p)
-                    ->label('نام (Name)')
+                    ->label('Name')
                     ->maxLength(300)),
 
                 ...$this->perLocale('seo_kg_alternate_name', fn (string $p) => TextInput::make($p)
-                    ->label('نام جایگزین (Alternate name)')
-                    ->helperText('مثلاً نام انگلیسی یا مخفف برند.')
+                    ->label('Alternate name')
+                    ->helperText('For example, the English name or brand abbreviation.')
                     ->maxLength(300)),
 
                 FileUpload::make('seo_kg_logo')
-                    ->label('لوگو (Logo)')
+                    ->label('Logo')
                     ->image()
                     ->directory('seo')
                     ->disk('public')
-                    ->helperText('مربع، حداقل ۱۱۲×۱۱۲ پیکسل. خالی = آیکون ۵۱۲ سایت.')
+                    ->helperText('Use a square image of at least 112 × 112 pixels. Leave blank to use the 512-pixel site icon.')
                     ->visible($isOrg),
 
                 Select::make('seo_kg_business_type')
-                    ->label('نوع کسب‌وکار محلی (Local business type)')
+                    ->label('Local business type')
                     ->native(false)
-                    ->placeholder('بدون سئوی محلی')
+                    ->placeholder('Disable local SEO')
                     ->live()
                     ->visible($isOrg)
                     ->options([
-                        'ProfessionalService' => 'خدمات حرفه‌ای (ProfessionalService)',
-                        'LocalBusiness' => 'کسب‌وکار محلی (LocalBusiness)',
-                        'MarketingAgency' => 'آژانس بازاریابی (MarketingAgency — schema.org pending)',
+                        'ProfessionalService' => 'ProfessionalService',
+                        'LocalBusiness' => 'LocalBusiness',
+                        'MarketingAgency' => 'Marketing agency (proposed Schema.org type)',
                     ]),
 
                 Grid::make(2)->visible($isLocal)->schema([
-                    ...$this->perLocale('seo_kg_street', fn (string $p) => TextInput::make($p)->label('نشانی (Street address)')),
-                    ...$this->perLocale('seo_kg_locality', fn (string $p) => TextInput::make($p)->label('شهر (City)')->placeholder('کرمان')),
-                    ...$this->perLocale('seo_kg_region', fn (string $p) => TextInput::make($p)->label('استان (Region)')->placeholder('کرمان')),
-                    TextInput::make('seo_kg_postal_code')->label('کد پستی (Postal code)')->extraInputAttributes(['dir' => 'ltr']),
-                    TextInput::make('seo_kg_country')->label('کشور (Country code)')->maxLength(2)->extraInputAttributes(['dir' => 'ltr']),
-                    TextInput::make('seo_kg_lat')->label('عرض جغرافیایی (Latitude)')->numeric()->extraInputAttributes(['dir' => 'ltr'])
+                    ...$this->perLocale('seo_kg_street', fn (string $p) => TextInput::make($p)->label('Street address')),
+                    ...$this->perLocale('seo_kg_locality', fn (string $p) => TextInput::make($p)->label('City')->placeholder('Kerman')),
+                    ...$this->perLocale('seo_kg_region', fn (string $p) => TextInput::make($p)->label('Region')->placeholder('Kerman')),
+                    TextInput::make('seo_kg_postal_code')->label('Postal code')->extraInputAttributes(['dir' => 'ltr']),
+                    TextInput::make('seo_kg_country')->label('Country code')->maxLength(2)->extraInputAttributes(['dir' => 'ltr']),
+                    TextInput::make('seo_kg_lat')->label('Latitude')->numeric()->extraInputAttributes(['dir' => 'ltr'])
                         ->rule('between:-90,90'),
-                    TextInput::make('seo_kg_lng')->label('طول جغرافیایی (Longitude)')->numeric()->extraInputAttributes(['dir' => 'ltr'])
+                    TextInput::make('seo_kg_lng')->label('Longitude')->numeric()->extraInputAttributes(['dir' => 'ltr'])
                         ->rule('between:-180,180'),
-                    TextInput::make('seo_kg_phone')->label('تلفن (Phone)')->tel()->extraInputAttributes(['dir' => 'ltr'])
+                    TextInput::make('seo_kg_phone')->label('Phone')->tel()->extraInputAttributes(['dir' => 'ltr'])
                         ->placeholder('+98 34 ...'),
-                    TextInput::make('seo_kg_email')->label('ایمیل (Email)')->email()->extraInputAttributes(['dir' => 'ltr']),
-                    TextInput::make('seo_kg_price_range')->label('محدوده قیمت (Price range)')->placeholder('$$')->maxLength(10),
-                    ...$this->perLocale('seo_kg_area_served', fn (string $p) => TextInput::make($p)->label('محدوده خدمت‌رسانی (Area served)')->placeholder('ایران')),
+                    TextInput::make('seo_kg_email')->label('Email')->email()->extraInputAttributes(['dir' => 'ltr']),
+                    TextInput::make('seo_kg_price_range')->label('Price range')->placeholder('$$')->maxLength(10),
+                    ...$this->perLocale('seo_kg_area_served', fn (string $p) => TextInput::make($p)->label('Area served')->placeholder('Iran')),
                 ]),
 
                 Repeater::make('seo_kg_hours')
-                    ->label('ساعات کاری (Opening hours)')
+                    ->label('Opening hours')
                     ->visible($isLocal)
-                    ->addActionLabel('افزودن بازه')
+                    ->addActionLabel('Add hours')
                     ->columns(3)
                     ->defaultItems(0)
                     ->schema([
                         CheckboxList::make('days')
-                            ->label('روزها')
+                            ->label('Days')
                             ->columns(4)
                             ->columnSpanFull()
                             ->required()
                             ->options([
-                                'Saturday' => 'شنبه', 'Sunday' => 'یکشنبه', 'Monday' => 'دوشنبه', 'Tuesday' => 'سه‌شنبه',
-                                'Wednesday' => 'چهارشنبه', 'Thursday' => 'پنجشنبه', 'Friday' => 'جمعه',
+                                'Saturday' => 'Saturday', 'Sunday' => 'Sunday', 'Monday' => 'Monday', 'Tuesday' => 'Tuesday',
+                                'Wednesday' => 'Wednesday', 'Thursday' => 'Thursday', 'Friday' => 'Friday',
                             ]),
-                        TimePicker::make('opens')->label('از')->seconds(false)->required(),
-                        TimePicker::make('closes')->label('تا')->seconds(false)->required(),
+                        TimePicker::make('opens')->label('Opens at')->seconds(false)->required(),
+                        TimePicker::make('closes')->label('Closes at')->seconds(false)->required(),
                     ]),
 
                 Toggle::make('seo_schema_reviews')
-                    ->label('نظرات مشتریان در اسکیما (Testimonials as Review schema)')
-                    ->helperText('پیش‌فرض خاموش. گوگل برای نظرات «سازمان درباره‌ی خودش» ستاره نشان نمی‌دهد و نظرات امتیاز ندارند، پس AggregateRating ساخته نمی‌شود.'),
+                    ->label('Testimonials as Review schema')
+                    ->helperText('Off by default. Google does not show stars for self-serving organization reviews. Testimonials have no numeric rating, so no AggregateRating is generated.'),
 
                 Placeholder::make('kg_same_as')
-                    ->label('پروفایل‌های اجتماعی (sameAs)')
-                    ->content(new HtmlString('به‌طور خودکار از «Social media links» خوانده می‌شود.')),
+                    ->label('sameAs')
+                    ->content(new HtmlString('Uses entries from Social media links.')),
             ]);
     }
 
     private function searchAppearanceTab(): Tabs\Tab
     {
-        return Tabs\Tab::make('نمایش در جستجو (Search appearance)')
+        return Tabs\Tab::make('Search appearance')
             ->icon('heroicon-o-eye')
             ->schema([
                 Toggle::make('seo_noindex_site')
-                    ->label('جلوگیری از ایندکس کل سایت (Discourage search engines)')
-                    ->helperText(new HtmlString('<b style="color:#dc2626">خطرناک:</b> همه‌ی صفحات noindex می‌شوند — فقط برای سایت آزمایشی (staging). روی سرور با APP_ENV=staging خودکار فعال است.')),
+                    ->label('Discourage search engines')
+                    ->helperText(new HtmlString('<b style="color:#dc2626">Use on staging only.</b> This sets all pages to noindex and is enabled automatically when APP_ENV=staging.')),
 
-                Toggle::make('seo_noindex_search')->label('noindex برای نتایج جستجوی داخلی (Search results)'),
-                Toggle::make('seo_noindex_paginated')->label('noindex برای صفحه ۲ به بعد آرشیوها (Paginated pages)')
-                    ->helperText('توصیه‌ی فعلی گوگل: خاموش بماند (صفحات بعدی self-canonical و قابل ایندکس).'),
-                Toggle::make('seo_noindex_post_category')->label('noindex برای دسته‌بندی مقالات (Categories)'),
-                Toggle::make('seo_noindex_post_tag')->label('noindex برای برچسب‌های مقالات (Tags)'),
+                Toggle::make('seo_noindex_search')->label('Set internal search results to noindex'),
+                Toggle::make('seo_noindex_paginated')->label('Set archive pages 2 and later to noindex')
+                    ->helperText('Leave off to keep subsequent pages indexable with their own canonical URLs.'),
+                Toggle::make('seo_noindex_post_category')->label('Set article categories to noindex'),
+                Toggle::make('seo_noindex_post_tag')->label('Set article tags to noindex'),
 
                 Toggle::make('seo_breadcrumbs_enabled')
-                    ->label('بردکرامب در سایت و اسکیما (Breadcrumbs)')
-                    ->helperText('مسیر صفحه بالای همهٔ صفحه‌ها (به‌جز خانه) و BreadcrumbList در اسکیما.')
+                    ->label('Breadcrumbs')
+                    ->helperText('Show breadcrumbs above all pages except Home and include BreadcrumbList in structured data.')
                     ->live(),
                 ...$this->perLocale('seo_breadcrumb_home', fn (string $p) => TextInput::make($p)
-                    ->label('عنوان «خانه» در بردکرامب (Breadcrumb home label)')
+                    ->label('Breadcrumb home label')
                     ->placeholder(__('seo.breadcrumbs.home'))),
 
                 Toggle::make('seo_slug_redirect')
-                    ->label('ریدایرکت خودکار هنگام تغییر نامک (Redirect on slug change)')
-                    ->helperText('وقتی نامک مقاله، نمونه‌کار، خدمت، دسته‌بندی یا برچسب عوض شود، آدرس قبلی به آدرس جدید منتقل می‌شود.')
+                    ->label('Redirect on slug change')
+                    ->helperText('Redirect the old URL when an article, project, service, category, or tag slug changes.')
                     ->live(),
                 Select::make('seo_slug_redirect_status')
-                    ->label('کد وضعیت ریدایرکت (Status code)')
+                    ->label('Status code')
                     ->options([
-                        '301' => '301 — دائمی، پیشنهادی برای سئو (Permanent)',
-                        '302' => '302 — موقت (Temporary)',
+                        '301' => '301 — Permanent (recommended)',
+                        '302' => '302 — Temporary',
                         '303' => '303 — See Other',
-                        '307' => '307 — موقت، حفظ متد (Temporary Redirect)',
-                        '308' => '308 — دائمی، حفظ متد (Permanent Redirect)',
+                        '307' => '307 — Temporary, preserves method',
+                        '308' => '308 — Permanent, preserves method',
                     ])
                     ->native(false)
                     ->selectablePlaceholder(false)
@@ -372,10 +372,10 @@ final class ManageSeoSettings extends Page implements HasForms
         $code = fn (string $key, string $label, string $meta): TextInput => TextInput::make($key)
             ->label($label)
             ->extraInputAttributes(['dir' => 'ltr'])
-            ->helperText("فقط مقدار content از تگ {$meta}؛ اگر کل تگ را بچسبانید، خودکار استخراج می‌شود.")
+            ->helperText("Enter the content value of the {$meta}, or paste the full tag to extract it automatically.")
             ->dehydrateStateUsing(fn (?string $state): ?string => self::extractContent($state));
 
-        return Tabs\Tab::make('ابزارهای وبمستر (Webmaster tools)')
+        return Tabs\Tab::make('Webmaster tools')
             ->icon('heroicon-o-check-badge')
             ->schema([
                 $code('seo_verify_google', 'Google Search Console', 'google-site-verification'),
@@ -384,42 +384,42 @@ final class ManageSeoSettings extends Page implements HasForms
                 $code('seo_verify_baidu', 'Baidu Webmaster', 'baidu-site-verification'),
 
                 Toggle::make('seo_indexnow_enabled')
-                    ->label('IndexNow — اطلاع فوری به بینگ و یاندکس هنگام انتشار')
+                    ->label('Notify Bing and Yandex when content is published')
                     ->live()
                     ->helperText(fn (): HtmlString => new HtmlString(
-                        'کلید به‌طور خودکار ساخته می‌شود و در <span dir="ltr"><a href="'.e(url('/'.IndexNow::ensureKey().'.txt')).'" target="_blank" style="text-decoration:underline">'.e(IndexNow::ensureKey()).'.txt</a></span> قرار دارد. گوگل از IndexNow پشتیبانی نمی‌کند؛ برای گوگل نقشه سایت کافی است.'
+                        'The key is generated automatically and available at <span dir="ltr"><a href="'.e(url('/'.IndexNow::ensureKey().'.txt')).'" target="_blank" style="text-decoration:underline">'.e(IndexNow::ensureKey()).'.txt</a></span>. Use the sitemap for Google.'
                     )),
             ]);
     }
 
     private function robotsTab(): Tabs\Tab
     {
-        return Tabs\Tab::make('ویرایش robots.txt')
+        return Tabs\Tab::make('Customize robots.txt')
             ->icon('heroicon-o-document-text')
             ->schema([
                 Textarea::make('seo_robots_txt')
-                    ->label('محتوای robots.txt')
+                    ->label('robots.txt contents')
                     ->rows(12)
                     ->placeholder(SitemapController::DEFAULT_ROBOTS_RULES)
                     ->extraInputAttributes(['dir' => 'ltr', 'style' => 'font-family: ui-monospace, monospace'])
-                    ->helperText(new HtmlString('خالی = پیش‌فرض بالا. خط <code>Sitemap:</code> را ننویسید؛ آدرس کامل نقشه سایت همیشه خودکار اضافه می‌شود. <a href="/robots.txt" target="_blank" style="text-decoration:underline">مشاهده robots.txt فعلی</a>')),
+                    ->helperText(new HtmlString('Leave blank to use the default. The <code>Sitemap:</code> line is appended automatically. <a href="/robots.txt" target="_blank" style="text-decoration:underline">View current robots.txt</a>')),
             ]);
     }
 
     private function codeTab(): Tabs\Tab
     {
-        return Tabs\Tab::make('کدهای سفارشی (Custom code)')
+        return Tabs\Tab::make('Custom code')
             ->icon('heroicon-o-code-bracket-square')
             ->schema([
                 Placeholder::make('code_warning')->hiddenLabel()->content(new HtmlString(
-                    '<span style="color:#dc2626">کد اینجا بدون تغییر در همه‌ی صفحات اجرا می‌شود. فقط کد ابزارهای معتبر (آنالیتیکس، پیکسل، چت) را بچسبانید. گوگل آنالیتیکس/تگ‌منیجر از قبل در فایل .env تنظیم شده؛ دوباره اضافه نکنید.</span>'
+                    '<span style="color:#dc2626">Code entered here runs as written on every page. Add code from trusted tools only. Google Analytics and Tag Manager are configured in .env.</span>'
                 )),
                 Textarea::make('seo_head_code')
-                    ->label('کد داخل <head> (Header code)')
+                    ->label('Header code')
                     ->rows(6)
                     ->extraInputAttributes(['dir' => 'ltr', 'style' => 'font-family: ui-monospace, monospace']),
                 Textarea::make('seo_body_code')
-                    ->label('کد انتهای <body> (Footer code)')
+                    ->label('Footer code')
                     ->rows(6)
                     ->extraInputAttributes(['dir' => 'ltr', 'style' => 'font-family: ui-monospace, monospace']),
             ]);
@@ -449,13 +449,13 @@ final class ManageSeoSettings extends Page implements HasForms
 
         SiteSettings::flush();
 
-        Notification::make()->success()->title('تنظیمات سئو ذخیره شد')->send();
+        Notification::make()->success()->title('SEO settings saved')->send();
     }
 
     /** @return array<int, Action> */
     protected function getFormActions(): array
     {
-        return [Action::make('save')->label('ذخیره (Save changes)')->submit('save')];
+        return [Action::make('save')->label('Save changes')->submit('save')];
     }
 
     /**
@@ -469,9 +469,9 @@ final class ManageSeoSettings extends Page implements HasForms
         $locales = config('locales.supported');
 
         return collect($locales)->map(function (array $cfg, string $locale) use ($key, $make, $locales): Component {
-            $field = $make("{$key}.{$locale}")->extraAttributes(['dir' => $cfg['direction'], 'lang' => $cfg['html_lang']]);
+            $field = $make("{$key}.{$locale}")->extraInputAttributes(['dir' => $cfg['direction'], 'lang' => $cfg['html_lang']]);
 
-            return count($locales) > 1 ? $field->label($field->getLabel().' — '.$cfg['native']) : $field;
+            return count($locales) > 1 ? $field->label($field->getLabel().' — '.$cfg['name']) : $field;
         })->values()->all();
     }
 

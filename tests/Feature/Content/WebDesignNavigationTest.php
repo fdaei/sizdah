@@ -20,17 +20,17 @@ it('places one web design link after services in the public header and follows t
 
     $urls = fn (): array => array_column(NavigationBuilder::header('fa'), 'url');
     expect($urls())->toBe([
-        '/fa', '/fa/work', '/fa/services', '/fa/services/web-design', '/fa/insights', '/fa/about', '/fa/contact',
+        '/', '/work', '/services', '/services/web-design', '/insights', '/about', '/contact',
     ]);
     expect(Menu::query()->where('location', 'header')->firstOrFail()->rootItems()
         ->where('route_name', 'services.show')->count())->toBe(1);
 
     $service->setTranslations(['fa' => ['slug' => 'web-design-renamed']]);
-    expect($urls())->toContain('/fa/services/web-design-renamed')->not->toContain('/fa/services/web-design');
+    expect($urls())->toContain('/services/web-design-renamed')->not->toContain('/services/web-design');
     $service->unpublish();
-    expect($urls())->not->toContain('/fa/services/web-design-renamed');
+    expect($urls())->not->toContain('/services/web-design-renamed');
     $service->publish();
-    expect($urls())->toContain('/fa/services/web-design-renamed');
+    expect($urls())->toContain('/services/web-design-renamed');
 });
 
 it('keeps the web design page out of new and upgraded public navigation menus', function (): void {
@@ -41,7 +41,7 @@ it('keeps the web design page out of new and upgraded public navigation menus', 
     ]);
     $service->setTranslations(['fa' => ['title' => 'طراحی و توسعه وب‌سایت', 'slug' => 'web-design']]);
     $this->seed(SiteSettingsSeeder::class);
-    $path = '/fa/services/web-design';
+    $path = '/services/web-design';
     $urls = fn (): array => array_column(NavigationBuilder::header('fa'), 'url');
     expect($urls())->not->toContain($path);
 

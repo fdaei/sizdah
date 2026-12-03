@@ -7,9 +7,7 @@ namespace App\Contracts;
 /**
  * Implemented by models whose slug differs per locale (Post, Project, Page).
  *
- * Lets LocaleAlternates build a correct hreflang set: the same entity resolves
- * to /en/insights/content-direction and /fa/insights/جهت-محتوا rather than
- * reusing one slug across languages.
+ * Lets URL generators choose the entity's translated slug.
  */
 interface HasLocalisedSlugs
 {

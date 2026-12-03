@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\PublicUrl;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Any GET/HEAD whose scheme or host differs from APP_URL — www., plain
  * http — or whose path ends in a slash is sent to the canonical URL with a
  * single 301, so http://www.example.com/fa/about/ lands on
- * https://example.com/fa/about without a redirect chain. Canonical tags,
+ * https://example.com/about without a redirect chain. Canonical tags,
  * hreflang, sitemap and Open Graph URLs are all generated from that same
  * origin, so crawl signals are never split across hosts.
  *
@@ -54,10 +55,16 @@ final class RedirectToCanonicalHost
             return $next($request);
         }
 
-        $query = $request->getQueryString();
+        $target = PublicUrl::withoutLegacyPrefix($trimmed);
+        $query = (string) $request->server->get('QUERY_STRING');
+
+        // A download signature covers the original URL, including its path.
+        if (preg_match('~^/fa/lead-magnet/[^/]+/download$~', $path) && $request->query->has('signature')) {
+            return $next($request);
+        }
 
         return redirect()->away(
-            "{$scheme}://{$host}{$port}{$trimmed}".($query ? "?{$query}" : ''),
+            "{$scheme}://{$host}{$port}{$target}".($query !== '' ? "?{$query}" : ''),
             301,
         );
     }

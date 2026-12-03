@@ -45,7 +45,7 @@ it('flags missing keyphrase, missing alt text and keyword stuffing', function ()
 it('counts internal and outbound links', function (): void {
     config(['app.url' => 'https://sizdahmarketing.com']);
     $r = SeoAnalyzer::analyze([
-        'content' => '<p><a href="/fa/about">a</a> <a href="https://sizdahmarketing.com/fa">b</a> <a href="https://x.com">c</a></p>',
+        'content' => '<p><a href="/about">a</a> <a href="https://sizdahmarketing.com/">b</a> <a href="https://x.com">c</a></p>',
     ])['seo']['checks'];
 
     expect(collect($r)->firstWhere('id', 'internal_links')['text'])->toContain('2')

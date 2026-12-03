@@ -63,12 +63,12 @@ final class PostCategoryResource extends Resource
                 ->columns(2)
                 ->schema([
                     Select::make('parent_id')
-                        ->label('دستهٔ والد (Parent category)')
-                        ->placeholder('ندارد — دستهٔ اصلی (Top level)')
+                        ->label('Parent category')
+                        ->placeholder('Top level')
                         ->options(fn (?PostCategory $record): array => self::pathOptions($record))
                         ->searchable()
                         ->native(false)
-                        ->helperText('زیردسته‌ها زیر دستهٔ والد در منو، فیلتر مقالات و بردکرامب نمایش داده می‌شوند.'),
+                        ->helperText('Subcategories appear under their parent in menus, article filters, and breadcrumbs.'),
 
                     TextInput::make('sort_order')->numeric()->default(0),
                 ]),
@@ -108,7 +108,7 @@ final class PostCategoryResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('parent_id')
-                    ->label('والد (Parent)')
+                    ->label('Parent')
                     ->options(fn (): array => self::pathOptions(null)),
             ])
             ->actions([

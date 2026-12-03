@@ -16,12 +16,10 @@ use App\Services\SeoBuilder;
 use App\Support\LocaleAlternates;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\URL;
 
 function seoAuditRequest(string $uri, string $routeName, array $parameters = []): Request
 {
     app()->setLocale('fa');
-    URL::defaults(['locale' => 'fa']);
     $request = Request::create(url($uri));
     $route = clone Route::getRoutes()->getByName($routeName);
     $route->bind($request);
@@ -35,21 +33,21 @@ function seoAuditRequest(string $uri, string $routeName, array $parameters = [])
 }
 
 it('keeps pagination in language links without tracking or search parameters', function (): void {
-    $request = seoAuditRequest('/fa/insights?page=2&utm_source=test&q=term', 'insights.index');
+    $request = seoAuditRequest('/insights?page=2&utm_source=test&q=term', 'insights.index');
 
-    expect(LocaleAlternates::for($request))->toBe(['fa' => url('/fa/insights').'?page=2']);
+    expect(LocaleAlternates::for($request))->toBe(['fa' => url('/insights').'?page=2']);
 });
 
 it('does not advertise a missing or noindex translation', function (): void {
     config(['locales.supported.en' => config('locales.inactive.en')]);
     $post = Post::factory()->published()->create();
     $post->setTranslations(['fa' => ['title' => 'مقاله', 'slug' => 'farsi']]);
-    $request = seoAuditRequest('/fa/insights/farsi', 'insights.show', ['post' => $post]);
+    $request = seoAuditRequest('/insights/farsi', 'insights.show', ['post' => $post]);
 
-    expect(LocaleAlternates::for($request))->toBe(['fa' => url('/fa/insights/farsi')]);
+    expect(LocaleAlternates::for($request))->toBe(['fa' => url('/insights/farsi')]);
 
     $post->setTranslations(['en' => ['title' => 'Article', 'slug' => 'english']]);
-    expect(LocaleAlternates::for($request)['en'])->toBe(url('/en/insights/english'));
+    expect(LocaleAlternates::for($request)['en'])->toBe(url('/insights/english'));
 
     $post->saveSeo(['en' => ['robots_index' => false]]);
     expect(LocaleAlternates::for($request))->not->toHaveKey('en');
@@ -62,10 +60,10 @@ it('uses the real service slug in each language', function (): void {
         'fa' => ['title' => 'برندینگ', 'slug' => 'brand-fa'],
         'en' => ['title' => 'Branding', 'slug' => 'branding'],
     ]);
-    $request = seoAuditRequest('/fa/services/brand-fa', 'services.show');
+    $request = seoAuditRequest('/services/brand-fa', 'services.show');
 
     expect(LocaleAlternates::for($request))->toBe([
-        'fa' => url('/fa/services/brand-fa'), 'en' => url('/en/services/branding'),
+        'fa' => url('/services/brand-fa'), 'en' => url('/services/branding'),
     ]);
 });
 
@@ -73,9 +71,9 @@ it('does not advertise untranslated or noindex static pages', function (): void 
     config(['locales.supported.en' => config('locales.inactive.en')]);
     $page = Page::factory()->create(['key' => 'about']);
     $page->setTranslations(['fa' => ['title' => 'درباره ما']]);
-    $request = seoAuditRequest('/fa/about', 'about');
+    $request = seoAuditRequest('/about', 'about');
 
-    expect(LocaleAlternates::for($request))->toBe(['fa' => url('/fa/about')]);
+    expect(LocaleAlternates::for($request))->toBe(['fa' => url('/about')]);
 
     $page->setTranslations(['en' => ['title' => 'About']]);
     expect(LocaleAlternates::for($request))->toHaveKey('en');
@@ -85,33 +83,33 @@ it('does not advertise untranslated or noindex static pages', function (): void 
 });
 
 it('gives paginated archives distinct titles and respects custom page templates', function (): void {
-    seoAuditRequest('/fa/insights?page=2', 'insights.index');
+    seoAuditRequest('/insights?page=2', 'insights.index');
 
     expect(SeoTitle::render('%title%', 'مقالات'))->toBe('مقالات — صفحهٔ 2')
         ->and(SeoTitle::render('%title% | %page%', 'مقالات'))->toBe('مقالات | 2');
 
-    seoAuditRequest('/fa/about?page=2', 'about');
+    seoAuditRequest('/about?page=2', 'about');
     expect(SeoTitle::render('%title%', 'درباره ما'))->toBe('درباره ما');
 });
 
 it('preserves pagination on clean self canonicals but ignores page parameters on static pages', function (): void {
     $page = Page::factory()->create(['key' => 'insights']);
     $page->setTranslations(['fa' => ['title' => 'مقالات']]);
-    $request = seoAuditRequest('/fa/insights?page=2', 'insights.index');
+    $request = seoAuditRequest('/insights?page=2', 'insights.index');
     $page->saveSeo(['fa' => ['canonical_url' => $request->url().'?utm_source=old']]);
     $seo = SeoBuilder::forPage($page, $request->url());
 
     expect($seo['canonical'])->toBe($request->url().'?page=2');
 
-    $request = seoAuditRequest('/fa/about?page=2', 'about');
+    $request = seoAuditRequest('/about?page=2', 'about');
     expect(SeoBuilder::forPage(null, $request->url())['canonical'])->toBe($request->url());
 });
 
 it('derives legal descriptions from their own content and archive descriptions from their names', function (): void {
-    seoAuditRequest('/fa/privacy-policy', 'legal.privacy');
+    seoAuditRequest('/privacy-policy', 'legal.privacy');
     $page = Page::factory()->create(['key' => 'privacy-policy']);
     $page->setTranslations(['fa' => ['title' => 'حریم خصوصی', 'content' => '<p>نحوهٔ نگهداری اطلاعات تماس شما.</p>']]);
-    expect(SeoBuilder::forPage($page, url('/fa/privacy-policy'))['description'])->toBe('نحوهٔ نگهداری اطلاعات تماس شما.');
+    expect(SeoBuilder::forPage($page, url('/privacy-policy'))['description'])->toBe('نحوهٔ نگهداری اطلاعات تماس شما.');
 
     $category = PostCategory::create(['sort_order' => 0]);
     $category->setTranslations(['fa' => ['name' => 'برندینگ', 'slug' => 'branding']]);
@@ -123,10 +121,10 @@ it('derives legal descriptions from their own content and archive descriptions f
 });
 
 it('uses the original service image in social metadata and structured data', function (): void {
-    seoAuditRequest('/fa/services/branding', 'services.show');
+    seoAuditRequest('/services/branding', 'services.show');
     $service = Service::create(['status' => PublicationStatus::Published, 'published_at' => now(), 'image_path' => 'services/seo-prepared.avif']);
     $service->setTranslations(['fa' => ['title' => 'برندینگ', 'slug' => 'branding']]);
-    $seo = SeoBuilder::forService($service, url('/fa/services/branding'));
+    $seo = SeoBuilder::forService($service, url('/services/branding'));
 
     expect($seo['image'])->toBe(url('/storage/services/seo-prepared.avif'))
         ->and(collect($seo['schema']['@graph'])->firstWhere('@type', 'Service')['image'])->toBe($seo['image']);
@@ -154,7 +152,7 @@ it('does not repeat a featured article or another grid item on the second page',
         $post->setTranslations(['fa' => ['title' => 'مقاله '.$index, 'slug' => 'audit-article-'.$index]]);
     }
     $pages = [];
-    foreach (['/fa/insights', '/fa/insights?page=2'] as $url) {
+    foreach (['/insights', '/insights?page=2'] as $url) {
         $html = $this->get($url)->assertOk()->getContent();
         $dom = new DOMDocument;
         @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);

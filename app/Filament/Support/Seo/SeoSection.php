@@ -58,16 +58,15 @@ final class SeoSection
 
         $body = count($locales) > 1
             ? [Tabs::make('seo-locales')->tabs(collect($locales)->map(
-                fn (array $cfg, string $locale): Tabs\Tab => Tabs\Tab::make($cfg['native'])
-                    ->schema($perLocale($locale))
-                    ->extraAttributes(['dir' => $cfg['direction'], 'lang' => $cfg['html_lang']]),
+                fn (array $cfg, string $locale): Tabs\Tab => Tabs\Tab::make($cfg['name'])
+                    ->schema($perLocale($locale)),
             )->values()->all())]
             : $perLocale((string) array_key_first($locales));
 
-        return Section::make('سئو (Yoast SEO)')
+        return Section::make('Yoast SEO')
             ->description(new HtmlString(
-                'عنوان، توضیحات، تحلیل سئو و خوانایی، شبکه‌های اجتماعی، اسکیما و تنظیمات پیشرفته — '
-                .'<a href="'.e(SeoGuide::getUrl()).'" target="_blank" style="text-decoration:underline">راهنمای سئو (SEO guide)</a>'
+                'Page metadata, SEO and readability analysis, social previews, schema, and indexing settings. '
+                .'<a href="'.e(SeoGuide::getUrl()).'" target="_blank" style="text-decoration:underline">SEO guide</a>'
             ))
             ->icon('heroicon-o-magnifying-glass-circle')
             ->collapsible()
@@ -80,15 +79,15 @@ final class SeoSection
         $dir = config("locales.supported.{$locale}.direction");
 
         return Tabs::make("seo-{$locale}")
-            ->extraAttributes(['dir' => $dir])
+            ->extraAttributes(['data-content-direction' => $dir])
             ->tabs([
-                Tabs\Tab::make('سئو (SEO)')
+                Tabs\Tab::make('SEO')
                     ->icon('heroicon-o-magnifying-glass')
                     ->badge(fn (Get $get, ?Model $record): string => (string) self::analysis($ctx, $get, $locale, $record)['seo']['score'])
                     ->badgeColor(fn (Get $get, ?Model $record): string => self::color(self::analysis($ctx, $get, $locale, $record)['seo']['score']))
                     ->schema(self::seoTab($ctx, $locale)),
 
-                Tabs\Tab::make('خوانایی (Readability)')
+                Tabs\Tab::make('Readability')
                     ->icon('heroicon-o-book-open')
                     ->badge(fn (Get $get, ?Model $record): string => (string) self::analysis($ctx, $get, $locale, $record)['readability']['score'])
                     ->badgeColor(fn (Get $get, ?Model $record): string => self::color(self::analysis($ctx, $get, $locale, $record)['readability']['score']))
@@ -97,19 +96,19 @@ final class SeoSection
                             ->hiddenLabel()
                             ->content(fn (Get $get, ?Model $record): HtmlString => self::panel(
                                 self::analysis($ctx, $get, $locale, $record)['readability'],
-                                'تحلیل خوانایی (Readability analysis)',
+                                'Readability analysis',
                             )),
                     ]),
 
-                Tabs\Tab::make('شبکه‌های اجتماعی (Social)')
+                Tabs\Tab::make('Social')
                     ->icon('heroicon-o-share')
                     ->schema(self::socialTab($ctx, $locale)),
 
-                Tabs\Tab::make('اسکیما (Schema)')
+                Tabs\Tab::make('Schema')
                     ->icon('heroicon-o-code-bracket')
                     ->schema(self::schemaTab($ctx, $locale)),
 
-                Tabs\Tab::make('پیشرفته (Advanced)')
+                Tabs\Tab::make('Advanced')
                     ->icon('heroicon-o-cog-6-tooth')
                     ->schema(self::advancedTab($locale)),
             ]);
@@ -123,7 +122,7 @@ final class SeoSection
 
         return [
             Placeholder::make("seo_serp_{$locale}")
-                ->label('پیش‌نمایش گوگل (Google preview)')
+                ->label('Google preview')
                 ->content(fn (Get $get, ?Model $record): HtmlString => new HtmlString(view('filament.seo.serp-preview', [
                     'title' => $ctx->title((array) $get("translations.{$locale}"), (array) $get($p), $locale, $record),
                     'description' => $ctx->description((array) $get("translations.{$locale}"), (array) $get($p), $locale, $record),
@@ -132,16 +131,16 @@ final class SeoSection
                 ])->render())),
 
             TextInput::make("{$p}.title")
-                ->label('عنوان سئو (SEO title)')
+                ->label('SEO title')
                 ->placeholder(SeoTitle::DEFAULT_TEMPLATE)
-                ->helperText('متغیرها (Variables): %title% · %sep% · %sitename% · %tagline% · %page% — خالی بگذارید تا از قالب پیش‌فرض استفاده شود.')
+                ->helperText('Leave blank to use the default template. Available variables: %title% · %sep% · %sitename% · %tagline% · %page%')
                 ->maxLength(250)
                 ->live(debounce: 500),
 
             ...($ctx->slugField === null ? [] : [
                 TextInput::make("translations.{$locale}.{$ctx->slugField}")
-                    ->label('نامک (Slug)')
-                    ->prefix(self::urlPrefix($ctx, $locale))
+                    ->label('Slug')
+                    ->prefix(self::urlPrefix($ctx))
                     ->required($required)
                     ->maxLength($ctx->slugMaxLength)
                     ->live(onBlur: true)
@@ -151,7 +150,7 @@ final class SeoSection
                             return;
                         }
                         if (self::cleanSlug((string) $value) === '') {
-                            $fail('نامک باید حداقل یک حرف یا عدد داشته باشد.');
+                            $fail('The slug must contain at least one letter or number.');
 
                             return;
                         }
@@ -161,41 +160,41 @@ final class SeoSection
                             ->when($record?->exists, fn ($q) => $q->where($ctx->slugForeignKey, '!=', $record->getKey()))
                             ->exists();
                         if ($taken) {
-                            $fail('این نامک (slug) قبلاً برای محتوای دیگری استفاده شده است.');
+                            $fail('This slug is already in use.');
                         }
                     })
-                    ->helperText('حروف فارسی مجاز است؛ فاصله‌ها به خط تیره تبدیل می‌شوند.'),
+                    ->helperText('Persian letters are allowed. Spaces become hyphens.'),
             ]),
 
             Textarea::make("{$p}.description")
-                ->label('توضیحات متا (Meta description)')
+                ->label('Meta description')
                 ->rows(3)
                 ->maxLength(500)
                 ->live(debounce: 500)
-                ->helperText('۱۲۰ تا ۱۵۶ نویسه توصیه می‌شود.'),
+                ->helperText('Recommended: 120–156 characters.'),
 
             Grid::make(2)->schema([
                 TextInput::make("{$p}.focus_keyword")
-                    ->label('کلمه کلیدی کانونی (Focus keyphrase)')
+                    ->label('Focus keyphrase')
                     ->maxLength(191)
                     ->live(debounce: 500),
 
                 TagsInput::make("{$p}.secondary_keywords")
-                    ->label('کلمات کلیدی مرتبط (Related keyphrases)')
-                    ->placeholder('افزودن و Enter')
+                    ->label('Related keyphrases')
+                    ->placeholder('Type a keyphrase and press Enter')
                     ->live(),
             ]),
 
             Toggle::make("{$p}.cornerstone")
-                ->label('محتوای ستون (Cornerstone content)')
-                ->helperText('مهم‌ترین و جامع‌ترین محتوای سایت؛ معیار طول متن سخت‌گیرانه‌تر می‌شود.')
+                ->label('Cornerstone content')
+                ->helperText('Mark a major, comprehensive page to apply a stricter text length check.')
                 ->live(),
 
             Placeholder::make("seo_analysis_{$locale}")
                 ->hiddenLabel()
                 ->content(fn (Get $get, ?Model $record): HtmlString => self::panel(
                     self::analysis($ctx, $get, $locale, $record)['seo'],
-                    'تحلیل سئو (SEO analysis)',
+                    'SEO analysis',
                 )),
         ];
     }
@@ -214,11 +213,11 @@ final class SeoSection
             ->maxSize(5 * 1024)
             ->live()
             ->helperText(fn (mixed $state): HtmlString => new HtmlString(
-                e(OgImageCheck::warning(...OgImageCheck::dimensions(self::uploadPath($state))) ?? 'ابعاد پیشنهادی: ۱۲۰۰×۶۳۰ پیکسل.')
+                e(OgImageCheck::warning(...OgImageCheck::dimensions(self::uploadPath($state))) ?? 'Recommended size: 1200 × 630 pixels.')
             ));
 
         $preview = fn (string $network): Placeholder => Placeholder::make("seo_{$network}_preview_{$locale}")
-            ->label('پیش‌نمایش (Preview)')
+            ->label('Preview')
             ->content(fn (Get $get, ?Model $record): HtmlString => new HtmlString(view('filament.seo.social-preview', [
                 'network' => $network,
                 'title' => $get("{$p}.{$network}_title") ?: ($network === 'twitter' ? $get("{$p}.og_title") : null)
@@ -232,13 +231,13 @@ final class SeoSection
             ])->render()));
 
         return [
-            Fieldset::make('فیسبوک / اوپن گراف (Facebook / Open Graph)')->columns(1)->schema([
+            Fieldset::make('Facebook / Open Graph')->columns(1)->schema([
                 $preview('og'),
-                TextInput::make("{$p}.og_title")->label('عنوان فیسبوک (Facebook title)')->maxLength(250)->live(debounce: 500),
-                Textarea::make("{$p}.og_description")->label('توضیحات فیسبوک (Facebook description)')->rows(2)->maxLength(500)->live(debounce: 500),
-                $image('og_image', 'تصویر فیسبوک (Facebook image)'),
+                TextInput::make("{$p}.og_title")->label('Facebook title')->maxLength(250)->live(debounce: 500),
+                Textarea::make("{$p}.og_description")->label('Facebook description')->rows(2)->maxLength(500)->live(debounce: 500),
+                $image('og_image', 'Facebook image'),
                 Placeholder::make("seo_messenger_preview_{$locale}")
-                    ->label('پیش‌نمایش لینکدین / تلگرام / واتس‌اپ')
+                    ->label('LinkedIn, Telegram, and WhatsApp previews')
                     ->content(fn (Get $get, ?Model $record): HtmlString => new HtmlString(view('filament.seo.messenger-preview', [
                         'title' => $get("{$p}.og_title")
                             ?: $ctx->title((array) $get("translations.{$locale}"), (array) $get($p), $locale, $record),
@@ -247,19 +246,19 @@ final class SeoSection
                         'host' => parse_url((string) config('app.url'), PHP_URL_HOST),
                         'dir' => config("locales.supported.{$locale}.direction"),
                     ])->render())),
-                Select::make("{$p}.og_type")->label('نوع (og:type)')->native(false)
-                    ->placeholder($ctx->isArticle ? 'article (پیش‌فرض)' : 'website (پیش‌فرض)')
+                Select::make("{$p}.og_type")->label('og:type')->native(false)
+                    ->placeholder($ctx->isArticle ? 'article (default)' : 'website (default)')
                     ->options(['website' => 'website', 'article' => 'article', 'profile' => 'profile']),
             ]),
-            Fieldset::make('توییتر / ایکس (X / Twitter)')->columns(1)->schema([
+            Fieldset::make('X / Twitter')->columns(1)->schema([
                 $preview('twitter'),
-                TextInput::make("{$p}.twitter_title")->label('عنوان توییتر (X title)')->maxLength(250)->live(debounce: 500)
-                    ->helperText('خالی = عنوان فیسبوک'),
-                Textarea::make("{$p}.twitter_description")->label('توضیحات توییتر (X description)')->rows(2)->maxLength(500)->live(debounce: 500),
-                $image('twitter_image', 'تصویر توییتر (X image)'),
-                Select::make("{$p}.twitter_card")->label('نوع کارت (Card type)')->native(false)->live()
-                    ->placeholder('summary_large_image (پیش‌فرض)')
-                    ->options(['summary_large_image' => 'تصویر بزرگ (summary_large_image)', 'summary' => 'خلاصه (summary)']),
+                TextInput::make("{$p}.twitter_title")->label('X title')->maxLength(250)->live(debounce: 500)
+                    ->helperText('Use the Facebook title'),
+                Textarea::make("{$p}.twitter_description")->label('X description')->rows(2)->maxLength(500)->live(debounce: 500),
+                $image('twitter_image', 'X image'),
+                Select::make("{$p}.twitter_card")->label('Card type')->native(false)->live()
+                    ->placeholder('summary_large_image (default)')
+                    ->options(['summary_large_image' => 'summary_large_image', 'summary' => 'summary']),
             ]),
         ];
     }
@@ -271,58 +270,58 @@ final class SeoSection
 
         return [
             Select::make("{$p}.schema_type")
-                ->label('نوع صفحه (Page type)')
+                ->label('Page type')
                 ->native(false)
-                ->placeholder("پیش‌فرض ({$ctx->defaultPageType})")
+                ->placeholder("Default ({$ctx->defaultPageType})")
                 ->options(SchemaPageType::options())
                 ->live(),
 
             ...($ctx->isArticle ? [
                 Select::make("{$p}.article_type")
-                    ->label('نوع مقاله (Article type)')
+                    ->label('Article type')
                     ->native(false)
-                    ->placeholder('پیش‌فرض (BlogPosting)')
+                    ->placeholder('BlogPosting')
                     ->options(SchemaArticleType::options())
                     ->live(),
             ] : []),
 
-            Fieldset::make('فیلدهای اسکیما (Schema fields)')
+            Fieldset::make('Schema fields')
                 ->columns(2)
                 ->schema([
-                    TextInput::make("{$p}.schema_data.headline")->label('عنوان (headline)')->maxLength(110)
+                    TextInput::make("{$p}.schema_data.headline")->label('headline')->maxLength(110)
                         ->visible($ctx->isArticle),
-                    TextInput::make("{$p}.schema_data.service_type")->label('نوع خدمت (serviceType)')
+                    TextInput::make("{$p}.schema_data.service_type")->label('serviceType')
                         ->visible(fn (Get $get): bool => $ctx->defaultPageType === 'Service' || $get("{$p}.schema_type") === 'Service'),
-                    TextInput::make("{$p}.schema_data.area_served")->label('محدوده خدمت (areaServed)')
-                        ->placeholder('ایران')
+                    TextInput::make("{$p}.schema_data.area_served")->label('areaServed')
+                        ->placeholder('Iran')
                         ->visible(fn (Get $get): bool => $ctx->defaultPageType === 'Service' || $get("{$p}.schema_type") === 'Service'),
-                    TextInput::make("{$p}.schema_data.about")->label('موضوع (about)'),
-                    TextInput::make("{$p}.schema_data.keywords")->label('کلمات کلیدی (keywords)')
-                        ->helperText('خالی = کلمه کلیدی کانونی + مرتبط'),
+                    TextInput::make("{$p}.schema_data.about")->label('about'),
+                    TextInput::make("{$p}.schema_data.keywords")->label('keywords')
+                        ->helperText('Uses the focus and related keyphrases when left blank.'),
                 ]),
 
             Select::make("{$p}.schema_data.mode")
-                ->label('حالت اسکیما (Schema output)')
+                ->label('Schema output')
                 ->native(false)
-                ->placeholder('خودکار + سفارشی (پیش‌فرض)')
+                ->placeholder('Automatic and custom (default)')
                 ->options([
-                    'auto' => 'خودکار + سفارشی (Auto)',
-                    'replace' => 'فقط اسکیمای سفارشی (Replace with custom)',
-                    'off' => 'خاموش — هیچ JSON-LD برای این صفحه (Off)',
+                    'auto' => 'Auto',
+                    'replace' => 'Replace with custom',
+                    'off' => 'Off',
                 ]),
 
             Textarea::make("{$p}.custom_schema")
-                ->label('اسکیمای سفارشی (Custom JSON-LD)')
+                ->label('Custom JSON-LD')
                 ->rows(8)
                 ->extraInputAttributes(['dir' => 'ltr', 'style' => 'font-family: ui-monospace, monospace'])
-                ->helperText('یک شیء یا آرایه JSON-LD؛ به @graph صفحه اضافه می‌شود. تگ <script> ننویسید.')
+                ->helperText('Enter a JSON-LD object or array without a <script> tag. It is added to the page’s @graph.')
                 ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
                     if (blank($value)) {
                         return;
                     }
                     $decoded = json_decode((string) $value, true);
                     if (! is_array($decoded)) {
-                        $fail('JSON نامعتبر است: '.json_last_error_msg());
+                        $fail('Invalid JSON: '.json_last_error_msg());
                     }
                 }),
         ];
@@ -336,24 +335,24 @@ final class SeoSection
         return [
             Grid::make(2)->schema([
                 Select::make("{$p}.robots_index")
-                    ->label('نمایش در نتایج جستجو؟ (Allow search engines to show this in search results?)')
+                    ->label('Allow search engines to show this in search results?')
                     ->native(false)
-                    ->placeholder('پیش‌فرض نوع محتوا (Default)')
-                    ->options([1 => 'بله — index', 0 => 'خیر — noindex']),
+                    ->placeholder('Default')
+                    ->options([1 => 'Yes (index)', 0 => 'No (noindex)']),
                 Select::make("{$p}.robots_follow")
-                    ->label('دنبال کردن لینک‌ها؟ (Should search engines follow links?)')
+                    ->label('Should search engines follow links?')
                     ->native(false)
-                    ->placeholder('پیش‌فرض (follow)')
-                    ->options([1 => 'بله — follow', 0 => 'خیر — nofollow']),
+                    ->placeholder('follow')
+                    ->options([1 => 'Yes (follow)', 0 => 'No (nofollow)']),
             ]),
 
             CheckboxList::make("{$p}.robots_advanced.flags")
-                ->label('متای روبات پیشرفته (Meta robots advanced)')
+                ->label('Meta robots advanced')
                 ->columns(3)
                 ->options([
-                    'noarchive' => 'بدون آرشیو (No Archive)',
-                    'nosnippet' => 'بدون اسنیپت (No Snippet)',
-                    'noimageindex' => 'بدون ایندکس تصویر (No Image Index)',
+                    'noarchive' => 'No Archive',
+                    'nosnippet' => 'No Snippet',
+                    'noimageindex' => 'No Image Index',
                 ]),
 
             Grid::make(3)->schema([
@@ -367,21 +366,21 @@ final class SeoSection
             ]),
 
             TextInput::make("{$p}.canonical_url")
-                ->label('آدرس کنونیکال (Canonical URL)')
+                ->label('Canonical URL')
                 ->url()
                 ->maxLength(500)
                 ->extraInputAttributes(['dir' => 'ltr'])
-                ->helperText('خالی = همین صفحه (self-referencing).'),
+                ->helperText('Uses the current page URL when left blank.'),
 
             TextInput::make("{$p}.breadcrumb_title")
-                ->label('عنوان بردکرامب (Breadcrumbs title)')
+                ->label('Breadcrumbs title')
                 ->maxLength(191),
 
-            Fieldset::make('نقشه سایت (Sitemap)')->columns(3)->schema([
-                Toggle::make("{$p}.exclude_from_sitemap")->label('حذف از نقشه سایت (Exclude from sitemap)'),
-                Select::make("{$p}.sitemap_priority")->label('اولویت (Priority)')->native(false)->placeholder('خودکار')
+            Fieldset::make('Sitemap')->columns(3)->schema([
+                Toggle::make("{$p}.exclude_from_sitemap")->label('Exclude from sitemap'),
+                Select::make("{$p}.sitemap_priority")->label('Priority')->native(false)->placeholder('Automatic')
                     ->options(collect(range(10, 0))->mapWithKeys(fn (int $i): array => [(string) ($i / 10) => number_format($i / 10, 1)])->all()),
-                Select::make("{$p}.sitemap_changefreq")->label('تناوب تغییر (Change frequency)')->native(false)->placeholder('خودکار')
+                Select::make("{$p}.sitemap_changefreq")->label('Change frequency')->native(false)->placeholder('Automatic')
                     ->options(array_combine($f = ['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never'], $f)),
             ]),
         ];
@@ -420,17 +419,17 @@ final class SeoSection
         };
     }
 
-    private static function urlPrefix(SeoContext $ctx, string $locale): string
+    private static function urlPrefix(SeoContext $ctx): string
     {
         $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'sizdahmarketing.com';
 
-        return $host.'/'.$locale.'/'.($ctx->pathPrefix ? trim($ctx->pathPrefix, '/').'/' : '');
+        return $host.'/'.($ctx->pathPrefix ? trim($ctx->pathPrefix, '/').'/' : '');
     }
 
     private static function previewUrl(SeoContext $ctx, Get $get, string $locale): string
     {
         if ($ctx->slugField === null && filled($get('key'))) {
-            $pageUrl = Preview::pageUrl((string) $get('key'), $locale);
+            $pageUrl = Preview::pageUrl((string) $get('key'));
             if ($pageUrl !== null) {
                 return preg_replace('~^https?://~i', '', $pageUrl) ?? $pageUrl;
             }
@@ -438,7 +437,7 @@ final class SeoSection
 
         $slug = $ctx->slugField ? (string) $get("translations.{$locale}.{$ctx->slugField}") : '';
 
-        return rtrim(self::urlPrefix($ctx, $locale).$slug, '/');
+        return rtrim(self::urlPrefix($ctx).$slug, '/');
     }
 
     /** Persian-safe slug: keep letters/digits of any script, hyphenate the rest. */

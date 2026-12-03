@@ -33,5 +33,5 @@ it('records public forbidden responses independently and creates active redirect
 
     expect(ForbiddenLog::query()->count())->toBe(0)
         ->and(Redirect::query()->where('origin', '403')->where('is_active', true)->count())->toBe(2);
-    $this->get('/fa/blocked-one')->assertStatus(301)->assertRedirect(url('/fa/services'));
+    $this->get('/blocked-one')->assertStatus(301)->assertRedirect(url('/services'));
 });

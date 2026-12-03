@@ -27,12 +27,12 @@ final class OgImageCheck
         $problems = [];
 
         if ($width < self::WIDTH || $height < self::HEIGHT) {
-            $problems[] = "ابعاد {$width}×{$height} کوچک‌تر از ۱۲۰۰×۶۳۰ است و ممکن است تار یا به‌صورت کارت کوچک نمایش داده شود.";
+            $problems[] = "This image is {$width} × {$height}. Images smaller than 1200 × 630 may look blurry or appear as small cards.";
         }
 
         $ideal = self::WIDTH / self::HEIGHT;
         if (abs(($width / $height) - $ideal) / $ideal > self::RATIO_TOLERANCE) {
-            $problems[] = 'نسبت تصویر ۱.۹۱:۱ نیست؛ شبکه‌ها تصویر را برش می‌دهند.';
+            $problems[] = 'Social platforms may crop images with an aspect ratio other than 1.91:1.';
         }
 
         return $problems === [] ? null : '⚠ '.implode(' ', $problems);

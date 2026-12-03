@@ -55,12 +55,12 @@ final class ManageSitemap extends Page implements HasForms
 
     public static function getNavigationLabel(): string
     {
-        return 'نقشه سایت (Sitemap)';
+        return 'Sitemap';
     }
 
     public function getTitle(): string
     {
-        return 'نقشه سایت (XML Sitemap)';
+        return 'XML Sitemap';
     }
 
     public function mount(): void
@@ -75,19 +75,19 @@ final class ManageSitemap extends Page implements HasForms
     public function form(Form $form): Form
     {
         return $form->statePath('data')->schema([
-            Section::make('تنظیمات نقشه سایت')->schema([
+            Section::make('Sitemap settings')->schema([
                 CheckboxList::make('sitemap_types')
-                    ->label('محتوای موجود در نقشه سایت (Included content types)')
+                    ->label('Included content types')
                     ->options(SitemapBuilder::LABELS)
                     ->columns(4)
                     ->required()
-                    ->helperText('برای حذف یک مورد خاص، در فرم همان مطلب ← جعبه سئو ← «حذف از نقشه سایت» را بزنید. موارد پیش‌نویس، noindex و دارای canonical خارجی خودکار حذف می‌شوند.'),
+                    ->helperText('To exclude an individual item, open its SEO settings and select Exclude from sitemap. Drafts, noindex pages, and pages with a different canonical URL are excluded automatically.'),
                 Toggle::make('sitemap_images')
-                    ->label('افزودن تصاویر (Image sitemap)')
-                    ->helperText('تصویر شاخص و تصاویر داخل متن به هر آدرس اضافه می‌شود (برای Google Images).'),
+                    ->label('Image sitemap')
+                    ->helperText('Include featured and inline images for Google Images.'),
                 Toggle::make('sitemap_stylesheet')
-                    ->label('نمایش خوانا در مرورگر (XSL stylesheet)')
-                    ->helperText('فقط ظاهر نقشه را در مرورگر زیبا می‌کند؛ روی موتورهای جستجو اثری ندارد.'),
+                    ->label('XSL stylesheet')
+                    ->helperText('Format the sitemap for people viewing it in a browser.'),
             ]),
         ]);
     }
@@ -108,7 +108,7 @@ final class ManageSitemap extends Page implements HasForms
         SiteSettings::flush();
         SitemapBuilder::bust();
 
-        Notification::make()->success()->title('تنظیمات نقشه سایت ذخیره شد')->send();
+        Notification::make()->success()->title('Sitemap settings saved')->send();
     }
 
     /** @return array<string, mixed> */
@@ -127,32 +127,32 @@ final class ManageSitemap extends Page implements HasForms
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('view')->label('مشاهده نقشه سایت')->icon('heroicon-o-arrow-top-right-on-square')
+            Action::make('view')->label('View sitemap')->icon('heroicon-o-arrow-top-right-on-square')
                 ->url(route('sitemap'), shouldOpenInNewTab: true),
-            Action::make('rebuild')->label('بازسازی کش')->icon('heroicon-o-arrow-path')->color('gray')
+            Action::make('rebuild')->label('Rebuild cache')->icon('heroicon-o-arrow-path')->color('gray')
                 ->action(function (): void {
                     SitemapBuilder::bust();
-                    Notification::make()->success()->title('نقشه سایت از نو ساخته می‌شود')->send();
+                    Notification::make()->success()->title('Sitemap cache cleared')->send();
                 }),
-            Action::make('indexnow')->label('ارسال همه آدرس‌ها به IndexNow')->icon('heroicon-o-paper-airplane')->color('gray')
+            Action::make('indexnow')->label('Submit all URLs to IndexNow')->icon('heroicon-o-paper-airplane')->color('gray')
                 ->visible(fn (): bool => IndexNow::enabled())
                 ->requiresConfirmation()
                 ->action(function (): void {
                     if (! app()->isProduction()) {
-                        Notification::make()->warning()->title('ارسال IndexNow فقط در محیط production انجام می‌شود')->send();
+                        Notification::make()->warning()->title('IndexNow submissions are available in production only')->send();
 
                         return;
                     }
                     $urls = app(SitemapBuilder::class)->allUrls();
                     if ($urls === []) {
-                        Notification::make()->warning()->title('آدرسی برای ارسال در نقشه سایت وجود ندارد')->send();
+                        Notification::make()->warning()->title('The sitemap has no URLs to submit')->send();
 
                         return;
                     }
                     foreach (array_chunk($urls, 10000) as $chunk) {
                         IndexNow::submit($chunk);
                     }
-                    Notification::make()->success()->title(count($urls).' آدرس برای ارسال به IndexNow آماده شد')->send();
+                    Notification::make()->success()->title(count($urls).' URLs queued for IndexNow')->send();
                 }),
         ];
     }

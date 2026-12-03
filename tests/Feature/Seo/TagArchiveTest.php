@@ -32,12 +32,12 @@ it('serves a tag archive with its own seo and only published tagged articles', f
     $draft->setTranslations(['fa' => ['title' => 'پیش نویس', 'slug' => 'draft']]);
     $draft->tags()->attach($tag);
 
-    $this->get('/fa/insights/tag/marketing')->assertOk()->assertInertia(fn (Assert $page) => $page
+    $this->get('/insights/tag/marketing')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Insights/Index')->where('heading.title', 'برچسب تست')
         ->where('posts.total', 1)->where('posts.data.0.title', 'مقاله منتشر')
-        ->where('seo.canonical', url('/fa/insights/tag/marketing')));
-    expect($this->get('/fa/insights/tag/marketing')->getContent())->toContain('عنوان برچسب')->toContain('توضیح برچسب');
-    $this->get('/fa/insights/tag/missing')->assertNotFound();
+        ->where('seo.canonical', url('/insights/tag/marketing')));
+    expect($this->get('/insights/tag/marketing')->getContent())->toContain('عنوان برچسب')->toContain('توضیح برچسب');
+    $this->get('/insights/tag/missing')->assertNotFound();
 });
 
 it('includes indexable tags with published posts in the sitemap and honors the noindex setting', function (): void {
@@ -46,10 +46,10 @@ it('includes indexable tags with published posts in the sitemap and honors the n
     $post->tags()->attach($tag);
     SitemapBuilder::bust();
 
-    expect($this->get('/sitemap-tags-1.xml')->assertOk()->getContent())->toContain('/fa/insights/tag/marketing');
+    expect($this->get('/sitemap-tags-1.xml')->assertOk()->getContent())->toContain('/insights/tag/marketing');
     Setting::updateOrCreate(['key' => 'seo_noindex_post_tag'], ['group' => 'seo', 'value' => ['value' => true], 'is_translatable' => false]);
     SiteSettings::flush();
-    expect($this->get('/fa/insights/tag/marketing')->getContent())->toContain('content="noindex, follow" inertia="robots"')
+    expect($this->get('/insights/tag/marketing')->getContent())->toContain('content="noindex, follow" inertia="robots"')
         ->and($this->get('/sitemap.xml')->getContent())->not->toContain('sitemap-tags-1.xml');
 });
 
@@ -57,7 +57,7 @@ it('redirects old tag slugs when they change', function (): void {
     $tag = archiveTag('old-tag');
     $tag->setTranslations(['fa' => ['name' => 'برچسب تست', 'slug' => 'new-tag']]);
 
-    $this->get('/fa/insights/tag/old-tag')->assertRedirect('/fa/insights/tag/new-tag')->assertStatus(301);
+    $this->get('/insights/tag/old-tag')->assertRedirect('/insights/tag/new-tag')->assertStatus(301);
 });
 
 it('links from the server-rendered article to its tag archive', function (): void {
@@ -67,8 +67,8 @@ it('links from the server-rendered article to its tag archive', function (): voi
     $post->setTranslations(['fa' => ['title' => 'مقاله', 'slug' => 'article']]);
     $post->tags()->attach($tag);
 
-    expect($this->get('/fa/insights/article')->assertOk()->getContent())
-        ->toContain('href="'.url('/fa/insights/tag/marketing').'"')
+    expect($this->get('/insights/article')->assertOk()->getContent())
+        ->toContain('href="'.url('/insights/tag/marketing').'"')
         ->toContain('برچسب تست');
 });
 
@@ -87,7 +87,7 @@ it('saves and updates tag seo through the admin form', function (): void {
     $tag = PostTag::query()->firstOrFail();
     expect($tag->seoFor('fa')->title)->toBe('عنوان ویژه')
         ->and($tag->seoFor('fa')->robots_index)->toBeFalse();
-    $this->get('/fa/insights/tag/marketing')->assertOk()->assertSee('عنوان ویژه')->assertSee('noindex, follow');
+    $this->get('/insights/tag/marketing')->assertOk()->assertSee('عنوان ویژه')->assertSee('noindex, follow');
 
     Livewire::test(EditPostTag::class, ['record' => $tag->id])
         ->fillForm(['seo' => ['fa' => ['title' => 'عنوان تازه', 'robots_index' => '1']]])
@@ -95,7 +95,7 @@ it('saves and updates tag seo through the admin form', function (): void {
 
     expect($tag->fresh()->seoFor('fa')->title)->toBe('عنوان تازه')
         ->and($tag->fresh()->seoFor('fa')->robots_index)->toBeTrue();
-    $this->get('/fa/insights/tag/marketing')->assertOk()->assertSee('عنوان تازه')->assertSee('index, follow');
+    $this->get('/insights/tag/marketing')->assertOk()->assertSee('عنوان تازه')->assertSee('index, follow');
 });
 
 it('rejects a slug that becomes empty after normalization in the admin form', function (): void {

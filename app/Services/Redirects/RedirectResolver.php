@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Redirects;
 
 use App\Models\Redirect;
+use App\Support\PublicUrl;
 use App\Support\TransactionalCache;
 use Illuminate\Support\Facades\Cache;
 
@@ -22,17 +23,19 @@ final class RedirectResolver
      */
     public function match(string $path): ?array
     {
-        $path = Redirect::normalize($path);
         $map = $this->map();
+        $path = Redirect::normalize($path);
 
-        if (isset($map['exact'][$path])) {
-            return [$map['exact'][$path], []];
-        }
+        foreach ([$path, self::alternatePath($path)] as $candidate) {
+            if (isset($map['exact'][$candidate])) {
+                return [$map['exact'][$candidate], []];
+            }
 
-        foreach ($map['regex'] as $redirect) {
-            $pattern = self::delimit($redirect->source_path);
-            if ($pattern !== null && @preg_match($pattern, $path, $m) === 1) {
-                return [$redirect, $m];
+            foreach ($map['regex'] as $redirect) {
+                $pattern = self::delimit($redirect->source_path);
+                if ($pattern !== null && @preg_match($pattern, $candidate, $m) === 1) {
+                    return [$redirect, $m];
+                }
             }
         }
 
@@ -45,7 +48,7 @@ final class RedirectResolver
      */
     public function finalDestination(string $source, string $destination, int $max = 10): ?string
     {
-        $seen = [Redirect::normalize($source) => true];
+        $seen = [self::pathIdentity(Redirect::normalize($source)) => true];
         $current = $destination;
         $query = null;
 
@@ -67,12 +70,15 @@ final class RedirectResolver
             $currentQuery = parse_url($current, PHP_URL_QUERY);
             $query = is_string($currentQuery) ? $currentQuery : $query;
             $key = Redirect::normalize($current);
-            if (isset($seen[$key])) {
+            $identity = self::pathIdentity($key);
+            if (isset($seen[$identity])) {
                 return null; // loop
             }
-            $seen[$key] = true;
+            $seen[$identity] = true;
 
-            $next = Redirect::query()->active()->where('match_type', 'exact')->where('source_path', $key)->first();
+            $rules = Redirect::query()->active()->where('match_type', 'exact');
+            $next = (clone $rules)->where('source_path', $key)->first()
+                ?? $rules->where('source_path', self::alternatePath($key))->first();
             if ($next === null || in_array($next->status_code, Redirect::GONE, true)) {
                 return $key.($query !== null ? '?'.$query : '');
             }
@@ -80,6 +86,18 @@ final class RedirectResolver
         }
 
         return null;
+    }
+
+    private static function alternatePath(string $path): string
+    {
+        $clean = self::pathIdentity($path);
+
+        return $clean === $path ? rtrim('fa/'.$path, '/') : $clean;
+    }
+
+    private static function pathIdentity(string $path): string
+    {
+        return ltrim(PublicUrl::withoutLegacyPrefix('/'.$path), '/');
     }
 
     /** "#^old/(\d+)$#" or a bare "old/(\d+)" -> a delimited, anchored, UTF-8 pattern. */

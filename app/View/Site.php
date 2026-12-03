@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\View;
 
 use App\Support\JalaliDate;
+use App\Support\PublicUrl;
 use Illuminate\Support\HtmlString;
 
 /** Presentation helpers for the native PHP templates. No browser framework or JS server. */
@@ -357,7 +358,11 @@ return false;
                     $out .= ' '.$name;
                 }
             } else {
-                $out .= ' '.$name.'="'.e(self::text($value)).'"';
+                $value = self::text($value);
+                if ($name === 'href') {
+                    $value = PublicUrl::withoutLegacyPrefix($value);
+                }
+                $out .= ' '.$name.'="'.e($value).'"';
             }
         }
 
