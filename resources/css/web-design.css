@@ -26,7 +26,7 @@
   padding-block-start: 248px;
 }
 
-.web-design-hero::before, .web-design-portfolio::before {
+.web-design-hero::before {
   content: '';
   position: absolute;
   pointer-events: none;
@@ -104,6 +104,20 @@
   margin-block-start: 40px;
 }
 .web-design-overview-feature img { width: 100%; border-radius: 16px; }
+
+/* Admin rich text inside the overview (text, links, images, video embeds). */
+.web-design-rich { font-size: 22px; line-height: 1.43; }
+.web-design-rich > * + * { margin-block-start: 32px; }
+.web-design-rich :is(img, video, iframe) { max-width: 100%; border-radius: 16px; }
+.web-design-rich iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; }
+.web-design-overview .web-design-rich img { width: auto; }
+.web-design-more-text > .web-design-rich { margin-block-start: 32px; }
+/* Open: the "see less" summary moves under the revealed content (same pattern as the projects list). */
+:is(.web-design-more-text, .web-design-extra-reviews)[open] { position: relative; padding-block-end: 72px; }
+:is(.web-design-more-text, .web-design-extra-reviews)[open] > summary { position: absolute; inset-block-end: 0; inset-inline: 0; }
+:is(.web-design-more-text, .web-design-extra-reviews)[open] > summary img { transform: rotate(-90deg); }
+:is(.web-design-more-text, .web-design-extra-reviews)[open] .web-design-more-closed { display: none; }
+:is(.web-design-more-text, .web-design-extra-reviews)[open] .web-design-more-open { display: inline; }
 .web-design-more {
   display: flex;
   width: fit-content;
@@ -124,11 +138,6 @@
 .web-design-more-projects[open] > summary img { transform: rotate(-90deg); }
 
 .web-design-portfolio { position: relative; isolation: isolate; margin-block-start: 174px; }
-.web-design-portfolio::before {
-  inset-block: 460px 190px;
-  inset-inline: max(20px, calc((100% - 1200px) / 2));
-  background-size: 109px 122px;
-}
 .web-design-section-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(506px, 42%);
@@ -148,7 +157,7 @@
 }
 .web-design-package-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--package-count, 3), minmax(0, 1fr));
   gap: 24px;
   width: 100%;
   min-width: var(--table-min-width);
@@ -195,6 +204,23 @@
   text-align: start;
 }
 .web-design-table-check { display: block; width: 24px; height: 24px; margin-inline: auto; }
+.web-design-table-check.is-cross { color: #8f8a83; }
+.web-design-table-dash { display: block; width: 18px; height: 2px; margin-inline: auto; border-radius: 1px; background: #f3f3f3; }
+
+/* 4+ packages: narrower cards and cells; the table still scrolls sideways on small screens. */
+.web-design-packages.is-compact .web-design-table-scroll { --table-label-width: 15%; --table-min-width: 860px; }
+.web-design-packages.is-compact .web-design-package-cards { gap: 16px; }
+.web-design-packages.is-compact .web-design-package-card { min-height: 220px; padding: 18px; }
+.web-design-packages.is-compact .web-design-package-card h3 { font-size: 17px; }
+.web-design-packages.is-compact .web-design-package-card p { font-size: 14px; }
+.web-design-packages.is-compact .web-design-package-price strong { font-size: 24px; }
+.web-design-packages.is-compact .web-design-package-card a { min-block-size: 42px; padding-inline: 10px; font-size: 14px; }
+.web-design-packages.is-compact .web-design-table-scroll tbody th[scope="row"] { padding-inline: 12px; font-size: 16px; }
+.web-design-packages.is-compact .web-design-table-scroll tbody td { font-size: 15px; }
+.web-design-packages.is-dense .web-design-table-scroll { --table-label-width: 14%; --table-min-width: 1000px; }
+.web-design-packages.is-dense .web-design-package-cards { gap: 12px; }
+.web-design-packages.is-dense .web-design-package-card { padding: 14px; }
+.web-design-packages.is-dense .web-design-package-price strong { font-size: 21px; }
 
 .web-design-projects { margin-block-start: 132px; }
 .web-design-project-grid, .web-design-offering-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -333,7 +359,32 @@
 .web-design-review p { font-size: 15px; }
 .web-design-review blockquote { margin-block: 24px 12px; font-size: 19px; }
 .web-design-review time { display: flex; align-items: center; gap: 8px; color: #d0d0d0; font-size: 14px; }
-.web-design-extra-reviews > article { margin-block-start: 22px; }
+.web-design-extra-reviews > .web-design-review-scroller { margin-block-start: 22px; }
+.web-design-review-scroller {
+  display: grid;
+  gap: 22px;
+  max-block-size: 680px;
+  padding-inline-end: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--web-gold) transparent;
+  scrollbar-width: thin;
+}
+.web-design-review-scroller:focus-visible { outline: 2px solid var(--web-gold); outline-offset: 4px; }
+.web-design-review-reply {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 8px;
+  padding: 16px 18px;
+  border-inline-start: 2px solid var(--web-gold);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 4%);
+}
+.web-design-review .web-design-review-reply-label { color: var(--web-gold); font-size: 14px; font-weight: 500; }
+
+/* The same Q&A section under articles, inside the article's own container. */
+.web-design.web-design-embed { padding-block-end: 0; background: none; }
+.web-design-embed .web-design-reviews { margin-block-start: 0; }
 .web-design-cta { margin-block-start: 196px; }
 
 @media (max-width: 1199px) {
@@ -384,4 +435,8 @@
   .web-design-faq-items details > p { padding-inline: 16px; }
   .web-design-review-list, .web-design-review-form { grid-column: auto; grid-row: auto; padding-block-start: 0; }
   .web-design-review { min-block-size: auto; padding: 24px 18px; }
+  .web-design-rich { font-size: 17px; }
+  .web-design-rich > * + * { margin-block-start: 22px; }
+  .web-design-review-scroller { max-block-size: 520px; }
+  .web-design-packages.is-compact .web-design-package-card { padding: 12px; }
 }

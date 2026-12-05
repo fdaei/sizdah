@@ -28,8 +28,7 @@ final class ServiceController extends Controller
 {
     public function show(Request $request, string $service): PublicPage
     {
-        $record = Service::query()->forDisplay()->whereHas('translations', fn ($query) => $query->where('locale', app()->getLocale())->where('slug', $service)
-        )->firstOrFail();
+        $record = $this->findDetail($service);
         $props = [
             'service' => [
                 ...ContentTransformer::service($record),
@@ -40,6 +39,7 @@ final class ServiceController extends Controller
         $locale = app()->getLocale();
         $sharedCta = WebDesignContent::sharedCta($locale);
         $content = WebDesignContent::resolve($record->getTranslation('detail_content'), $locale, $sharedCta);
+        $content['hero']['projects_url'] = $this->projectsUrl($record, $content['hero']['projects_url'] ?? null);
         $audio = $content['audio'];
         $showReviews = $content['reviews']['enabled'];
         $reviews = $showReviews
@@ -60,18 +60,31 @@ final class ServiceController extends Controller
         ]);
     }
 
+    /**
+     * "View work" pointing at the plain projects listing opens it filtered to
+     * this service. A custom URL set in the admin is kept, and so is the plain
+     * listing when the service has no published project to show.
+     */
+    private function projectsUrl(Service $service, ?string $url): ?string
+    {
+        $listing = route('work.index', absolute: false);
+        $isListing = in_array(rtrim((string) $url, '/'), [$listing, route('work.index')], true);
+        $slug = (string) $service->getTranslation('slug');
+
+        if (! $isListing || $slug === '' || ! $service->projects()->published()->exists()) {
+            return $url;
+        }
+
+        return route('work.index', ['service' => $slug], absolute: false);
+    }
+
     public function rate(Request $request, string $service, RecordServiceRating $record): RedirectResponse
     {
         $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5']]);
-        $model = Service::query()->forDisplay()->whereHas('translations', fn ($query) => $query->where('locale', app()->getLocale())->where('slug', $service)
-        )->firstOrFail();
+        $model = $this->findDetail($service);
 
         abort_unless(data_get($model->getTranslation('detail_content'), 'reviews.enabled', true), 404);
-        $review = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'brand_name' => ['nullable', 'string', 'max:120'],
-            'message' => ['required', 'string', 'max:2000'],
-        ]);
+        $review = $request->validate(RecordServiceRating::REVIEW_RULES);
 
         $stored = $record(
             $model,
@@ -82,6 +95,14 @@ final class ServiceController extends Controller
         );
 
         return back()->with('success', __($stored ? 'forms.rating_thanks' : 'forms.rating_duplicate'));
+    }
+
+    /** A published service whose detail page is live, by its slug in the current locale. */
+    private function findDetail(string $slug): Service
+    {
+        return Service::query()->forDisplay()->withPublishedDetail()
+            ->whereHas('translations', fn ($query) => $query->where('locale', app()->getLocale())->where('slug', $slug))
+            ->firstOrFail();
     }
 
     public function __invoke(Request $request): PublicPage
@@ -105,6 +126,7 @@ final class ServiceController extends Controller
                 ->get()
                 ->map(function (Service $service): array {
                     $data = ContentTransformer::service($service);
+                    $data['detailPublished'] = $service->hasPublishedDetail();
                     $art = match ($service->image_path) {
                         'services/branding.webp' => ['branding-kit', 'راهنمای هویت بصری و اقلام چاپی سیزده'],
                         'services/content-production.webp', 'services/marketing-design.webp', 'services/social-media-support.webp' => ['identity-direction', 'پوستر با عبارت «Where identity becomes direction»'],

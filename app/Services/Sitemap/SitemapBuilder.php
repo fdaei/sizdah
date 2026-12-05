@@ -198,7 +198,7 @@ final class SitemapBuilder
     private function services(): array
     {
         $out = [];
-        Service::query()->forDisplay()->with(['translations', 'seoMeta'])->get()->each(function (Service $s) use (&$out): void {
+        Service::query()->forDisplay()->withPublishedDetail()->with(['translations', 'seoMeta'])->get()->each(function (Service $s) use (&$out): void {
             $hrefs = $this->locales(function (string $l) use ($s): ?string {
                 $slug = (string) $s->getTranslation('slug', $l, false);
 

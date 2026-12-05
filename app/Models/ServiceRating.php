@@ -11,16 +11,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * A visitor's 1–5 star rating of a service. Only admin-approved rows count
- * toward the public average and the AggregateRating JSON-LD.
+ * A visitor's rated question/review (1–5 stars) about a service or an article
+ * (exactly one of service_id / post_id is set). Only admin-approved rows are
+ * shown publicly; support can publish a reply under each one. Service rows
+ * also feed the public average and the AggregateRating JSON-LD.
  */
 final class ServiceRating extends Model
 {
-    protected $fillable = ['service_id', 'rating', 'voter_hash', 'approved_at', 'name', 'brand_name', 'message'];
+    protected $fillable = ['service_id', 'post_id', 'rating', 'voter_hash', 'approved_at', 'name', 'brand_name', 'message', 'reply', 'replied_at'];
 
     protected function casts(): array
     {
-        return ['rating' => 'integer', 'approved_at' => 'datetime'];
+        return ['rating' => 'integer', 'approved_at' => 'datetime', 'replied_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -28,15 +30,19 @@ final class ServiceRating extends Model
         // Must return void: a listener returning false (Cache::forget on a
         // missing key) stops the model's remaining event listeners.
         $flush = function (self $r): void {
-            Cache::forget(self::cacheKey((int) $r->service_id));
+            if ($r->service_id !== null) {
+                Cache::forget(self::cacheKey((int) $r->service_id));
+            }
         };
         self::saved($flush);
         self::deleted($flush);
 
-        // Public output (average + AggregateRating) only changes when an
-        // approved rating appears, disappears or changes — not on new pending votes.
+        // Public output (average, AggregateRating, the visible Q&A list) only
+        // changes when an approved row appears, disappears or changes — not on
+        // new pending submissions.
         self::saved(function (self $r): void {
-            if ($r->wasChanged('approved_at') || ($r->approved_at !== null && $r->wasChanged('rating'))
+            if ($r->wasChanged('approved_at')
+                || ($r->approved_at !== null && $r->wasChanged(['rating', 'name', 'brand_name', 'message', 'reply']))
                 || ($r->wasRecentlyCreated && $r->approved_at !== null)) {
                 PageCache::flush();
             }
@@ -52,6 +58,17 @@ final class ServiceRating extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    /** @return BelongsTo<Post, $this> */
+    public function post(): BelongsTo
+    {
+        return $this->belongsTo(Post::class);
+    }
+
+    public function hasReply(): bool
+    {
+        return filled($this->reply);
     }
 
     /** @param Builder<self> $query */

@@ -30,6 +30,7 @@ final class MenuItem extends Model
         'menu_id',
         'parent_id',
         'children_source',
+        'icon',
         'route_name',
         'route_params',
         'url',
@@ -94,7 +95,7 @@ final class MenuItem extends Model
         if ($this->route_name === 'services.show' && isset($this->route_params['service_id'])) {
             $service = Service::query()->withTranslations()->find($this->route_params['service_id']);
 
-            return $service?->isPublished() && filled($service->getTranslation('slug', $locale, false))
+            return $service?->isPublished() && $service->hasPublishedDetail() && filled($service->getTranslation('slug', $locale, false))
                 ? $service->url($locale, absolute: false)
                 : null;
         }

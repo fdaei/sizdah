@@ -24,7 +24,9 @@ use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Filament\Navigation\NavigationItem;
 use Filament\Resources\Pages\PageRegistration;
@@ -181,12 +183,42 @@ final class ServiceResource extends Resource
             ]),
             Tabs\Tab::make('Page sections')
                 ->id(self::SECTIONS_TAB_ID)
-                ->schema([TranslatableForm::tabs(WebDesignForm::fields(...), 'Page section translations')]),
+                // Flags a draft detail page even while another tab is open.
+                ->badge(fn (Get $get): ?string => self::isDetailDraft($get('detail_status')) ? PublicationStatus::Draft->getLabel() : null)
+                ->badgeColor('warning')
+                ->schema([
+                    Section::make('Service page status')
+                        ->icon('heroicon-o-eye')
+                        ->iconColor(fn (Get $get): string => self::isDetailDraft($get('detail_status')) ? 'warning' : 'success')
+                        ->description('Controls whether visitors can open this service’s detail page — the sections below.')
+                        ->schema([
+                            ToggleButtons::make('detail_status')
+                                ->hiddenLabel()
+                                ->options([
+                                    PublicationStatus::Published->value => PublicationStatus::Published->getLabel(),
+                                    PublicationStatus::Draft->value => PublicationStatus::Draft->getLabel(),
+                                ])
+                                ->colors([PublicationStatus::Published->value => 'success', PublicationStatus::Draft->value => 'warning'])
+                                ->icons([PublicationStatus::Published->value => 'heroicon-o-globe-alt', PublicationStatus::Draft->value => 'heroicon-o-pencil-square'])
+                                ->default(PublicationStatus::Published->value)
+                                ->inline()
+                                ->required()
+                                ->live()
+                                ->helperText('Draft keeps the service listed on the Services page, but its “Service details” button is disabled and the page is hidden from visitors and the sitemap. The preview link still works.'),
+                        ]),
+                    TranslatableForm::tabs(WebDesignForm::fields(...), 'Page section translations'),
+                ]),
             Tabs\Tab::make('SEO')->schema([
             SeoSection::make(self::seoContext()),
             ]),
             ]),
         ]);
+    }
+
+    /** The form state holds either the enum (on load) or its raw value (after a change). */
+    private static function isDetailDraft(mixed $state): bool
+    {
+        return ($state instanceof PublicationStatus ? $state->value : $state) === PublicationStatus::Draft->value;
     }
 
     public static function seoContext(): SeoContext
@@ -217,6 +249,8 @@ final class ServiceResource extends Resource
                     ->weight('medium'),
 
                 Tables\Columns\TextColumn::make('status')->badge(),
+
+                Tables\Columns\TextColumn::make('detail_status')->label('Detail page')->badge(),
 
                 Tables\Columns\IconColumn::make('show_on_home')
                     ->label('Shown on home')

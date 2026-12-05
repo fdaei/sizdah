@@ -158,12 +158,14 @@ final class ManageSettings extends Page implements HasForms
                     ->schema([
                         TextInput::make('contact_whatsapp')
                             ->label('WhatsApp number')
-                            ->maxLength(50),
+                            ->maxLength(50)
+                            ->extraInputAttributes(['dir' => 'ltr']),
 
                         TextInput::make('contact_phone')
                             ->label('Phone number')
                             ->helperText('e.g. +98 913 616 2313')
-                            ->maxLength(50),
+                            ->maxLength(50)
+                            ->extraInputAttributes(['dir' => 'ltr']),
 
                         TextInput::make('contact_email')
                             ->label('Email')

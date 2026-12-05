@@ -225,6 +225,38 @@ final class ContentTransformer
                 $post->getTranslation('cover_alt'),
                 'post.cover',
             ),
+            'rating' => self::postRating($post),
+        ];
+    }
+
+    /**
+     * Approved-rating summary, only when the query loaded it
+     * (Post::withRatingSummary) and at least one rating exists.
+     *
+     * @return array{average: float, count: int, label: string}|null
+     */
+    private static function postRating(Post $post): ?array
+    {
+        $count = (int) ($post->getAttributes()['rating_count'] ?? 0);
+
+        if ($count === 0) {
+            return null;
+        }
+
+        $average = round((float) $post->getAttributes()['rating_average'], 1);
+        $averageText = Numerals::localise(rtrim(rtrim(number_format($average, 1, '.', ''), '0'), '.'));
+
+        if (in_array(app()->getLocale(), ['fa', 'ar'], true)) {
+            $averageText = str_replace('.', '٫', $averageText);
+        }
+
+        return [
+            'average' => $average,
+            'count' => $count,
+            'label' => __('blog.rating', [
+                'average' => $averageText,
+                'count' => Numerals::localiseNumber($count),
+            ]),
         ];
     }
 

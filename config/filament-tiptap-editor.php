@@ -32,6 +32,12 @@ return [
         'simple' => ['heading', 'hr', 'bullet-list', 'ordered-list', 'checked-list', '|', 'bold', 'italic', 'lead', 'small', '|', 'link', 'media'],
         'minimal' => ['bold', 'italic', 'link', 'bullet-list', 'ordered-list'],
         'none' => [],
+        // Service page sections (App\Filament\Support\WebDesignForm): text, links, images and videos.
+        'section' => [
+            'heading', 'bold', 'italic', 'underline', '|',
+            'bullet-list', 'ordered-list', 'blockquote', '|',
+            'link', 'media', 'oembed', 'blocks',
+        ],
         // WordPress-like toolbar (App\Filament\Support\Editor\ContentEditor).
         'wordpress' => [
             'heading', 'bold', 'italic', 'underline', 'strike', 'superscript', 'subscript', '|',

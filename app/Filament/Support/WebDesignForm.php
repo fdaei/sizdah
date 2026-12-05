@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Support;
 
+use App\Filament\Support\Editor\ContentEditor;
 use App\Services\Seo\SectionSeoAnalyzer;
 use App\Support\WebDesignContent;
 use Filament\Forms\Components\FileUpload;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Get;
+use FilamentTiptapEditor\TiptapEditor;
 
 final class WebDesignForm
 {
@@ -23,16 +25,17 @@ final class WebDesignForm
     {
         $content = WebDesignContent::resolve(null, $locale, WebDesignContent::sharedCta($locale));
 
-        // A live layout change injects raw form state. Simple repeaters normally
-        // wrap each saved scalar when the form hydrates.
+        // This is injected as raw form state after fill, so it skips component
+        // hydration: rich text must already be Tiptap JSON, and simple repeaters
+        // need each scalar wrapped the way they wrap saved values.
+        $json = fn (?string $html): ?array => filled($html) ? tiptap_converter()->asJSON($html, decoded: true) : null;
         foreach ($content['overview']['entries'] as &$entry) {
-            $entry['paragraphs'] = array_map(fn (string $text): array => ['paragraph' => $text], $entry['paragraphs']);
+            $entry['body'] = $json($entry['body']);
         }
         unset($entry);
+        $content['overview']['feature_body'] = $json($content['overview']['feature_body']);
+        $content['overview']['more_body'] = $json($content['overview']['more_body']);
 
-        $content['overview']['feature_paragraphs'] = array_map(
-            fn (string $text): array => ['paragraph' => $text], $content['overview']['feature_paragraphs'],
-        );
         foreach ($content['offerings']['items'] as &$card) {
             $card['items'] = array_map(fn (string $text): array => ['item' => $text], $card['items']);
         }
@@ -62,29 +65,48 @@ final class WebDesignForm
             self::section($prefix, $locale, 'overview', 'Overview text and image', [
                 self::list('entries', 'Text sections', 'title', [
                     self::text('title', 'Title')->required(),
-                    self::paragraphs('paragraphs'),
+                    self::rich('body', 'Text')
+                        ->helperText('Rich text: headings, links, lists, images and videos (upload, YouTube, Aparat).'),
                 ]),
                 self::text('feature_title', 'Image section title'),
-                self::paragraphs('feature_paragraphs'),
+                self::rich('feature_body', 'Image section text'),
                 Grid::make(2)->schema([self::image('image_path', 'Supporting image'), self::text('image_alt', 'Image alt text')]),
-                self::link('link', 'Continue button'),
+                self::rich('more_body', '“See more” text')
+                    ->helperText('Hidden until the visitor clicks “See more”, then it opens below the text. Leave empty to use the button URL below instead.'),
+                self::link('link', '“See more” button'),
             ]),
             self::section($prefix, $locale, 'packages', 'Packages and comparison table', [
                 ...self::heading(),
                 Grid::make(2)->schema([self::text('starting_price', 'Price description'), self::text('price_unit', 'Price unit')]),
                 self::link('contact', 'Package consultation button'),
-                self::list('columns', 'Comparison table columns', 'name', [
+                self::list('columns', 'Packages (table columns)', 'name', [
                     self::text('name', 'Package name')->required(),
                     self::text('price', 'Price', 60)->required(),
                     Textarea::make('description')->label('Package description')->rows(2),
                     Toggle::make('featured')->label('Highlight this package button'),
-                ])->minItems(3)->maxItems(3)->addable(false)->deletable(false)->reorderable(false),
+                ])->minItems(1)->maxItems(WebDesignContent::MAX_PACKAGES)->reorderable(false)->addActionLabel('Add package')
+                    ->helperText('1 to '.WebDesignContent::MAX_PACKAGES.' packages. With 4 or more, the cards and table get narrower automatically. Table cells follow this order.'),
                 self::list('comparison', 'Comparison groups', 'name', [
                     self::text('name', 'Group title'),
                     self::list('rows', 'Rows', 'label', [
                         self::text('label', 'Feature name')->required(),
-                        Grid::make(3)->schema(array_map(fn (int $number) => self::text("column_{$number}", "Column {$number}", 50)
-                            ->placeholder('✓, —, or a custom value'), range(1, 3))),
+                        Repeater::make('cells')->label('Cells (one per package, in package order)')
+                            ->schema([
+                                Select::make('type')->label('Shows')->required()->default('check')->native(false)->live()
+                                    ->options([
+                                        'check' => '✓ Tick (included)',
+                                        'dash' => '— White line (not included)',
+                                        'cross' => '✕ Cross (not available)',
+                                        'text' => 'Text',
+                                    ]),
+                                self::text('value', 'Text', 60)
+                                    ->required(fn (Get $get): bool => $get('type') === 'text')
+                                    ->helperText(fn (Get $get): string => $get('type') === 'text'
+                                        ? 'Shown in the cell, e.g. “3” or “Monthly”.'
+                                        : 'Optional: read by screen readers instead of the default wording.'),
+                            ])
+                            ->grid(['default' => 1, 'md' => 3])->defaultItems(3)->maxItems(WebDesignContent::MAX_PACKAGES)
+                            ->reorderableWithButtons()->addActionLabel('Add cell'),
                     ]),
                 ]),
             ]),
@@ -205,10 +227,10 @@ final class WebDesignForm
             ->itemLabel(fn (array $state): ?string => $state[$title] ?? null)->reorderableWithButtons();
     }
 
-    private static function paragraphs(string $name): Repeater
+    private static function rich(string $name, string $label): TiptapEditor
     {
-        return Repeater::make($name)->label('Paragraphs')->defaultItems(0)
-            ->simple(Textarea::make('paragraph')->label('Paragraph')->rows(3)->required());
+        return ContentEditor::make($name)->label($label)->profile('section')->directory('services/detail')
+            ->extraInputAttributes(['dir' => 'rtl', 'style' => 'min-height: 12rem']);
     }
 
     private static function image(string $name, string $label): FileUpload

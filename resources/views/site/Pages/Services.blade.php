@@ -18,6 +18,8 @@
         <div class="mt-16 flex flex-col gap-24 lg:mt-[140px] lg:gap-[200px]">
             @foreach ($input['services'] as $service)
                 @php($even = $loop->index % 2 === 0)
+                @php($detailUrl = $service['slug'] && ($service['detailPublished'] ?? true)
+                    ? route('services.show', ['service' => $service['slug']], absolute: false) : null)
                 <section class="services-overview-entry relative flex flex-col items-center gap-8 lg:flex-row lg:justify-between" data-reveal>
                     <div class="relative w-full lg:min-w-0 lg:basis-[604px] {{ $even ? 'lg:order-last' : 'lg:order-first' }}">
                         <div class="overflow-hidden rounded-sm">
@@ -42,7 +44,13 @@
                             @endif
                         </div>
                         <div class="w-fit">
-                            <h2 class="text-display-sm font-bold text-paper max-md:text-[24px] max-md:leading-[30px]">{{ $service['title'] }}</h2>
+                            <h2 class="text-display-sm font-bold text-paper max-md:text-[24px] max-md:leading-[30px]">
+                                @if ($detailUrl)
+                                    <a href="{{ $detailUrl }}" class="transition-colors hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">{{ $service['title'] }}</a>
+                                @else
+                                    {{ $service['title'] }}
+                                @endif
+                            </h2>
                             <span class="relative block h-[2px] w-full">
                                 <img src="{{ $v['underlineUrl'] }}" alt="" aria-hidden="true" class="absolute inset-x-0 -top-[1.7px] h-[4.71px] w-full max-w-none">
                             </span>
@@ -55,11 +63,21 @@
                                 @endforeach
                             </ul>
                         @endif
-                        @if ($service['slug'])
+                        @if ($detailUrl)
                             {!! \App\View\Site::render('Components/CtaButton', [
-                                'href' => route('services.show', ['service' => $service['slug']], absolute: false),
+                                'href' => $detailUrl,
                                 'label' => __('web_design.service_details'),
                                 'aria-label' => __('web_design.service_details').' – '.$service['title'],
+                                'withArrow' => true,
+                                'class' => 'services-overview-cta',
+                            ], $page) !!}
+                        @elseif ($service['slug'])
+                            {{-- Detail page saved as a draft: keep the button, disabled. --}}
+                            {!! \App\View\Site::render('Components/CtaButton', [
+                                'label' => __('web_design.service_details'),
+                                'disabled' => true,
+                                'title' => __('web_design.details_soon'),
+                                'aria-label' => __('web_design.service_details').' – '.$service['title'].' ('.__('web_design.details_soon').')',
                                 'withArrow' => true,
                                 'class' => 'services-overview-cta',
                             ], $page) !!}

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\PublicationStatus;
 use App\Models\Translations\ServiceTranslation;
+use App\Support\Preview;
 use App\Traits\HasSeo;
 use App\Traits\HasTranslations;
 use App\Traits\OptimizesImages;
@@ -54,6 +55,7 @@ final class Service extends Model
         'icon',
         'image_path',
         'detail_layout',
+        'detail_status',
     ];
 
     /** @var array<int, string> */
@@ -70,6 +72,7 @@ final class Service extends Model
     {
         return [
             'status' => PublicationStatus::class,
+            'detail_status' => PublicationStatus::class,
             'published_at' => 'datetime',
             'show_on_home' => 'boolean',
             'sort_order' => 'integer',
@@ -89,6 +92,30 @@ final class Service extends Model
     public function ratings(): HasMany
     {
         return $this->hasMany(ServiceRating::class);
+    }
+
+    /**
+     * Whether the public detail page is live. A draft detail page keeps the
+     * service listed on /services (with a disabled button) but answers 404,
+     * except for the admin preview link of this exact record.
+     */
+    public function hasPublishedDetail(): bool
+    {
+        return $this->detail_status !== PublicationStatus::Draft
+            || (string) Preview::allowedKey(self::class) === (string) $this->getKey();
+    }
+
+    /** Services whose detail page is live (or unlocked by an admin preview link). */
+    public function scopeWithPublishedDetail(Builder $query): Builder
+    {
+        $previewKey = Preview::allowedKey(self::class);
+
+        return $query->where(function (Builder $q) use ($previewKey): void {
+            $q->where('detail_status', '!=', PublicationStatus::Draft->value);
+            if ($previewKey !== null) {
+                $q->orWhere($this->getQualifiedKeyName(), $previewKey);
+            }
+        });
     }
 
     public function usesWebDesignLayout(): bool

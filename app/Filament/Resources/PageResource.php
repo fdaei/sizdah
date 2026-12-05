@@ -57,7 +57,8 @@ final class PageResource extends Resource
                         ->maxLength(50)
                         ->unique(ignoreRecord: true)
                         ->disabledOn('edit')
-                        ->helperText('Immutable identifier used by routing, e.g. "home".'),
+                        ->helperText('Immutable identifier used by routing, e.g. "home".')
+                        ->extraInputAttributes(['dir' => 'ltr']),
                 ]),
 
             PublicationFields::section(),

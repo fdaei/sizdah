@@ -105,6 +105,12 @@ final class Post extends Model implements HasLocalisedSlugs
         return $this->hasMany(LeadMagnetRequest::class);
     }
 
+    /** Rated questions/comments under the article (support can reply). */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(ServiceRating::class);
+    }
+
     /* ---------------------------------------------------------- lead magnet */
 
     /**
@@ -156,7 +162,19 @@ final class Post extends Model implements HasLocalisedSlugs
                 'translations' => fn ($q) => $q->select(['id', 'post_id', 'locale', 'title', 'slug', 'excerpt', 'cover_alt'])->whereIn('locale', $locales),
                 'category.translations' => fn ($q) => $q->whereIn('locale', $locales),
             ])
+            ->withRatingSummary()
             ->orderByDesc('published_at');
+    }
+
+    /**
+     * Approved-rating count/average as `rating_count` / `rating_average`
+     * subselects, so listing cards show stars without a query per card.
+     */
+    public function scopeWithRatingSummary(Builder $query): Builder
+    {
+        return $query
+            ->withCount(['ratings as rating_count' => fn ($q) => $q->approved()])
+            ->withAvg(['ratings as rating_average' => fn ($q) => $q->approved()], 'rating');
     }
 
     public function scopeWithFullDetail(Builder $query): Builder
@@ -206,7 +224,8 @@ final class Post extends Model implements HasLocalisedSlugs
             ->with([
                 'translations' => fn ($q) => $q->whereIn('locale', $locales),
                 'category.translations' => fn ($q) => $q->whereIn('locale', $locales),
-            ]);
+            ])
+            ->withRatingSummary();
 
         if ($this->post_category_id !== null) {
             $query->orderByRaw(

@@ -6,6 +6,7 @@ return [
 
     // فیگما I277:5849;276:5730
     'reading_time' => 'زمان مطالعه : :minutes دقیقه',
+    'rating' => ':average از ۵ (:count امتیاز)',
     'published_on' => 'انتشار در :date',
     'written_by' => 'نویسنده',
     'subject' => 'موضوع',

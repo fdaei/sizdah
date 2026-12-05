@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\RecordServiceRating;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\PostTag;
+use App\Models\ServiceRating;
 use App\Services\ContentTransformer;
 use App\Services\SeoBuilder;
+use App\Support\WebDesignContent;
 use App\View\PublicPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -186,13 +190,38 @@ final class PostController extends Controller
             ? []
             : ContentTransformer::sectionMap($home->sections);
 
+        $questions = self::questions($post);
+
         return PublicPage::render('Insights/Show', [
             'post' => ContentTransformer::postDetail($post),
 
             'leadMagnet' => $homeSections['lead_magnet'] ?? null,
             'finalCta' => $homeSections['final_cta'] ?? null,
 
-            'seo' => SeoBuilder::forPost($post),
+            // Rated Q&A under every article, with support replies.
+            'questions' => [
+                'labels' => WebDesignContent::articleQaLabels(app()->getLocale()),
+                'action' => route('insights.rate', ['post' => $post->slugForLocale(app()->getLocale())], absolute: false),
+                'items' => $questions,
+            ],
+
+            'seo' => SeoBuilder::forPost($post, $questions),
         ]);
+    }
+
+    public function rate(Request $request, Post $post, RecordServiceRating $record): RedirectResponse
+    {
+        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], ...RecordServiceRating::REVIEW_RULES]);
+
+        $stored = $record($post, (int) $data['rating'], $request->ip(), $request->userAgent(), $data);
+
+        return redirect()->to($post->url(absolute: false).'#article-questions')
+            ->with('success', __($stored ? 'forms.rating_thanks' : 'forms.rating_duplicate'));
+    }
+
+    /** @return Collection<int, ServiceRating> */
+    private static function questions(Post $post)
+    {
+        return $post->ratings()->approved()->whereNotNull('message')->latest()->orderByDesc('id')->get();
     }
 }

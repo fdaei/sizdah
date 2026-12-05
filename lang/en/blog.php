@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
 
     'reading_time' => ':minutes min read',
+    'rating' => ':average of 5 (:count ratings)',
     'published_on' => 'Published :date',
     'written_by' => 'Written by',
     'subject' => 'Subject',

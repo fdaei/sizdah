@@ -40,7 +40,8 @@ final class SocialLinkResource extends Resource
                         ->required()
                         ->maxLength(50)
                         ->unique(ignoreRecord: true)
-                        ->helperText('Machine key, e.g. "instagram".'),
+                        ->helperText('Machine key, e.g. "instagram".')
+                        ->extraInputAttributes(['dir' => 'ltr']),
 
                     TextInput::make('label')
                         ->required()
@@ -56,7 +57,8 @@ final class SocialLinkResource extends Resource
                     TextInput::make('icon')
                         ->required()
                         ->maxLength(50)
-                        ->helperText('lucide-vue-next icon name, e.g. "instagram".'),
+                        ->helperText('lucide-vue-next icon name, e.g. "instagram".')
+                        ->extraInputAttributes(['dir' => 'ltr']),
 
                     TextInput::make('sort_order')->numeric()->default(0),
 

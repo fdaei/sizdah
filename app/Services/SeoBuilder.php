@@ -123,21 +123,30 @@ final class SeoBuilder
     public static function forService(Service $service, string $canonical, array $detailContent = []): array
     {
         $meta = $service->seoFor();
+        $image = $service->image_path
+            ? MediaTransformer::url($service->image_path)
+            : ($service->usesWebDesignLayout() ? Service::WEB_DESIGN_HERO : null);
 
         return self::assemble(
             title: (string) $service->getTranslation('title'),
             description: (string) $service->getTranslation('description'),
-            image: $service->image_path
-                ? MediaTransformer::url($service->image_path)
-                : ($service->usesWebDesignLayout() ? Service::WEB_DESIGN_HERO : null),
+            image: $image,
             canonical: $canonical,
             type: 'website',
             schemaType: 'Service',
             meta: $meta,
             extra: array_filter(['aggregateRating' => ServiceRating::aggregateNode($service)]),
-            extraNodes: ($detailContent['faq']['enabled'] ?? false)
-                ? SchemaNodes::faqPageFromItems($detailContent['faq']['items'], PublicUrl::withoutLegacyPrefix($meta?->canonical_url ?: $canonical))
-                : [],
+            extraNodes: [
+                ...(($detailContent['faq']['enabled'] ?? false)
+                    ? SchemaNodes::faqPageFromItems($detailContent['faq']['items'], PublicUrl::withoutLegacyPrefix($meta?->canonical_url ?: $canonical))
+                    : []),
+                // Videos embedded in the overview rich text (the SEO body below is plain text).
+                ...SchemaNodes::videos(
+                    \App\Support\WebDesignContent::overviewHtml($detailContent), $canonical,
+                    (string) $service->getTranslation('title'), (string) $service->getTranslation('description'),
+                    $image === null ? null : self::absoluteUrl($image), $service->updated_at?->toIso8601String(),
+                ),
+            ],
             modifiedAt: $service->updated_at?->toIso8601String(),
             bodyHtml: SchemaNodes::bodyHtml([], [
                 $service->getTranslation('description'),
@@ -213,8 +222,11 @@ final class SeoBuilder
     /**
      * @return array<string, mixed>
      */
-    public static function forPost(Post $post): array
+    /** @param  iterable<\App\Models\ServiceRating>  $questions  approved rated Q&A shown under the article */
+    public static function forPost(Post $post, iterable $questions = []): array
     {
+        $comments = self::commentNodes($questions);
+
         return self::assemble(
             title: (string) $post->getTranslation('title'),
             description: $post->getTranslation('seo_description') ?: $post->getTranslation('excerpt'),
@@ -234,7 +246,37 @@ final class SeoBuilder
             tags: $post->tags->map(fn ($t): string => (string) $t->getTranslation('name'))->filter()->values()->all(),
             wordCount: count(SeoAnalyzer::words(SeoAnalyzer::plain((string) $post->getTranslation('content')))),
             bodyHtml: SchemaNodes::bodyHtml([$post->getTranslation('content')]),
+            extra: $comments === [] ? [] : ['commentCount' => count($comments), 'comment' => $comments],
         );
+    }
+
+    /**
+     * Visitor questions as schema.org Comment nodes; a support reply is nested
+     * as a Comment authored by the site's Organization.
+     *
+     * @param  iterable<\App\Models\ServiceRating>  $questions
+     * @return list<array<string, mixed>>
+     */
+    private static function commentNodes(iterable $questions): array
+    {
+        $organization = ['@id' => rtrim(url('/'), '/').'/#organization'];
+        $nodes = [];
+        foreach ($questions as $question) {
+            $nodes[] = array_filter([
+                '@type' => 'Comment',
+                'text' => (string) $question->message,
+                'dateCreated' => $question->created_at?->toIso8601String(),
+                'author' => ['@type' => 'Person', 'name' => (string) $question->name],
+                'comment' => $question->hasReply() ? [array_filter([
+                    '@type' => 'Comment',
+                    'text' => (string) $question->reply,
+                    'dateCreated' => $question->replied_at?->toIso8601String(),
+                    'author' => $organization,
+                ])] : null,
+            ]);
+        }
+
+        return $nodes;
     }
 
     /**
@@ -542,6 +584,9 @@ final class SeoBuilder
                 'articleSection' => $extra['articleSection'] ?? null,
                 'wordCount' => $extra['wordCount'] ?? null,
                 'articleBody' => $extra['body'] ?? null,
+                // Approved visitor questions + support replies shown under the article.
+                'commentCount' => $extra['commentCount'] ?? null,
+                'comment' => $extra['comment'] ?? null,
             ]);
             $node += array_filter([
                 'headline' => mb_substr($title, 0, 110),

@@ -22,12 +22,13 @@
 
 <article class="web-design">
     <svg class="sr-only" aria-hidden="true" focusable="false">
-        <symbol id="web-design-star" viewBox="0 0 24 24">
-            <path d="m12 2.5 2.9 5.9 6.5 1-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-1z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
-        </symbol>
         <symbol id="web-design-check" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor"/>
             <path d="m7 12 3.3 3.3L17 8.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </symbol>
+        <symbol id="web-design-cross" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor"/>
+            <path d="m8.5 8.5 7 7m0-7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/>
         </symbol>
     </svg>
 
@@ -77,25 +78,32 @@
 
     @if ($overview['enabled'])
     <div class="web-design-overview container-sizdah">
+        {{-- Admin-authored rich text (Tiptap: headings, links, images, video embeds); rendered like article bodies. --}}
         @foreach ($overview['entries'] as $entry)
             <section>
-                <h2>{{ $entry['title'] }}</h2>
-                @foreach ($entry['paragraphs'] as $paragraph)
-                    <p>{{ $paragraph }}</p>
-                @endforeach
+                @if (filled($entry['title'] ?? null))<h2>{{ $entry['title'] }}</h2>@endif
+                <div class="web-design-rich rich-prose">{!! \App\Support\RichContent::render($entry['body'] ?? '') !!}</div>
             </section>
         @endforeach
         <section class="web-design-overview-feature">
             <div>
-                <h2>{{ $overview['feature_title'] }}</h2>
-                @foreach ($overview['feature_paragraphs'] as $paragraph)
-                    <p>{{ $paragraph }}</p>
-                @endforeach
+                @if (filled($overview['feature_title']))<h2>{{ $overview['feature_title'] }}</h2>@endif
+                <div class="web-design-rich rich-prose">{!! \App\Support\RichContent::render($overview['feature_body'] ?? '') !!}</div>
             </div>
             <img src="{{ $overview['image_path'] ? \App\Services\MediaTransformer::url($overview['image_path']) : $assets.'workshop.webp' }}"
                  width="506" height="506" loading="lazy" alt="{{ $overview['image_alt'] }}">
         </section>
-        @if ($overview['link_label'] && $overview['link_url'] && ($packages['enabled'] || $overview['link_url'] !== '#web-design-packages'))
+        @if (\App\Support\WebDesignContent::hasRichText($overview['more_body'] ?? null))
+            {{-- "See more" expands the extra text in place, below the overview. --}}
+            <details class="web-design-more-text">
+                <summary class="web-design-more">
+                    <span class="web-design-more-closed">{{ $overview['link_label'] ?: $copy['view_more'] }}</span>
+                    <span class="web-design-more-open">{{ $copy['view_less'] }}</span>
+                    <img src="{{ $arrow }}" alt="" width="24" height="24">
+                </summary>
+                <div class="web-design-rich rich-prose">{!! \App\Support\RichContent::render($overview['more_body']) !!}</div>
+            </details>
+        @elseif ($overview['link_label'] && $overview['link_url'] && ($packages['enabled'] || $overview['link_url'] !== '#web-design-packages'))
             @include('site.Pages.Services.WebDesignLink', ['link' => $overview])
         @endif
     </div>
@@ -104,7 +112,9 @@
     @if ($packages['enabled'] || $projects['enabled'])
     <div class="web-design-portfolio">
         @if ($packages['enabled'])
-        <section class="web-design-packages container-sizdah" id="web-design-packages">
+        @php($packageCount = max(1, count($packages['columns'])))
+        <section @class(['web-design-packages container-sizdah', 'is-compact' => $packageCount >= 4, 'is-dense' => $packageCount >= 5])
+                 id="web-design-packages" style="--package-count: {{ $packageCount }}">
             <header class="web-design-section-heading">
                 {!! $eyebrow($packages['eyebrow']) !!}
                 <h2>{{ $packages['title'] }}</h2>
@@ -131,7 +141,7 @@
                     @endforeach
                 </div>
                 <table>
-                    <colgroup><col class="web-design-table-label"><col span="3"></colgroup>
+                    <colgroup><col class="web-design-table-label"><col span="{{ $packageCount }}"></colgroup>
                     <thead class="sr-only">
                         <tr>
                             <td></td>
@@ -143,22 +153,30 @@
                     @foreach ($packages['comparison'] as $category)
                         <tbody>
                             @if (filled($category['name']))
-                                <tr class="web-design-table-category"><th colspan="4" scope="rowgroup">{{ $category['name'] }}</th></tr>
+                                <tr class="web-design-table-category"><th colspan="{{ $packageCount + 1 }}" scope="rowgroup">{{ $category['name'] }}</th></tr>
                             @endif
                             @foreach ($category['rows'] as $row)
                                 <tr @class(['web-design-table-stripe' => $loop->even])>
                                     <th scope="row">{{ $row['label'] }}</th>
-                                    @foreach (range(1, 3) as $column)
-                                        @php($value = $row['column_'.$column] ?? '')
+                                    @foreach (range(0, $packageCount - 1) as $column)
+                                        @php($cell = $row['cells'][$column] ?? ['type' => 'dash', 'value' => null])
                                         <td>
-                                            @if ($value === '✓')
-                                                <svg class="web-design-table-check" aria-hidden="true"><use href="#web-design-check"/></svg>
-                                                <span class="sr-only">{{ $copy['included'] }}</span>
-                                            @elseif ($value === '' || $value === '—')
-                                                <span aria-hidden="true">—</span><span class="sr-only">{{ $copy['excluded'] }}</span>
-                                            @else
-                                                {{ $value }}
-                                            @endif
+                                            @switch($cell['type'])
+                                                @case('check')
+                                                    <svg class="web-design-table-check" aria-hidden="true"><use href="#web-design-check"/></svg>
+                                                    <span class="sr-only">{{ filled($cell['value']) ? $cell['value'] : $copy['included'] }}</span>
+                                                    @break
+                                                @case('cross')
+                                                    <svg class="web-design-table-check is-cross" aria-hidden="true"><use href="#web-design-cross"/></svg>
+                                                    <span class="sr-only">{{ filled($cell['value']) ? $cell['value'] : $copy['not_applicable'] }}</span>
+                                                    @break
+                                                @case('dash')
+                                                    <span class="web-design-table-dash" aria-hidden="true"></span>
+                                                    <span class="sr-only">{{ filled($cell['value']) ? $cell['value'] : $copy['excluded'] }}</span>
+                                                    @break
+                                                @default
+                                                    {{ $cell['value'] }}
+                                            @endswitch
                                         </td>
                                     @endforeach
                                 </tr>
@@ -236,75 +254,13 @@
     @endif
 
     @if ($reviewContent['enabled'])
-    <section class="web-design-reviews container-sizdah" id="web-design-reviews">
-        <header class="web-design-section-heading">
-            {!! $eyebrow($reviewContent['eyebrow']) !!}
-            <h2>{{ $reviewContent['title'] }}</h2>
-            <p>{{ $reviewContent['description'] }}</p>
-        </header>
-        <div class="web-design-review-grid">
-            <form method="post" action="{{ route('services.rate', ['service' => $service['slug']]) }}" class="web-design-review-form">
-                @csrf
-                <h3>{{ $reviewContent['form_title'] }}</h3>
-                <p>{{ $reviewContent['form_description'] }}</p>
-                <fieldset>
-                    <legend>{{ $reviewContent['rating_label'] }}</legend>
-                    <div class="web-design-stars" dir="ltr">
-                        @foreach (range(1, 5) as $star)
-                            <label>
-                                <input class="sr-only" type="radio" name="rating" value="{{ $star }}"
-                                       @checked((int) old('rating') === $star) required
-                                       aria-label="{{ __('web_design.rating_option', ['value' => $star]) }}">
-                                <svg aria-hidden="true"><use href="#web-design-star"/></svg>
-                            </label>
-                        @endforeach
-                    </div>
-                    @error('rating')<p class="web-design-error" role="alert">{{ $message }}</p>@enderror
-                </fieldset>
-                <label>{{ $reviewContent['name_label'] }}
-                    <input class="web-design-field-name" name="name" autocomplete="name" value="{{ old('name') }}" required maxlength="120"
-                           placeholder="{{ __('forms.contact.name_placeholder') }}">
-                    @error('name')<span class="web-design-error" role="alert">{{ $message }}</span>@enderror
-                </label>
-                <label>{{ $reviewContent['brand_label'] }}
-                    <input class="web-design-field-brand" name="brand_name" autocomplete="organization" value="{{ old('brand_name') }}" maxlength="120"
-                           placeholder="{{ __('forms.contact.brand_placeholder') }}">
-                    @error('brand_name')<span class="web-design-error" role="alert">{{ $message }}</span>@enderror
-                </label>
-                <label>{{ $reviewContent['message_label'] }}
-                    <textarea name="message" rows="3" required maxlength="2000"
-                              placeholder="{{ __('forms.contact.message_placeholder') }}">{{ old('message') }}</textarea>
-                    @error('message')<span class="web-design-error" role="alert">{{ $message }}</span>@enderror
-                </label>
-                <button type="submit">{{ $reviewContent['submit_label'] }}</button>
-                <p>{{ $reviewContent['moderation'] }}</p>
-            </form>
-            <div class="web-design-review-list">
-                @foreach ($reviews->take(2) as $review)
-                    @include('site.Pages.Services.WebDesignReview', ['review' => $review])
-                @endforeach
-                @if ($reviews->count() > 2)
-                    <details class="web-design-extra-reviews">
-                        <summary class="web-design-more">{{ $reviewContent['more_label'] }} <img src="{{ $arrow }}" alt="" width="24" height="24" class="flip-rtl"></summary>
-                        @foreach ($reviews->skip(2) as $review)
-                            @include('site.Pages.Services.WebDesignReview', ['review' => $review])
-                        @endforeach
-                    </details>
-                @endif
-                @foreach ($testimonials as $testimonial)
-                    <article class="web-design-review sketch-frame">
-                        <h3>{{ $testimonial['name'] }}</h3>
-                        <p>{{ $testimonial['role'] }}</p>
-                        <blockquote>{{ $testimonial['quote'] }}</blockquote>
-                    </article>
-                @endforeach
-                @if ($reviews->isEmpty() && !$testimonials)
-                    <p class="web-design-review sketch-frame">{{ $reviewContent['empty_label'] }}</p>
-                @endif
-            </div>
-        </div>
-    </section>
-
+        @include('site.Pages.Services.WebDesignReviews', [
+            'labels' => $reviewContent,
+            'action' => route('services.rate', ['service' => $service['slug']]),
+            'reviews' => $reviews,
+            'testimonials' => $testimonials,
+            'sectionId' => 'web-design-reviews',
+        ])
     @endif
 
     @if ($finalCta)

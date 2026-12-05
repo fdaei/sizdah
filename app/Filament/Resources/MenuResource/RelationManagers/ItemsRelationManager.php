@@ -7,6 +7,7 @@ namespace App\Filament\Resources\MenuResource\RelationManagers;
 use App\Filament\Support\TranslatableForm;
 use App\Models\MenuItem;
 use App\Models\Service;
+use App\Support\NavIcon;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -69,7 +70,8 @@ final class ItemsRelationManager extends RelationManager
                         ->label('Or external URL')
                         ->maxLength(500)
                         ->disabled(fn (Get $get): bool => filled($get('route_name')))
-                        ->helperText('Used only when no named route is selected.'),
+                        ->helperText('Used only when no named route is selected.')
+                        ->extraInputAttributes(['dir' => 'ltr']),
 
                     Select::make('target')
                         ->options([
@@ -93,6 +95,14 @@ final class ItemsRelationManager extends RelationManager
                         ->placeholder('None (use manually added child items)')
                         ->native(false)
                         ->helperText('For example, add article categories to the Articles submenu to keep its categories and subcategories up to date automatically.'),
+
+                    Select::make('icon')
+                        ->label('Dropdown icon')
+                        ->options(NavIcon::OPTIONS)
+                        ->in(array_keys(NavIcon::OPTIONS))
+                        ->placeholder('None')
+                        ->native(false)
+                        ->helperText('Shown beside this link when it appears inside a header dropdown (e.g. under Services).'),
                 ]),
 
             Section::make()

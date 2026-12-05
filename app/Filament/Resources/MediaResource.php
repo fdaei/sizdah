@@ -90,6 +90,7 @@ final class MediaResource extends Resource
                     TextInput::make('url')
                         ->label('Public URL')
                         ->formatStateUsing(fn (?Media $record): ?string => $record?->url())
+                        ->extraInputAttributes(['dir' => 'ltr'])
                         ->readOnly()
                         ->dehydrated(false)
                         ->suffixAction(\Filament\Forms\Components\Actions\Action::make('open')

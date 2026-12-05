@@ -143,7 +143,8 @@ final class ProjectResource extends Resource
                         TextInput::make('instagram_handle')
                             ->label('Instagram')
                             ->prefix('@')
-                            ->maxLength(100),
+                            ->maxLength(100)
+                            ->extraInputAttributes(['dir' => 'ltr']),
 
                         TextInput::make('sort_order')
                             ->numeric()

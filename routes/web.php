@@ -89,6 +89,9 @@ Route::middleware(['locale', 'preview'])
 
         // 7 — Single blog                Figma 285:4590
         Route::get('insights/{post}', [PostController::class, 'show'])->name('insights.show');
+        Route::post('insights/{post}/questions', [PostController::class, 'rate'])
+            ->middleware('throttle:5,1')
+            ->name('insights.rate');
 
         // 8 — Contact                    Figma 279:6325
         Route::get('contact', [ContactController::class, 'create'])->name('contact');

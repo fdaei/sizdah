@@ -4,7 +4,21 @@
 
 @config 'tailwind.config.js';
 
-/* Apply the content direction to text fields while the surrounding form stays LTR. */
-[data-content-direction='rtl'] :is(input.fi-input[type='text'], textarea):not([dir]) {
+/*
+ * Site content is Persian, so every free-text field in the panel (titles,
+ * labels, descriptions, tags…) is typed right-to-left, while the English panel
+ * chrome around it (labels, helper text, buttons) stays LTR.
+ *
+ * Fields that hold Latin-only values (URLs, paths, machine keys, phone numbers,
+ * code) opt out with an explicit dir="ltr" via ->extraInputAttributes(); typed
+ * inputs (url, email, tel, number, password) are not matched at all.
+ */
+.fi-fo-field-wrp :is(input.fi-input[type='text'], textarea):not([dir]),
+.fi-fo-field-wrp .fi-fo-tags-input-tags-ctn {
     direction: rtl;
+}
+
+/* Hex colour codes stay LTR. */
+.fi-fo-field-wrp .fi-fo-color-picker input.fi-input:not([dir]) {
+    direction: ltr;
 }

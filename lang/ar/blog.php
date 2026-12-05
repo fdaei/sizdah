@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
 
     'reading_time' => ':minutes دقائق قراءة',
+    'rating' => ':average من ٥ (:count تقييم)',
     'published_on' => 'نُشر في :date',
     'written_by' => 'بقلم',
     'subject' => 'الموضوع',
