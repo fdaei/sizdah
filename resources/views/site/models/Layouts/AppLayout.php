@@ -12,8 +12,10 @@ $v['workTopBackground'] = (function() use (&$v) { return (\App\View\Site::get(($
 $v['topBackgroundStyles'] = [];
 $v['menuOpen'] = false;
 $v['breadcrumbs'] = (function() use (&$v) { return (\App\View\Site::truth((\App\View\Site::get(($v['page'] ?? null), 'component') === 'Error')) ? [] : (\App\View\Site::get(\App\View\Site::get(\App\View\Site::get(($v['page'] ?? null), 'props'), 'seo'), 'breadcrumbs') ?? [])); })();
-if ($page['component'] === 'Services/WebDesign') {
+if (in_array($page['component'], ['Services', 'Services/WebDesign'], true)) {
     $v['breadcrumbs'] = [];
+}
+if ($page['component'] === 'Services/WebDesign') {
     $v['washed'] = false;
     $v['nonHomeBackground'] = false;
 }

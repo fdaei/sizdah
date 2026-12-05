@@ -1,8 +1,10 @@
+{{-- Figma 1369:4526 --}}
 @php
     [
         'service' => $service,
         'content' => $content,
         'audioUrl' => $audioUrl,
+        'portfolio' => $portfolio,
         'reviews' => $reviews,
         'testimonials' => $testimonials,
         'finalCta' => $finalCta,
@@ -58,14 +60,17 @@
             @endif
             <button type="button" aria-label="{{ $copy['play'] }}" data-web-audio-toggle
                     data-play-label="{{ $copy['play'] }}" data-pause-label="{{ $copy['pause'] }}"
-                    @if ($audioUrl) hidden @else disabled title="{{ $copy['audio_unavailable'] }}" @endif>
+                    @if ($audioUrl) hidden @else disabled aria-description="{{ $copy['audio_unavailable'] }}" title="{{ $copy['audio_unavailable'] }}" @endif>
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path data-audio-play d="M7 3.8a1 1 0 0 1 1.5-.8l13 8.2a1 1 0 0 1 0 1.6l-13 8.2a1 1 0 0 1-1.5-.8z"/>
                     <path data-audio-pause d="M6 4h4v16H6zm8 0h4v16h-4z" hidden/>
                 </svg>
             </button>
             <div class="web-design-wave" aria-hidden="true"></div>
-            <output class="web-design-audio-time" dir="ltr">۰۲:۳۰</output>
+            <span class="web-design-audio-time" data-web-audio-time dir="ltr">—:—</span>
+            @if ($audioUrl)
+                <p class="web-design-audio-error" data-web-audio-error role="status" hidden>{{ $copy['audio_error'] }}</p>
+            @endif
         </div>
     </section>
     @endif
@@ -104,40 +109,44 @@
                 {!! $eyebrow($packages['eyebrow']) !!}
                 <h2>{{ $packages['title'] }}</h2>
                 <p>{{ $packages['description'] }}</p>
-                <span class="web-design-package-tag sketch-frame">{{ $packages['tag'] }}</span>
             </header>
             <div class="web-design-table-scroll" tabindex="0" role="region" aria-label="{{ $packages['title'] }}">
+                <div class="web-design-package-cards">
+                    @foreach ($packages['columns'] as $package)
+                        <article @class(['web-design-package-card', 'is-featured' => $package['featured']])>
+                            <h3 dir="auto">{{ $package['name'] }}</h3>
+                            <p>{{ $package['description'] }}</p>
+                            <p class="web-design-package-price">
+                                {{ $packages['starting_price'] }}<br>
+                                <strong>{{ $package['price'] }}</strong> {{ $packages['price_unit'] }}
+                            </p>
+                            @if ($packages['contact_label'] && $packages['contact_url'])
+                                {!! $button([
+                                    'href' => $packages['contact_url'], 'label' => $packages['contact_label'],
+                                    'variant' => $package['featured'] ? 'solid' : 'brand-outline',
+                                    'aria-label' => $packages['contact_label'].' – '.$package['name'],
+                                ]) !!}
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
                 <table>
                     <colgroup><col class="web-design-table-label"><col span="3"></colgroup>
-                    <thead>
+                    <thead class="sr-only">
                         <tr>
                             <td></td>
                             @foreach ($packages['columns'] as $package)
-                                <th scope="col">
-                                    <div class="web-design-package-card">
-                                        <h3 dir="auto">{{ $package['name'] }}</h3>
-                                        <p>{{ $package['description'] }}</p>
-                                        <p class="web-design-package-price">
-                                            {{ $packages['starting_price'] }}<br>
-                                            <strong>{{ $package['price'] }}</strong> {{ $packages['price_unit'] }}
-                                        </p>
-                                        @if ($packages['contact_label'] && $packages['contact_url'])
-                                        {!! $button([
-                                            'href' => $packages['contact_url'], 'label' => $packages['contact_label'],
-                                            'variant' => $package['featured'] ? 'solid' : 'brand-outline',
-                                            'aria-label' => $packages['contact_label'].' – '.$package['name'],
-                                        ]) !!}
-                                        @endif
-                                    </div>
-                                </th>
+                                <th scope="col">{{ $package['name'] }}</th>
                             @endforeach
                         </tr>
                     </thead>
                     @foreach ($packages['comparison'] as $category)
                         <tbody>
-                            <tr class="web-design-table-category"><th colspan="4" scope="rowgroup">{{ $category['name'] }}</th></tr>
+                            @if (filled($category['name']))
+                                <tr class="web-design-table-category"><th colspan="4" scope="rowgroup">{{ $category['name'] }}</th></tr>
+                            @endif
                             @foreach ($category['rows'] as $row)
-                                <tr>
+                                <tr @class(['web-design-table-stripe' => $loop->even])>
                                     <th scope="row">{{ $row['label'] }}</th>
                                     @foreach (range(1, 3) as $column)
                                         @php($value = $row['column_'.$column] ?? '')
@@ -168,20 +177,17 @@
                 <h2>{{ $projects['title'] }}</h2>
                 <p>{{ $projects['description'] }}</p>
             </header>
-            <ul class="web-design-project-grid">
-                @foreach ($projects['items'] as $item)
-                    @php($image = \App\Support\WebDesignContent::projectImage($item))
-                    @if ($image)
-                        <li>
-                            @if ($item['url'] ?? null)<a href="{{ \App\Support\PublicUrl::withoutLegacyPrefix($item['url']) }}">@endif
-                            <img src="{{ $image }}" alt="{{ $item['alt'] }}" width="400" height="400" loading="lazy">
-                            @if ($item['url'] ?? null)</a>@endif
-                        </li>
-                    @endif
-                @endforeach
-            </ul>
-            @if ($projects['link_label'] && $projects['link_url'])
-                @include('site.Pages.Services.WebDesignLink', ['link' => $projects])
+            @include('site.Pages.Services.WebDesignProjects', ['items' => $portfolio['featured'] ?: $portfolio['additional']])
+            @if ($portfolio['featured'] && $portfolio['additional'])
+                <details class="web-design-more-projects">
+                    {{-- Closed: below the first row. Open: moved under the extra projects (CSS) so it never sits between rows. --}}
+                    <summary class="web-design-more">
+                        <span class="web-design-more-closed">{{ $projects['link_label'] ?: $copy['view_more'] }}</span>
+                        <span class="web-design-more-open">{{ $copy['view_less'] }}</span>
+                        <img src="{{ $arrow }}" alt="" width="24" height="24">
+                    </summary>
+                    @include('site.Pages.Services.WebDesignProjects', ['items' => $portfolio['additional']])
+                </details>
             @endif
         </section>
         @endif

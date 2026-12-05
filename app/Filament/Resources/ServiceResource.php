@@ -25,7 +25,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
-use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Filament\Navigation\NavigationItem;
 use Filament\Resources\Pages\PageRegistration;
@@ -135,19 +134,14 @@ final class ServiceResource extends Resource
                             ->helperText('Turn this off to keep it only on the Services page.')
                             ->default(true),
 
+                        // Every service page uses the multi-section layout; this only
+                        // marks the standalone web design page, which stays off the
+                        // Services list and gets its own admin menu shortcut.
                         Select::make('detail_layout')
-                            ->label('Service page layout')
-                            ->placeholder('Standard service page')
-                            ->options([Service::WEB_DESIGN_LAYOUT => 'Multi-section web design page'])
-                            ->native(false)
-                            ->live()
-                            ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
-                                $locale = config('locales.default');
-                                $path = "translations.{$locale}.detail_content";
-                                if ($state === Service::WEB_DESIGN_LAYOUT && blank($get("{$path}.packages.columns"))) {
-                                    $set($path, WebDesignForm::initialFormState($locale));
-                                }
-                            }),
+                            ->label('Services page listing')
+                            ->placeholder('Listed on the Services page')
+                            ->options([Service::WEB_DESIGN_LAYOUT => 'Standalone page (not listed on the Services page)'])
+                            ->native(false),
 
                         Section::make('Advanced display settings')
                             ->description('Only change these when adjusting the site layout.')
@@ -187,7 +181,6 @@ final class ServiceResource extends Resource
             ]),
             Tabs\Tab::make('Page sections')
                 ->id(self::SECTIONS_TAB_ID)
-                ->visible(fn (Get $get): bool => $get('detail_layout') === Service::WEB_DESIGN_LAYOUT)
                 ->schema([TranslatableForm::tabs(WebDesignForm::fields(...), 'Page section translations')]),
             Tabs\Tab::make('SEO')->schema([
             SeoSection::make(self::seoContext()),

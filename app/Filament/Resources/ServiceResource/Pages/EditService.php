@@ -23,13 +23,11 @@ final class EditService extends EditRecord
     {
         $data = $this->fillTranslations($data);
 
-        if ($this->getRecord()->usesWebDesignLayout()) {
-            foreach ($data['translations'] ?? [] as $locale => $fields) {
-                if (array_key_exists($locale, config('locales.supported'))) {
-                    $data['translations'][$locale]['detail_content'] = WebDesignContent::resolve(
-                        $fields['detail_content'], $locale, WebDesignContent::sharedCta($locale),
-                    );
-                }
+        foreach ($data['translations'] ?? [] as $locale => $fields) {
+            if (array_key_exists($locale, config('locales.supported'))) {
+                $data['translations'][$locale]['detail_content'] = WebDesignContent::resolve(
+                    $fields['detail_content'] ?? null, $locale, WebDesignContent::sharedCta($locale),
+                );
             }
         }
 

@@ -395,7 +395,9 @@ final class SeoSection
 
         $translation = (array) $get("translations.{$locale}");
         $seo = (array) $get("seo.{$locale}");
-        $key = md5(serialize([$translation, $seo, $locale, $record?->getKey()]));
+        // Livewire's temporary uploads can be present in the form state before saving.
+        // JSON handles those objects without invoking their forbidden PHP serialization.
+        $key = md5(json_encode([$translation, $seo, $locale, $record?->getMorphClass(), $record?->getKey()], JSON_THROW_ON_ERROR));
 
         return $memo[$key] ??= SeoAnalyzer::analyze($ctx->analysisInput($translation, $seo, $locale, $record));
     }

@@ -70,7 +70,7 @@ Route::middleware(['locale', 'preview'])
         // 3 — Single project             Figma 336:5374 ("case study")
         Route::get('work/{project}', [ProjectController::class, 'show'])->name('work.show');
 
-        // 4 — Services                   Figma 308:4492 (index), 1307:4540 (web design)
+        // 4 — Services                   Figma 1306:4174 (index), 1369:4526 (web design)
         Route::get('services', ServiceController::class)->name('services');
         Route::get('services/{service}', [ServiceController::class, 'show'])->name('services.show');
         Route::post('services/{service}/rate', [ServiceController::class, 'rate'])

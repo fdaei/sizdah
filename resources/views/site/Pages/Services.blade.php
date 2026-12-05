@@ -1,7 +1,76 @@
-{{-- Native PHP template preserving resources/js/Pages/Services.vue's markup and responsive classes. --}}
+{{-- Figma 1306:4174 --}}
 @php(require resource_path('views/site/models/Pages/Services.php'))
-<div<?php echo  \App\View\Site::attributes(['class' => 'section-first pb-24 lg:pb-[224px]'], $attributes, 'data-v-06b00045', 'Pages/Services') ; ?>><div<?php echo  \App\View\Site::attributes(['class' => 'container-sizdah relative isolate'], [], 'data-v-06b00045', null) ; ?>><header<?php echo  \App\View\Site::attributes(['class' => 'mx-auto flex w-fit max-w-full flex-col items-center gap-10 text-center max-md:gap-6', 'data-reveal' => ''], [], 'data-v-06b00045', null) ; ?>><?php if (\App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'heading'), 'eyebrow')): ?><?php echo  \App\View\Site::render('Components/Eyebrow', ['text' => \App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'heading'), 'eyebrow')], $page, null, ['data-v-06b00045' => '']) ; ?><?php endif; ?><div<?php echo  \App\View\Site::attributes(['class' => 'flex flex-col items-center gap-6 max-md:gap-5'], [], 'data-v-06b00045', null) ; ?>><h1<?php echo  \App\View\Site::attributes(['class' => 'max-w-[638px] text-display-lg text-ink-50 max-md:text-[26px] max-md:leading-[36px]'], [], 'data-v-06b00045', null) ; ?>><?php echo e(\App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'heading'), 'title')); ?></h1><?php if (\App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'heading'), 'description')): ?><p<?php echo  \App\View\Site::attributes(['class' => 'text-title-lg text-ink-200 max-md:text-[16px] max-md:leading-[22px]'], [], 'data-v-06b00045', null) ; ?>><?php echo e(\App\View\Site::get(\App\View\Site::get(($v['props'] ?? null), 'heading'), 'description')); ?></p><?php endif; ?></div></header><div<?php echo  \App\View\Site::attributes(['class' => 'mt-16 flex flex-col gap-24 lg:mt-[140px] lg:gap-[200px]'], [], 'data-v-06b00045', null) ; ?>><?php $loop_0_2 = -1; foreach (\App\View\Site::iter(\App\View\Site::get(($v['props'] ?? null), 'services')) as $loop_0_1 => $loop_0_0): $loop_0_2++;  ?><section<?php echo  \App\View\Site::attributes(['class' => 'relative flex flex-col items-center gap-8 lg:flex-row lg:justify-center lg:gap-[135px]', 'data-reveal' => ''], [], 'data-v-06b00045', null) ; ?>><div<?php echo  \App\View\Site::attributes(['class' => ['relative w-full lg:min-w-0 lg:basis-[604px]', (\App\View\Site::truth((($loop_0_1 % 2) === 0)) ? 'lg:order-last' : 'lg:order-first')]], [], 'data-v-06b00045', null) ; ?>><div<?php echo  \App\View\Site::attributes(['class' => 'overflow-hidden rounded-sm'], [], 'data-v-06b00045', null) ; ?>><?php if (\App\View\Site::get($loop_0_0, 'image')): ?><img<?php echo  \App\View\Site::attributes(['src' => \App\View\Site::get(\App\View\Site::get($loop_0_0, 'image'), 'src'), 'srcset' => \App\View\Site::get(\App\View\Site::get($loop_0_0, 'image'), 'srcset'), 'alt' => \App\View\Site::get(\App\View\Site::get($loop_0_0, 'image'), 'alt'), 'width' => \App\View\Site::get(\App\View\Site::get($loop_0_0, 'image'), 'width'), 'height' => \App\View\Site::get(\App\View\Site::get($loop_0_0, 'image'), 'height'), 'loading' => 'lazy', 'class' => 'aspect-square w-full object-cover'], [], 'data-v-06b00045', null) ; ?>><?php else: ?><div<?php echo  \App\View\Site::attributes(['class' => 'aspect-square w-full bg-ink-900', 'aria-hidden' => 'true'], [], 'data-v-06b00045', null) ; ?>></div><?php endif; ?></div><img<?php echo  \App\View\Site::attributes(['src' => ($v['sparkUrl'] ?? null), 'alt' => '', 'aria-hidden' => 'true', 'class' => ['pointer-events-none absolute bottom-full w-[20px] max-w-none', [(\App\View\Site::truth((($loop_0_1 % 2) === 0)) ? 'inline-start-[-17px] flip-ltr' : 'inline-end-[-17px] flip-rtl'), (\App\View\Site::truth(($loop_0_1 === 0)) ? 'h-[29.04px]' : 'h-[23.75px]')]]], [], 'data-v-06b00045', null) ; ?>></div><div<?php echo  \App\View\Site::attributes(['class' => 'flex w-full flex-col gap-2 lg:min-w-0 lg:basis-[505.313px]'], [], 'data-v-06b00045', null) ; ?>><p<?php echo  \App\View\Site::attributes(['class' => 'relative w-fit'], [], 'data-v-06b00045', null) ; ?>><img<?php echo  \App\View\Site::attributes(['src' => ($v['ringUrl'] ?? null), 'alt' => '', 'aria-hidden' => 'true', 'class' => 'service-number-ring pointer-events-none absolute top-1/2 -z-10 h-[109.12px] w-[163px] max-w-none -translate-y-1/2', 'style' => ['insetInlineStart' => ('-' . \App\View\Site::text(\App\View\Site::get([59.85, 59.85, 38.85, 43.85], ($loop_0_1 % 4))) . 'px')]], [], 'data-v-06b00045', null) ; ?>><span<?php echo  \App\View\Site::attributes(['class' => 'service-number font-display text-display-xl leading-[145px] text-paper latin-nums', 'aria-hidden' => 'true'], [], 'data-v-06b00045', null) ; ?>><?php echo e(\App\View\Site::method(\App\View\Site::text(\App\View\Site::add($loop_0_1, 1)), 'padStart', [2, '0'])); ?></span></p><div<?php echo  \App\View\Site::attributes(['class' => 'flex flex-col gap-14'], [], 'data-v-06b00045', null) ; ?>><div<?php echo  \App\View\Site::attributes(['class' => 'flex flex-col gap-10'], [], 'data-v-06b00045', null) ; ?>><div<?php echo  \App\View\Site::attributes(['class' => 'w-fit'], [], 'data-v-06b00045', null) ; ?>><h2<?php echo  \App\View\Site::attributes(['class' => 'text-display-sm font-bold text-paper max-md:text-[24px] max-md:leading-[30px]'], [], 'data-v-06b00045', null) ; ?>><?php echo e(\App\View\Site::get($loop_0_0, 'title')); ?></h2><span<?php echo  \App\View\Site::attributes(['class' => 'relative block h-[2px] w-full'], [], 'data-v-06b00045', null) ; ?>><img<?php echo  \App\View\Site::attributes(['src' => ($v['underlineUrl'] ?? null), 'alt' => '', 'aria-hidden' => 'true', 'class' => 'absolute inset-x-0 -top-[1.7px] h-[4.71px] w-full max-w-none'], [], 'data-v-06b00045', null) ; ?>></span></div><p<?php echo  \App\View\Site::attributes(['class' => 'text-title-md text-ink-200 max-md:text-[16px] max-md:leading-[22px]'], [], 'data-v-06b00045', null) ; ?>><?php echo e(\App\View\Site::get($loop_0_0, 'description')); ?></p></div><?php if (\App\View\Site::length(\App\View\Site::get($loop_0_0, 'features'))): ?><ul<?php echo  \App\View\Site::attributes(['class' => 'flex flex-col gap-4'], [], 'data-v-06b00045', null) ; ?>><?php $loop_1_2 = -1; foreach (\App\View\Site::iter(\App\View\Site::get($loop_0_0, 'features')) as $loop_1_1 => $loop_1_0): $loop_1_2++;  ?><?php echo  \App\View\Site::render('Components/Eyebrow', ['as' => 'li', 'size' => 'lg', 'text' => $loop_1_0, 'class' => 'max-md:text-[18px] max-md:leading-[25px]'], $page, null, ['data-v-06b00045' => '']) ; ?><?php endforeach; ?></ul><?php endif; ?>
-@if ($loop_0_0['hasWebDesignLayout'])
-    {!! \App\View\Site::render('Components/CtaButton', ['href' => route('services.show', ['service' => $loop_0_0['slug']]), 'label' => __('web_design.service_details'), 'variant' => 'brand-outline'], $page) !!}
-@endif
-</div></div></section><?php endforeach; ?></div><?php if (($v['finalCta'] ?? null)): ?><?php echo  \App\View\Site::render('Components/StartTogetherCard', ['section' => ($v['finalCta'] ?? null), 'class' => 'mt-24 lg:mt-[224px]', 'data-reveal' => ''], $page, null, ['data-v-06b00045' => '']) ; ?><?php endif; ?></div></div>
+
+<div{!! \App\View\Site::attributes(['class' => 'services-overview section-first pb-24 lg:pb-[224px]'], $attributes, 'data-v-06b00045', 'Pages/Services') !!}>
+    <div class="container-sizdah relative isolate">
+        <header class="mx-auto flex w-fit max-w-full flex-col items-center gap-10 text-center max-md:gap-6" data-reveal>
+            @if ($input['heading']['eyebrow'])
+                {!! \App\View\Site::render('Components/Eyebrow', ['text' => $input['heading']['eyebrow']], $page) !!}
+            @endif
+            <div class="flex flex-col items-center gap-6 max-md:gap-5">
+                <h1 class="max-w-[638px] text-display-lg text-ink-50 max-md:text-[26px] max-md:leading-[36px]">{{ $input['heading']['title'] }}</h1>
+                @if ($input['heading']['description'])
+                    <p class="text-title-lg text-ink-200 max-md:text-[16px] max-md:leading-[22px]">{{ $input['heading']['description'] }}</p>
+                @endif
+            </div>
+        </header>
+
+        <div class="mt-16 flex flex-col gap-24 lg:mt-[140px] lg:gap-[200px]">
+            @foreach ($input['services'] as $service)
+                @php($even = $loop->index % 2 === 0)
+                <section class="services-overview-entry relative flex flex-col items-center gap-8 lg:flex-row lg:justify-between" data-reveal>
+                    <div class="relative w-full lg:min-w-0 lg:basis-[604px] {{ $even ? 'lg:order-last' : 'lg:order-first' }}">
+                        <div class="overflow-hidden rounded-sm">
+                            @if ($service['image'])
+                                <img src="{{ $service['image']['src'] }}" alt="{{ $service['image']['alt'] }}"
+                                     width="{{ $service['image']['width'] }}" height="{{ $service['image']['height'] }}"
+                                     loading="{{ $loop->first ? 'eager' : 'lazy' }}" class="aspect-square w-full object-cover">
+                            @else
+                                <div class="aspect-square w-full bg-ink-900" aria-hidden="true"></div>
+                            @endif
+                        </div>
+                        <img src="{{ $v['sparkUrl'] }}" alt="" aria-hidden="true"
+                             class="pointer-events-none absolute bottom-full w-[20px] max-w-none {{ $even ? 'inline-start-[-17px] flip-ltr' : 'inline-end-[-17px] flip-rtl' }} {{ $loop->first ? 'h-[29.04px]' : 'h-[23.75px]' }}">
+                    </div>
+
+                    <div class="services-overview-copy w-full lg:min-w-0 lg:basis-[505.313px]">
+                        <div @class(['services-overview-number', 'services-overview-figma-number' => $loop->iteration <= 4])
+                             @if ($loop->iteration <= 4) style="--number-offset: {{ $loop->index * 100 / 3 }}%" @endif aria-hidden="true">
+                            @if ($loop->iteration > 4)
+                                <img src="{{ $v['ringUrl'] }}" alt="" width="163" height="109">
+                                <span dir="ltr" class="font-display latin-nums">{{ $loop->iteration }}</span>
+                            @endif
+                        </div>
+                        <div class="w-fit">
+                            <h2 class="text-display-sm font-bold text-paper max-md:text-[24px] max-md:leading-[30px]">{{ $service['title'] }}</h2>
+                            <span class="relative block h-[2px] w-full">
+                                <img src="{{ $v['underlineUrl'] }}" alt="" aria-hidden="true" class="absolute inset-x-0 -top-[1.7px] h-[4.71px] w-full max-w-none">
+                            </span>
+                        </div>
+                        <p class="text-title-md text-ink-200 max-md:text-[16px] max-md:leading-[22px]">{{ $service['description'] }}</p>
+                        @if ($service['features'])
+                            <ul class="flex flex-col gap-4">
+                                @foreach ($service['features'] as $feature)
+                                    {!! \App\View\Site::render('Components/Eyebrow', ['as' => 'li', 'size' => 'lg', 'text' => $feature, 'class' => 'max-md:text-[18px] max-md:leading-[25px]'], $page) !!}
+                                @endforeach
+                            </ul>
+                        @endif
+                        @if ($service['slug'])
+                            {!! \App\View\Site::render('Components/CtaButton', [
+                                'href' => route('services.show', ['service' => $service['slug']], absolute: false),
+                                'label' => __('web_design.service_details'),
+                                'aria-label' => __('web_design.service_details').' – '.$service['title'],
+                                'withArrow' => true,
+                                'class' => 'services-overview-cta',
+                            ], $page) !!}
+                        @endif
+                    </div>
+                </section>
+            @endforeach
+        </div>
+
+        @if ($v['finalCta'])
+            {!! \App\View\Site::render('Components/StartTogetherCard', ['section' => $v['finalCta'], 'class' => 'mt-24 lg:mt-[224px]', 'data-reveal' => ''], $page) !!}
+        @endif
+    </div>
+</div>

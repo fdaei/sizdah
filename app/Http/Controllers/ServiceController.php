@@ -18,10 +18,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Services page. Figma 308:4492 — the canonical frame; 1323:7189 and
- * 1626:12562 are dead node ids from the superseded generation of the file.
+ * Services overview (Figma 1306:4174) and the service detail page (1369:4526).
  *
- * The listing has alternating sections; each service also has a detail route.
+ * Every service's detail page uses the multi-section layout; its sections are
+ * edited per service in the admin. The standalone web design service
+ * (detail_layout = web-design) is kept off the overview, as in the Figma index.
  */
 final class ServiceController extends Controller
 {
@@ -36,10 +37,6 @@ final class ServiceController extends Controller
             ],
         ];
 
-        if (! $record->usesWebDesignLayout()) {
-            return PublicPage::render('Services/Show', $props + ['seo' => SeoBuilder::forService($record, $request->url())]);
-        }
-
         $locale = app()->getLocale();
         $sharedCta = WebDesignContent::sharedCta($locale);
         $content = WebDesignContent::resolve($record->getTranslation('detail_content'), $locale, $sharedCta);
@@ -53,6 +50,7 @@ final class ServiceController extends Controller
             ...$props,
             'content' => $content,
             'audioUrl' => filled($audio['file_path']) ? MediaTransformer::url($audio['file_path']) : $audio['url'],
+            'portfolio' => $content['projects']['enabled'] ? WebDesignContent::portfolio($content['projects'], $locale) : [],
             'reviews' => $reviews,
             'testimonials' => $showReviews && $reviews->isEmpty()
                 ? Testimonial::query()->forDisplay()->limit(2)->get()->map(ContentTransformer::testimonial(...))->all()
@@ -68,15 +66,12 @@ final class ServiceController extends Controller
         $model = Service::query()->forDisplay()->whereHas('translations', fn ($query) => $query->where('locale', app()->getLocale())->where('slug', $service)
         )->firstOrFail();
 
-        $review = [];
-        if ($model->usesWebDesignLayout()) {
-            abort_unless(data_get($model->getTranslation('detail_content'), 'reviews.enabled', true), 404);
-            $review = $request->validate([
-                'name' => ['required', 'string', 'max:120'],
-                'brand_name' => ['nullable', 'string', 'max:120'],
-                'message' => ['required', 'string', 'max:2000'],
-            ]);
-        }
+        abort_unless(data_get($model->getTranslation('detail_content'), 'reviews.enabled', true), 404);
+        $review = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'brand_name' => ['nullable', 'string', 'max:120'],
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
 
         $stored = $record(
             $model,
@@ -106,11 +101,24 @@ final class ServiceController extends Controller
 
             'services' => Service::query()
                 ->forDisplay()
+                ->where(fn ($query) => $query->whereNull('detail_layout')->orWhere('detail_layout', '!=', Service::WEB_DESIGN_LAYOUT))
                 ->get()
-                ->map(fn (Service $s): array => [
-                    ...ContentTransformer::service($s),
-                    'hasWebDesignLayout' => $s->usesWebDesignLayout(),
-                ])
+                ->map(function (Service $service): array {
+                    $data = ContentTransformer::service($service);
+                    $art = match ($service->image_path) {
+                        'services/branding.webp' => ['branding-kit', 'راهنمای هویت بصری و اقلام چاپی سیزده'],
+                        'services/content-production.webp', 'services/marketing-design.webp', 'services/social-media-support.webp' => ['identity-direction', 'پوستر با عبارت «Where identity becomes direction»'],
+                        default => null,
+                    };
+                    if ($art !== null) {
+                        $data['image'] = [
+                            'src' => "/site/images/sizdah/services/{$art[0]}.webp",
+                            'alt' => $art[1], 'width' => 604, 'height' => 604,
+                        ];
+                    }
+
+                    return $data;
+                })
                 ->all(),
 
             'sections' => $page === null

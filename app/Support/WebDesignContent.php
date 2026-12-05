@@ -6,9 +6,11 @@ namespace App\Support;
 
 use App\Enums\SectionType;
 use App\Models\Page;
+use App\Models\Project;
 use App\Services\ContentTransformer;
 use App\Services\MediaTransformer;
 use App\Services\Seo\SectionSeoAnalyzer;
+use Illuminate\Database\Eloquent\Builder;
 
 final class WebDesignContent
 {
@@ -83,7 +85,6 @@ final class WebDesignContent
                 'image_path' => null, 'image_alt' => $copy['overview_photo_alt'],
             ] + $more($packagesAnchor),
             'packages' => $heading($copy['packages_title'], $copy['packages_eyebrow'], $copy['branding_description']) + [
-                'tag' => $copy['branding'],
                 'starting_price' => $copy['starting_price'], 'price_unit' => $copy['price_unit'],
                 'contact_label' => $copy['consultation'], 'contact_url' => $contact,
                 'columns' => array_map(fn (array $package): array => [
@@ -93,10 +94,11 @@ final class WebDesignContent
             ],
             'projects' => $heading($copy['work_title'], $copy['work_eyebrow'], $copy['branding_description']) + [
                 'items' => collect($copy['projects'])->map(fn ($alt, $asset): array => [
-                    'asset' => $asset, 'image_path' => null, 'alt' => $alt, 'url' => null,
+                    'asset' => $asset, 'image_path' => null, 'alt' => $alt, 'project_id' => null, 'url' => null,
                 ])->values()->all(),
-            ] + $more(route('work.index', absolute: false)),
-            'offerings' => $heading($copy['offerings_title'], $copy['eyebrow']) + ['items' => $copy['offerings']],
+                'link_label' => $copy['view_more'],
+            ],
+            'offerings' => $heading($copy['offerings_title'], $copy['eyebrow'], $copy['branding_description']) + ['items' => $copy['offerings']],
             'faq' => $heading($copy['faq_title'], $copy['faq_eyebrow'], $copy['faq_description']) + ['items' => $copy['faqs']],
             'reviews' => $heading($copy['reviews_title'], $copy['reviews_eyebrow'], $copy['reviews_description']) + [
                 'form_title' => $copy['review_title'], 'form_description' => $copy['review_description'],
@@ -147,6 +149,82 @@ final class WebDesignContent
         $asset = $item['asset'] ?? '';
 
         return isset(self::PROJECT_ART[$asset]) ? self::ASSETS.$asset.'.webp' : null;
+    }
+
+    public static function publishedProjects(string $locale): Builder
+    {
+        return Project::query()->published()->withTranslations($locale)
+            ->whereHas('translations', fn ($query) => $query
+                ->where('locale', $locale)->whereNotNull('slug')->where('slug', '!=', ''))
+            ->orderBy('sort_order')->orderByDesc('published_at')->orderBy('id');
+    }
+
+    public static function portfolio(array $section, string $locale): array
+    {
+        $projects = self::publishedProjects($locale)->get()->keyBy('id');
+        $projectsBySlug = $projects->keyBy(fn (Project $project) => $project->slugForLocale($locale));
+        $featured = [];
+        $featuredIds = [];
+
+        foreach ($section['items'] as $item) {
+            $project = null;
+            if (filled($item['project_id'] ?? null)) {
+                $project = $projects->get($item['project_id']);
+            } elseif (filled($item['url'] ?? null)) {
+                $project = $projectsBySlug->get(self::legacyProjectSlug($item['url']) ?? '');
+            } else {
+                $slugs = match ($item['asset'] ?? null) {
+                    'zoodex' => ['زودکس', 'zoodex'],
+                    'arian-khodro' => ['آریان-خودرو', 'arian-khodro'],
+                    default => [],
+                };
+                $project = $projectsBySlug->only($slugs)->first();
+            }
+
+            $image = self::projectImage($item);
+            if ($project === null && $image === null) {
+                continue;
+            }
+            if ($project !== null) {
+                $featuredIds[] = $project->id;
+            }
+            $featured[] = [
+                'title' => $project?->getTranslation('title', $locale) ?? $item['alt'] ?? '',
+                'alt' => $item['alt'] ?? '',
+                'image' => $image ?? self::projectCover($project),
+                'url' => $project?->url($locale, absolute: false),
+                'asset' => $item['asset'] ?? null,
+            ];
+        }
+
+        return [
+            'featured' => $featured,
+            'additional' => $projects->except($featuredIds)->map(fn (Project $project): array => [
+                'title' => (string) $project->getTranslation('title', $locale),
+                'alt' => (string) $project->getTranslation('cover_alt', $locale),
+                'image' => self::projectCover($project),
+                'url' => $project->url($locale, absolute: false),
+                'asset' => null,
+            ])->values()->all(),
+        ];
+    }
+
+    private static function projectCover(?Project $project): ?string
+    {
+        $path = $project?->cover_path ?: $project?->banner_path;
+
+        return filled($path) ? MediaTransformer::url($path) : null;
+    }
+
+    private static function legacyProjectSlug(string $url): ?string
+    {
+        $parts = parse_url(PublicUrl::withoutLegacyPrefix($url));
+        $siteHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+        if ($parts === false || (isset($parts['host']) && ! in_array($parts['host'], [$siteHost, 'www.'.$siteHost], true))) {
+            return null;
+        }
+
+        return preg_match('~^/work/([^/]+)/?$~', rawurldecode($parts['path'] ?? ''), $matches) ? $matches[1] : null;
     }
 
     /** @return array{0: array, 1: array, 2: ?string} */

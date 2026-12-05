@@ -54,7 +54,8 @@ final class WebDesignForm
             self::section($prefix, $locale, 'audio', 'Audio introduction', [
                 self::text('title', 'Section title'),
                 FileUpload::make('file_path')->label('Audio file')->disk('public')->directory('services/audio')
-                    ->acceptedFileTypes(['audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/webm', 'audio/aac']),
+                    ->acceptedFileTypes(['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/ogg', 'application/ogg', 'audio/wav', 'audio/x-wav', 'audio/webm', 'audio/aac'])
+                    ->helperText('Upload an MP3, M4A, Ogg, WAV, WebM, or AAC file and save to enable playback.'),
                 TextInput::make('url')->label('Direct audio URL')->url()->maxLength(500)
                     ->helperText('An uploaded file takes precedence.'),
             ]),
@@ -70,7 +71,6 @@ final class WebDesignForm
             ]),
             self::section($prefix, $locale, 'packages', 'Packages and comparison table', [
                 ...self::heading(),
-                self::text('tag', 'Packages label'),
                 Grid::make(2)->schema([self::text('starting_price', 'Price description'), self::text('price_unit', 'Price unit')]),
                 self::link('contact', 'Package consultation button'),
                 self::list('columns', 'Comparison table columns', 'name', [
@@ -80,7 +80,7 @@ final class WebDesignForm
                     Toggle::make('featured')->label('Highlight this package button'),
                 ])->minItems(3)->maxItems(3)->addable(false)->deletable(false)->reorderable(false),
                 self::list('comparison', 'Comparison groups', 'name', [
-                    self::text('name', 'Group title')->required(),
+                    self::text('name', 'Group title'),
                     self::list('rows', 'Rows', 'label', [
                         self::text('label', 'Feature name')->required(),
                         Grid::make(3)->schema(array_map(fn (int $number) => self::text("column_{$number}", "Column {$number}", 50)
@@ -90,13 +90,18 @@ final class WebDesignForm
             ]),
             self::section($prefix, $locale, 'projects', 'Projects', [
                 ...self::heading(),
-                self::list('items', 'Project images', 'alt', [
+                self::list('items', 'Project cards', 'alt', [
+                    Select::make('project_id')->label('Published case study')
+                        ->options(fn (): array => WebDesignContent::publishedProjects($locale)->get()
+                            ->mapWithKeys(fn ($project): array => [$project->id => $project->getTranslation('title', $locale)])
+                            ->all())
+                        ->searchable()->native(false),
                     Select::make('asset')->label('Default artwork')->options(WebDesignContent::PROJECT_ART)->native(false),
                     self::image('image_path', 'Project image'),
-                    self::text('alt', 'Image name and alt text')->required(),
-                    self::url('url', 'Project link'),
+                    self::text('alt', 'Image name and alt text'),
+                    self::url('url', 'Existing case study URL'),
                 ]),
-                self::link('link', 'More projects button'),
+                self::text('link_label', 'Text for more projects', 100),
             ]),
             self::section($prefix, $locale, 'offerings', 'Services and visual identity', [
                 ...self::heading(),

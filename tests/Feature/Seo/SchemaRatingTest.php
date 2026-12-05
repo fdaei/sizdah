@@ -19,6 +19,12 @@ function ratedService(): Service
     return $service;
 }
 
+/** @return array<string, mixed> a review submission as the service page's form sends it */
+function reviewPayload(int $rating): array
+{
+    return ['rating' => $rating, 'name' => 'مریم', 'message' => 'همکاری خوبی بود.'];
+}
+
 /** @return array<string, mixed>|null the Service node of the page's JSON-LD */
 function serviceNode(string $html): ?array
 {
@@ -31,8 +37,8 @@ function serviceNode(string $html): ?array
 it('stores a pending rating and ignores a repeat vote from the same visitor', function (): void {
     $service = ratedService();
 
-    $this->post('/services/seo-service/rate', ['rating' => 5])->assertRedirect()->assertSessionHas('success', __('forms.rating_thanks'));
-    $this->post('/services/seo-service/rate', ['rating' => 1])->assertSessionHas('success', __('forms.rating_duplicate'));
+    $this->post('/services/seo-service/rate', reviewPayload(5))->assertRedirect()->assertSessionHas('success', __('forms.rating_thanks'));
+    $this->post('/services/seo-service/rate', reviewPayload(1))->assertSessionHas('success', __('forms.rating_duplicate'));
 
     expect(ServiceRating::query()->where('service_id', $service->id)->pluck('rating')->all())->toBe([5])
         ->and(ServiceRating::query()->first()->approved_at)->toBeNull();
@@ -41,17 +47,18 @@ it('stores a pending rating and ignores a repeat vote from the same visitor', fu
 it('validates the rating range', function (): void {
     ratedService();
 
-    $this->post('/services/seo-service/rate', ['rating' => 9])->assertSessionHasErrors('rating');
+    $this->post('/services/seo-service/rate', reviewPayload(9))->assertSessionHasErrors('rating');
+    $this->post('/services/seo-service/rate', ['rating' => 5])->assertSessionHasErrors(['name', 'message']);
 });
 
 it('rate-limits rating submissions', function (): void {
     ratedService();
 
     foreach (range(1, 5) as $i) {
-        $this->withHeader('User-Agent', "agent-{$i}")->post('/services/seo-service/rate', ['rating' => 4]);
+        $this->withHeader('User-Agent', "agent-{$i}")->post('/services/seo-service/rate', reviewPayload(4));
     }
 
-    $this->post('/services/seo-service/rate', ['rating' => 4])->assertStatus(429);
+    $this->post('/services/seo-service/rate', reviewPayload(4))->assertStatus(429);
 });
 
 it('emits AggregateRating only from approved ratings', function (): void {

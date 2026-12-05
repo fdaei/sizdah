@@ -3,15 +3,17 @@
 declare(strict_types=1);
 
 return [
-    'service_details' => 'مشاهده جزئیات طراحی وب‌سایت',
+    'service_details' => 'جزئیات و قیمت',
     'eyebrow' => 'خدمات',
     'consultation' => 'درخواست مشاوره',
     'view_work' => 'مشاهده نمونه کارها',
     'view_more' => 'مشاهده بیشتر',
+    'view_less' => 'مشاهده کمتر',
     'listen' => 'به جای خواندن، بشنوید',
     'play' => 'پخش معرفی صوتی',
     'pause' => 'توقف معرفی صوتی',
     'audio_unavailable' => 'نسخهٔ صوتی هنوز در دسترس نیست.',
+    'audio_error' => 'پخش فایل صوتی ممکن نشد.',
     'overview_title' => 'وب‌سایت، نقطه اتصال برند شما به دنیای دیجیتال',
     'overview_feature_title' => 'وب‌سایت، نقطه اتصال برند',
     'overview' => [
@@ -26,8 +28,7 @@ return [
     ],
     'overview_photo_alt' => 'تیم طراحی در حال برنامه‌ریزی و بررسی مسیرهای کاربر',
     'packages_eyebrow' => 'پکیج‌ها',
-    'packages_title' => 'مقایسه پکیج ها',
-    'branding' => 'برندینگ',
+    'packages_title' => 'پکیج های برندینگ',
     'branding_description' => 'دارایی‌های بصری باید «اقدام» ایجاد کنند. ما پیام شما را با وضوح و قدرت به مخاطب می‌رسانیم.',
     'packages' => [
         ['name' => 'Brand Star', 'price' => '۲۵', 'featured' => false],
@@ -40,20 +41,13 @@ return [
     'included' => 'شامل می‌شود',
     'excluded' => 'شامل نمی‌شود',
     'comparison' => [
-        'تحقیق و استراتژی برند' => [
+        '' => [
             'تحلیل رقبا' => [true, true, true],
-            'شناخت مخاطبان' => [false, true, true],
-            'جایگاه‌یابی برند' => [false, true, true],
-        ],
-        'هویت بصری' => [
-            'طراحی لوگو' => [true, true, true],
-            'نسخه‌های لوگو' => ['۳', '۴', '۵'],
-            'پترن اختصاصی' => [false, true, true],
-        ],
-        'کاربرد های برند' => [
-            'طراحی لوگو' => [true, true, true],
-            'نسخه‌های لوگو' => ['۳', '۴', '۵'],
-            'پترن اختصاصی' => [false, true, true],
+            'شناخت مخاطبان' => [true, true, true],
+            'طراحی لوگو' => ['۳', '۴', '۵'],
+            'پترن اختصاصی' => [true, true, true],
+            'نسخه‌های لوگو' => [true, true, true],
+            'جایگاه‌یابی برند' => [true, true, true],
         ],
     ],
     'work_eyebrow' => 'نمونه کارها',

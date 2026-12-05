@@ -629,30 +629,48 @@ for (const root of all<HTMLElement>('[data-site="Components/StarRating"]')) {
 for (const player of all<HTMLElement>('[data-web-audio]')) {
   const audio = player.querySelector('audio')
   const button = player.querySelector<HTMLButtonElement>('[data-web-audio-toggle]')
-  const time = player.querySelector('output')
+  const time = player.querySelector<HTMLElement>('[data-web-audio-time]')
+  const error = player.querySelector<HTMLElement>('[data-web-audio-error]')
   if (!audio || !button || !time) continue
 
-  const formatter = new Intl.NumberFormat('fa-IR', { minimumIntegerDigits: 2 })
+  const formatter = new Intl.NumberFormat('fa-IR', { minimumIntegerDigits: 2, useGrouping: false })
   const update = () => {
-    const paused = audio.paused
+    const paused = audio.paused || audio.ended
     button.setAttribute('aria-label', (paused ? button.dataset.playLabel : button.dataset.pauseLabel) ?? '')
     player.querySelector('[data-audio-play]')?.toggleAttribute('hidden', !paused)
     player.querySelector('[data-audio-pause]')?.toggleAttribute('hidden', paused)
 
-    const seconds = Math.floor(audio.currentTime || audio.duration)
+    const duration = audio.duration
+    const progress = Number.isFinite(duration) && duration > 0 ? audio.currentTime / duration : 0
+    player.style.setProperty('--audio-progress', `${progress * 100}%`)
+    const seconds = Math.floor(audio.currentTime || duration)
     if (Number.isFinite(seconds)) {
-      time.value = `${formatter.format(Math.floor(seconds / 60))}:${formatter.format(seconds % 60)}`
+      time.textContent = `${formatter.format(Math.floor(seconds / 60))}:${formatter.format(seconds % 60)}`
     }
   }
 
-  for (const event of ['play', 'pause', 'timeupdate', 'loadedmetadata']) audio.addEventListener(event, update)
+  const showError = () => {
+    const hadFocus = document.activeElement === button
+    button.hidden = true
+    audio.hidden = false
+    if (error) error.hidden = false
+    if (hadFocus) audio.focus()
+  }
+  for (const event of ['play', 'pause', 'timeupdate', 'durationchange', 'ended']) audio.addEventListener(event, update)
+  audio.addEventListener('error', showError)
   button.addEventListener('click', () => {
-    if (audio.paused) void audio.play().catch(() => {
-      button.hidden = true
-      audio.hidden = false
-    })
-    else audio.pause()
+    if (audio.paused || audio.ended) {
+      void audio.play().catch((reason: unknown) => {
+        if (!(reason instanceof DOMException && reason.name === 'AbortError')) showError()
+      })
+    } else {
+      audio.pause()
+    }
   })
+  if (audio.error) {
+    showError()
+    continue
+  }
   audio.hidden = true
   button.hidden = false
   update()
