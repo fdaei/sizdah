@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Release-specific installer. The release ZIP is uploaded separately.
 const RELEASE_SHA256 = '__RELEASE_SHA256__';
 const INSTALL_PASSWORD_HASH = '__INSTALL_PASSWORD_HASH__';
-const RELEASE_NAMES = ['sizdah-native-php-20261125.zip', 'sizdah-cpanel.zip'];
+const RELEASE_NAMES = ['__RELEASE_NAME__', 'sizdah-cpanel.zip'];
 
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
@@ -96,7 +96,29 @@ try {
         $candidate = $dir.'/'.$name;
         if (!is_link($candidate) && is_file($candidate) && hash_equals(RELEASE_SHA256, hash_file('sha256', $candidate))) { $archive = $candidate; break 2; }
     }
-    if (!$archive) fail('ZIP معتبر پیدا نشد. بستهٔ sizdah-native-php-20261125.zip را بدون Extract کنار فایل نصب قرار دهید. بستهٔ ناقص یا نسخهٔ متفاوت پذیرفته نمی‌شود.');
+    // Upload limits can force the ZIP into "<name>.part01", "<name>.part02", ...
+    // Join them outside the public root; the checksum still decides validity.
+    $parts = []; $joined = null;
+    if (!$archive) foreach (array_unique([$public, $home]) as $dir) {
+        $found = glob($dir.'/'.RELEASE_NAMES[0].'.part[0-9][0-9]') ?: [];
+        if (!$found) continue;
+        sort($found, SORT_STRING);
+        foreach ($found as $part) if (is_link($part) || !is_file($part)) fail('بخش ZIP معتبر نیست: '.basename($part));
+        $joined = $backupRoot.'/'.RELEASE_NAMES[0];
+        $out = fopen($joined.'.tmp', 'wb');
+        if (!$out) fail('ساخت فایل ZIP از بخش‌ها ممکن نشد.');
+        foreach ($found as $part) {
+            $in = fopen($part, 'rb');
+            if (!$in || stream_copy_to_stream($in, $out) !== filesize($part)) fail('خواندن بخش ZIP ممکن نشد: '.basename($part));
+            fclose($in);
+        }
+        fclose($out);
+        if (!rename($joined.'.tmp', $joined)) fail('ساخت فایل ZIP از بخش‌ها ممکن نشد.');
+        if (!hash_equals(RELEASE_SHA256, hash_file('sha256', $joined))) { @unlink($joined); fail('بخش‌های ZIP ناقص یا متفاوت‌اند ('.count($found).' بخش پیدا شد). همهٔ بخش‌ها را دوباره آپلود کنید.'); }
+        $archive = $joined; $parts = $found;
+        break;
+    }
+    if (!$archive) fail('ZIP معتبر پیدا نشد. بستهٔ '.RELEASE_NAMES[0].' را بدون Extract کنار فایل نصب قرار دهید. بستهٔ ناقص یا نسخهٔ متفاوت پذیرفته نمی‌شود.');
     $zip = new ZipArchive;
     if ($zip->open($archive, ZipArchive::CHECKCONS) !== true) fail('ZIP باز نشد یا ناقص است.');
     $entries = []; $seen = []; $totalSize = 0; $backupSize = 0;
@@ -178,12 +200,21 @@ try {
     $app = require $appDir.'/bootstrap/app.php';
     $app->usePublicPath($public);
     $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    // Apply pending schema changes with the new code. A failure rolls the
+    // files back; every migration in a release must leave the previous code working.
+    $migrationExit = \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+    $migrationOutput = trim(\Illuminate\Support\Facades\Artisan::output());
+    if ($migrationExit !== 0) fail('اجرای migration دیتابیس شکست خورد: '.$migrationOutput);
     \App\Support\SiteSettings::flush();
+    \App\Services\Performance\PageCache::flush();
     $committed = true;
     file_put_contents($runDir.'/installed.json', json_encode(['release_sha256' => RELEASE_SHA256, 'changed_files' => count($entries), 'installed_at' => date(DATE_ATOM)], JSON_PRETTY_PRINT));
     if ($maintenance && is_file($maintenance) && file_get_contents($maintenance) === $maintenanceToken) unlink($maintenance);
-    echo '<p style="color:green">نسخهٔ PHP سیزده نصب شد و کش‌ها پاک شدند. دیتابیس و فایل‌های آپلودی حفظ شدند.</p><p>بکاپ فایل‌های جایگزین‌شده: <code dir="ltr">'.escape($backupPath).'</code></p>';
-    if (str_starts_with($archive, $public.'/')) {
+    echo '<p style="color:green">نسخهٔ PHP سیزده نصب شد، تغییرات دیتابیس اعمال شد و کش‌ها پاک شدند. محتوای دیتابیس و فایل‌های آپلودی حفظ شدند.</p><pre dir="ltr" style="white-space:pre-wrap;font-size:12px">'.escape($migrationOutput).'</pre><p>بکاپ فایل‌های جایگزین‌شده: <code dir="ltr">'.escape($backupPath).'</code></p>';
+    if ($joined !== null) {
+        @rename($joined, $runDir.'/release.zip');
+        foreach ($parts as $part) @unlink($part);
+    } elseif (str_starts_with($archive, $public.'/')) {
         if (!@rename($archive, $runDir.'/release.zip')) echo '<p>فایل ZIP آپلودشده را از public_html حذف کنید.</p>';
     }
     if (@unlink(__FILE__)) echo '<p>فایل نصب حذف شد.</p>'; else echo '<p>این فایل نصب را از public_html حذف کنید.</p>';
